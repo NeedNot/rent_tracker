@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Group settings, errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 940px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+    <a href="Group.dc.html" aria-label="Close without saving" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Group settings</h1>
+    <a href="Group.dc.html" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Save</a>
+  </header>
+  <main style="flex: 1; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 20px">
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948; color: #BA1A1A">Name</span>
+      <input type="text" value="" placeholder="e.g. 1st Street" aria-invalid="true" style="min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 2px solid #BA1A1A; padding: 0 15px; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+      <span style="display: flex; align-items: flex-start; gap: 4px; font-size: 12px; line-height: 16px; color: #BA1A1A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Enter a group name.</span>
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Time zone</span>
+      <button type="button" aria-label="Time zone, Pacific Time (Los Angeles)" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 1px solid #6F7979; padding: 0 16px; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif; text-align: left; cursor: pointer">
+        <span>Pacific Time (Los Angeles)</span>
+        <span style="color: #3F4948; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span>
+      </button>
+      <span style="font-size: 12px; line-height: 16px; color: #3F4948">Due dates and lateness use this time zone.</span>
+    </div>
+    <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 6px">
+      <legend style="font-size: 13px; font-weight: 500; color: #3F4948; padding: 0; margin-bottom: 6px">Payment order</legend>
+      <div role="group" aria-label="Payment order" style="display: flex"><button type="button" aria-pressed="true" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-radius: 20px 0 0 20px; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Rent first</button><button type="button" aria-pressed="false" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-left: none; border-radius: 0 20px 20px 0; background: transparent; color: #161D1D; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer">By date</button></div>
+      <span style="font-size: 12px; line-height: 16px; color: #3F4948">Rent first pays rent before late fees and other charges. By date pays the oldest charge first.</span>
+    </fieldset>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948; color: #BA1A1A">Grace period (days)</span>
+      <input type="text" value="20" placeholder="0" aria-invalid="true" style="min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 2px solid #BA1A1A; padding: 0 15px; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+      <span style="display: flex; align-items: flex-start; gap: 4px; font-size: 12px; line-height: 16px; color: #BA1A1A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Enter a number from 0 to 15.</span>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948; color: #BA1A1A">Suggested late fee <span style="font-weight: 400">· optional</span></span>
+      <span style="display: flex; align-items: center; gap: 4px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 2px solid #BA1A1A; padding: 0 15px">
+        <span style="font-size: 16px; color: #3F4948">$</span>
+        <input type="text" inputmode="decimal" value="0.00" placeholder="" aria-invalid="true" style="flex: 1; min-width: 0; border: none; background: transparent; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+      </span>
+      <span style="display: flex; align-items: flex-start; gap: 4px; font-size: 12px; line-height: 16px; color: #BA1A1A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg>Enter at least $0.01, or leave it empty.</span>
+    </label>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

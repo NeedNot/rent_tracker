@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Move tenant, confirm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+    <a href="Tenant.dc.html" aria-label="Close without saving" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Move Apt 3B</h1>
+    <a href="MoveConfirm.dc.html" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Next</a>
+  </header>
+  <main aria-hidden="true" style="flex: 1; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+<p id="mp" style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4948">Groups where you can move tenants in.</p>    <ul aria-labelledby="mp" style="list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px solid #DAE4E3; border-radius: 16px; overflow: hidden">
+<li style=""><label style="display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 16px; cursor: pointer"><span aria-hidden="true" style="width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 10px; border: 2px solid #006A6A; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #006A6A"></span></span><input type="radio" name="pick" checked style="position: absolute; opacity: 0; width: 1px; height: 1px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Maple Court</span><span style="font-size: 13px; color: #3F4948">4 tenants</span></span></label></li>
+<li style="border-top: 1px solid #E3E9E8; "><label style="display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 16px; cursor: pointer"><span aria-hidden="true" style="width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 10px; border: 2px solid #3F4948"></span><input type="radio" name="pick" style="position: absolute; opacity: 0; width: 1px; height: 1px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">Elm Street Fourplex</span><span style="font-size: 13px; color: #3F4948">3 tenants</span></span></label></li>
+    </ul>
+  </main>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <div role="alertdialog" aria-labelledby="mc-t" style="position: absolute; left: 24px; right: 24px; top: 190px; background: #E9EFEE; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.25)">
+    <h1 id="mc-t" style="margin: 0; font-size: 24px; font-weight: 400; line-height: 32px">Move Apt 3B to Maple Court?</h1>
+    <div style="display: flex; flex-direction: column; gap: 12px"><ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px"><li style="font-size: 14px; line-height: 20px; color: #3F4948">Members of 1st Street lose access to this tenant's ledger.</li><li style="font-size: 14px; line-height: 20px; color: #3F4948">Members of Maple Court gain access.</li><li style="font-size: 14px; line-height: 20px; color: #3F4948">Months are recalculated with Maple Court's settings: By date payment order, 3-day grace period.</li><li style="font-size: 14px; line-height: 20px; color: #3F4948">The full history moves with the tenant.</li></ul></div>
+    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px"><a href="MovePick.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Cancel</a><a href="Tenant.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Move</a></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

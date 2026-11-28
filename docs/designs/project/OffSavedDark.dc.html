@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Tenant, saved offline, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#80D5D4}a:hover{color:#9CF1F0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1920px; box-sizing: border-box; background: #0E1514; color: #DDE4E3; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+
+  <header style="height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+    <a href="Group.dc.html" aria-label="Back to 1st Street" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #DDE4E3; border-radius: 24px">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Apt 3B</h1>
+      <span style="font-size: 12px; line-height: 16px; color: #BEC9C8">1st Street</span>
+    </div>
+    
+  </header>
+  <div role="status" style="flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 16px; background: #DDE4E3; color: #2B3231; font-size: 14px; line-height: 20px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 8.2 4.5 4.5 0 0 0 7 18z"></path><path d="M3 3l18 18"></path></svg><span>Offline · last updated 40 min ago</span></div>
+
+  <main style="flex: 1; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div role="status" style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 12px; background: #324B4B; color: #CCE8E7"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path><path d="M4 3v5h5"></path><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path><path d="M20 21v-5h-5"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500; line-height: 20px">1 payment waiting to sync</span><span style="font-size: 13px; line-height: 18px">Saved on this phone. It's sent when you're back online.</span></span></div>
+
+    <section aria-label="Balance" style="background: #1A2121; border: 1px solid #2E3535; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="font-size: 14px; font-weight: 500; color: #BEC9C8">Total balance</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; background: #93000A; color: #FFDAD6; font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg>Late</span>
+      </div>
+      <span style="font-size: 30px; line-height: 38px; margin-top: -4px">Owes $550.00</span>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 0 0; border-top: 1px solid #2A3131">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <dt style="font-size: 12px; color: #BEC9C8">Rent</dt>
+          <dd style="margin: 0; font-size: 16px; font-weight: 500">$500.00</dd>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <dt style="font-size: 12px; color: #BEC9C8">Late fees</dt>
+          <dd style="margin: 0; font-size: 16px; font-weight: 500">$50.00</dd>
+        </div>
+      </dl>
+      <div style="display: flex; gap: 8px">
+        <a href="LogPayment.dc.html" style="text-decoration: none; flex: 1; height: 48px; border: none; border-radius: 24px; background: #80D5D4; color: #003737; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Log payment</a>
+        
+      </div>
+    </section>
+
+    <section aria-label="Calendar" style="background: #1A2121; border: 1px solid #2E3535; border-radius: 16px; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <button type="button" aria-label="Previous year" style="width: 48px; height: 48px; margin-left: -12px; border: none; background: transparent; color: #DDE4E3; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <h2 style="margin: 0; font-size: 16px; font-weight: 500">2026</h2>
+        <button type="button" aria-label="Next year" style="width: 48px; height: 48px; margin-right: -12px; border: none; background: transparent; color: #DDE4E3; display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+
+        <button type="button" aria-label="January, paid, $1,500.00" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #1F4D2A; color: #B2E7BC; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Jan</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Paid</span>
+        </button>
+
+        <a href="MonthFeb.dc.html" aria-label="February, paid, $50.00 late fee unpaid" style="text-decoration: none; height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #1F4D2A; color: #B2E7BC; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer; position: relative">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Feb</span>
+          <span style="position: absolute; top: 5px; right: 5px; height: 18px; padding: 0 5px; border-radius: 6px; background: #1A2121; border: 1px solid #FFB4AB; color: #FFDAD6; font-size: 11px; font-weight: 500; display: flex; align-items: center">Fee $50</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Paid</span>
+        </a>
+
+        <a href="MonthMar.dc.html" aria-label="March, partial, $500.00 owed" style="text-decoration: none; height: 60px; box-sizing: border-box; border: 2px solid #F0BE6A; border-radius: 10px; background: #5C4200; color: #FFDEA6; padding: 4px 6px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Mar</span>
+          <span style="display: flex; flex-direction: column; gap: 1px">
+            <span style="display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>Partial</span>
+            <span style="font-size: 11px">$500.00 owed</span>
+          </span>
+        </a>
+
+        <button type="button" aria-label="April, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Apr</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="May, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">May</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="June, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Jun</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="July, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Jul</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="August, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Aug</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="September, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Sep</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="October, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Oct</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="November, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Nov</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+        <button type="button" aria-label="December, upcoming" style="height: 60px; box-sizing: border-box; border: none; border-radius: 10px; background: #242B2B; color: #BEC9C8; padding: 6px 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; font-family: inherit; text-align: left; cursor: pointer">
+          <span style="font-size: 13px; font-weight: 500; line-height: 16px">Dec</span>
+          <span style="display: flex; align-items: center; gap: 4px; font-size: 11px"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><circle cx="12" cy="12" r="9"></circle></svg>Upcoming</span>
+        </button>
+      </div>
+      <p style="margin: 2px 0 0; font-size: 12px; color: #BEC9C8">Tap a month to see which payments covered it.</p>
+    </section>
+
+    <section aria-label="Ledger" style="background: #1A2121; border: 1px solid #2E3535; border-radius: 16px; padding: 14px 0 0; display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 16px 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 500">Ledger</h2>
+        <span style="font-size: 12px; color: #BEC9C8">Newest first</span>
+      </div>
+      <ol style="list-style: none; margin: 0; padding: 0">
+        <li style="background: #161D1D"><a href="SheetPendingDark.dc.html" style="display: flex; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none">
+          <span style="width: 44px; flex: none; font-size: 13px; color: #899392; line-height: 20px">Mar 10</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #899392">Payment · Zelle</span>
+            <span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="min-height: 20px; padding: 0 6px; border-radius: 6px; background: #2E3535; color: #BEC9C8; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M11 18.5h2"></path></svg>Pending — not synced</span><span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Saved on this phone</span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; color: #899392; line-height: 20px; white-space: nowrap">Paid $550.00</span>
+          </div>
+        </a></li>
+
+        <li style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131; padding: 0"><a href="SheetPayment.dc.html" style="display: flex; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none">
+          <span style="width: 44px; flex: none; font-size: 13px; color: #BEC9C8; line-height: 20px">Mar 2</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px">Payment · Zelle</span>
+            <span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Logged Mar 2 by you</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; color: #B2E7BC; line-height: 20px">Paid $1,500.00</span>
+            <span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Owes $550.00</span>
+          </div>
+        </a></li>
+
+        <li style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <span style="width: 44px; flex: none; font-size: 13px; color: #BEC9C8; line-height: 20px">Mar 1</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px">Rent · March</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px">$1,500.00</span>
+            <span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Owes $2,050.00</span>
+          </div>
+        </li>
+
+        <li style="display: flex; gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131; padding: 0"><a href="SheetCharge.dc.html" style="display: flex; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none">
+          <span style="width: 44px; flex: none; font-size: 13px; color: #BEC9C8; line-height: 20px">Feb 6</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px">Late fee · for February</span>
+            <span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Added by Sam Rivera</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px">$50.00</span>
+            <span style="font-size: 12px; color: #BEC9C8; line-height: 16px">Owes $550.00</span>
+          </div>
+        </a></li>
+      </ol>
+      <a href="LedgerStates.dc.html" style="align-self: stretch; height: 48px; display: flex; align-items: center; justify-content: center; gap: 4px; border-top: 1px solid #2A3131; font-size: 14px; font-weight: 500; text-decoration: none">View full ledger<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a>
+    </section>
+
+    <section aria-label="Rent terms" style="background: #1A2121; border: 1px solid #2E3535; border-radius: 16px; padding: 8px 0 8px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 500">Rent terms</h2>
+        
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #2A3131">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">$1,500.00 a month · due the 1st</span>
+          <span style="font-size: 12px; color: #BEC9C8">From Jan 2025</span>
+        </div>
+        <span style="height: 24px; padding: 0 8px; border-radius: 8px; background: #324B4B; color: #CCE8E7; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center">Current</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #2A3131">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; color: #BEC9C8">$1,450.00 a month · due the 1st</span>
+          <span style="font-size: 12px; color: #BEC9C8">Jan 2024 – Dec 2024</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Details" style="background: #1A2121; border: 1px solid #2E3535; border-radius: 16px; padding: 8px 0 8px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 500">Details</h2>
+        
+      </div>
+      <dl style="margin: 0; display: flex; flex-direction: column">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <dt style="font-size: 12px; color: #BEC9C8">Contact</dt>
+          <dd style="margin: 0; font-size: 14px">Dana Whitfield</dd>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <dt style="font-size: 12px; color: #BEC9C8">Phone</dt>
+            <dd style="margin: 0; font-size: 14px"><a href="#call">(555) 014-2290</a></dd>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <dt style="font-size: 12px; color: #BEC9C8">Email</dt>
+            <dd style="margin: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><a href="#email">dana.w@example.com</a></dd>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <dt style="font-size: 12px; color: #BEC9C8">Moved in</dt>
+            <dd style="margin: 0; font-size: 14px">Jan 1, 2024</dd>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <dt style="font-size: 12px; color: #BEC9C8">Last day in unit</dt>
+            <dd style="margin: 0; font-size: 14px; color: #BEC9C8">Not set</dd>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <dt style="font-size: 12px; color: #BEC9C8">Security deposit</dt>
+          <dd style="margin: 0; font-size: 14px">$1,500.00 <span style="color: #BEC9C8; font-size: 12px">· held separately, not part of the balance</span></dd>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <dt style="font-size: 12px; color: #BEC9C8">Grace period</dt>
+            <dd style="margin: 0; font-size: 14px">5 days <span style="color: #BEC9C8; font-size: 12px">(group)</span></dd>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <dt style="font-size: 12px; color: #BEC9C8">Late fee</dt>
+            <dd style="margin: 0; font-size: 14px">$50.00 <span style="color: #BEC9C8; font-size: 12px">(group)</span></dd>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 16px; border-top: 1px solid #2A3131">
+          <dt style="font-size: 12px; color: #BEC9C8">Notes</dt>
+          <dd style="margin: 0; font-size: 14px; line-height: 20px">Two roommates on the lease; Dana sends rent for both.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  
+  <div role="status" style="position: absolute; left: 8px; right: 8px; bottom: 16px; min-height: 48px; box-sizing: border-box; border-radius: 8px; background: #DDE4E3; color: #2B3231; padding: 14px 16px; display: flex; align-items: center; box-shadow: 0 3px 8px rgba(0,0,0,0.25)"><span style="font-size: 14px; line-height: 20px">Saved on this phone. It will sync when you're online.</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

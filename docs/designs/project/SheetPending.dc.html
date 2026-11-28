@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Pending payment sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <a href="OffTenant.dc.html" aria-label="Close" style="position: absolute; left: 0; right: 0; top: 0; height: 360px"></a>
+  <section role="dialog" aria-label="Pending payment" style="position: absolute; left: 0; right: 0; bottom: 0; top: 360px; background: #F4FBFA; border-radius: 28px 28px 0 0; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -2px 16px rgba(0,0,0,0.2)">
+    <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #6F7979; margin: 6px 0 4px"></span>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 14px; font-weight: 500; color: #3F4948">Payment · Apt 3B</span>
+      <span style="display: flex; gap: 6px"><span style="min-height: 20px; padding: 0 6px; border-radius: 6px; background: #E3E9E8; color: #3F4948; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M11 18.5h2"></path></svg>Pending — not synced</span></span>
+    </div>
+    <span style="margin: -4px 0 0; font-size: 32px; line-height: 40px; color: #5B6463">$550.00</span>
+    
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4948">Not sent yet. It doesn't count toward the balance until the server accepts it.</p><dl style="margin: 0"><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Date received</dt><dd style="margin: 0; font-size: 14px; text-align: right">Mar 10, 2026</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Method</dt><dd style="margin: 0; font-size: 14px; text-align: right">Zelle</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Saved</dt><dd style="margin: 0; font-size: 14px; text-align: right">Mar 10, 2026 on this phone</dd></div></dl>
+    <ul style="list-style: none; margin: 0; padding: 4px 0 0; border-top: 1px solid #DAE4E3"><li><a href="OffLogPayment.dc.html" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 4px; color: #161D1D; text-decoration: none; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</a></li><li><a href="CancelPending.dc.html" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 4px; color: #BA1A1A; text-decoration: none; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>Cancel</a></li></ul>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Rejected payment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <a href="Tenant.dc.html" aria-label="Close" style="position: absolute; left: 0; right: 0; top: 0; height: 420px"></a>
+  <section role="dialog" aria-label="Rejected payment" style="position: absolute; left: 0; right: 0; bottom: 0; top: 420px; background: #F4FBFA; border-radius: 28px 28px 0 0; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -2px 16px rgba(0,0,0,0.2)">
+    <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #6F7979; margin: 6px 0 4px"></span>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 14px; font-weight: 500; color: #3F4948">Payment · Apt 3B</span>
+      <span style="display: flex; gap: 6px"><span style="min-height: 20px; padding: 0 6px; border-radius: 6px; background: #FFDAD6; color: #8C1D18; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center">Rejected</span></span>
+    </div>
+    <span style="margin: -4px 0 0; font-size: 32px; line-height: 40px; color: #5B6463">$550.00</span>
+    
+    <div role="alert" style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: #FFDAD6; color: #410002">
+      <span style="display: flex; padding-top: 1px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.5"></path></svg></span><span style="font-size: 14px; line-height: 20px">This tenant was moved to another group.</span></div>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4948">This payment was not saved. If it was received, ask someone who can log payments to add it.</p>
+    <a href="Tenant.dc.html" style="margin-top: 4px; min-height: 48px; border-radius: 24px; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; text-decoration: none">Dismiss</a>
+    
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

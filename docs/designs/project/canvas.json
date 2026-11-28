@@ -1,0 +1,982 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {"AUTH-01_Populated.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"AUTH-01 Populated","radius":28,"page":"auth"},"AUTH-01_Loading.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"AUTH-01 Loading","radius":28,"page":"auth"},"AUTH-01_Error.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"AUTH-01 Error","radius":28,"page":"auth"},"AUTH-01_Offline.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"AUTH-01 Offline","radius":28,"page":"auth"},"AUTH-02_Populated.dc.html":{"x":0,"y":1712,"w":390,"h":844,"title":"AUTH-02 Populated","radius":28,"page":"auth"},"AUTH-02_Loading.dc.html":{"x":470,"y":1712,"w":390,"h":844,"title":"AUTH-02 Loading","radius":28,"page":"auth"},"AUTH-02_Error.dc.html":{"x":940,"y":1712,"w":390,"h":844,"title":"AUTH-02 Error","radius":28,"page":"auth"},"AUTH-02_Offline.dc.html":{"x":1410,"y":1712,"w":390,"h":844,"title":"AUTH-02 Offline","radius":28,"page":"auth"},"AUTH-03_Populated.dc.html":{"x":0,"y":3424,"w":390,"h":844,"title":"AUTH-03 Populated","radius":28,"page":"auth"},"AUTH-03_Loading.dc.html":{"x":470,"y":3424,"w":390,"h":844,"title":"AUTH-03 Loading","radius":28,"page":"auth"},"AUTH-03_Error.dc.html":{"x":940,"y":3424,"w":390,"h":844,"title":"AUTH-03 Error","radius":28,"page":"auth"},"AUTH-03_Offline.dc.html":{"x":1410,"y":3424,"w":390,"h":844,"title":"AUTH-03 Offline","radius":28,"page":"auth"},"AUTH-04_Populated.dc.html":{"x":0,"y":5136,"w":390,"h":844,"title":"AUTH-04 Populated","radius":28,"page":"auth"},"AUTH-04_Loading.dc.html":{"x":470,"y":5136,"w":390,"h":844,"title":"AUTH-04 Loading","radius":28,"page":"auth"},"AUTH-04_Offline.dc.html":{"x":940,"y":5136,"w":390,"h":844,"title":"AUTH-04 Offline","radius":28,"page":"auth"},"AUTH-04_Error.dc.html":{"x":1410,"y":5136,"w":390,"h":844,"title":"AUTH-04 Error","radius":28,"page":"auth"},"AUTH-04_Populated-Sign-out-dialog.dc.html":{"x":1880,"y":5136,"w":390,"h":844,"title":"AUTH-04 Populated · Sign out dialog","radius":28,"page":"auth"},"AUTH-04_Populated-Sign-out-unsynced-payment-dialog.dc.html":{"x":2350,"y":5136,"w":390,"h":844,"title":"AUTH-04 Populated · Sign out, unsynced payment dialog","radius":28,"page":"auth"},"HOME-01_Populated.dc.html":{"x":0,"y":0,"w":390,"h":1100,"title":"HOME-01 Populated","radius":28,"page":"home"},"HOME-01_Loading.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"HOME-01 Loading","radius":28,"page":"home"},"HOME-01_Empty.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"HOME-01 Empty","radius":28,"page":"home"},"HOME-01_Offline.dc.html":{"x":1410,"y":0,"w":390,"h":960,"title":"HOME-01 Offline","radius":28,"page":"home"},"HOME-01_Error.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"HOME-01 Error","radius":28,"page":"home"},"HOME-01_Populated-Decline-invite-dialog.dc.html":{"x":2350,"y":0,"w":390,"h":1100,"title":"HOME-01 Populated · Decline invite dialog","radius":28,"page":"home"},"HOME-01_Populated-Lost-access-snackbar.dc.html":{"x":2820,"y":0,"w":390,"h":960,"title":"HOME-01 Populated · Lost access snackbar","radius":28,"page":"home"},"HOME-02_Populated.dc.html":{"x":0,"y":1968,"w":390,"h":844,"title":"HOME-02 Populated","radius":28,"page":"home"},"HOME-02_Empty.dc.html":{"x":470,"y":1968,"w":390,"h":844,"title":"HOME-02 Empty","radius":28,"page":"home"},"HOME-02_Offline.dc.html":{"x":940,"y":1968,"w":390,"h":844,"title":"HOME-02 Offline","radius":28,"page":"home"},"HOME-03_Populated.dc.html":{"x":0,"y":3680,"w":390,"h":844,"title":"HOME-03 Populated","radius":28,"page":"home"},"HOME-03_Loading.dc.html":{"x":470,"y":3680,"w":390,"h":844,"title":"HOME-03 Loading","radius":28,"page":"home"},"HOME-03_Offline.dc.html":{"x":940,"y":3680,"w":390,"h":844,"title":"HOME-03 Offline","radius":28,"page":"home"},"HOME-03_Error.dc.html":{"x":1410,"y":3680,"w":390,"h":844,"title":"HOME-03 Error","radius":28,"page":"home"},"GROUP-01_Populated.dc.html":{"x":0,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated","radius":28,"page":"group"},"GROUP-01_Loading.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"GROUP-01 Loading","radius":28,"page":"group"},"GROUP-01_Empty.dc.html":{"x":940,"y":0,"w":390,"h":844,"title":"GROUP-01 Empty","radius":28,"page":"group"},"GROUP-01_Offline.dc.html":{"x":1410,"y":0,"w":390,"h":900,"title":"GROUP-01 Offline","radius":28,"page":"group"},"GROUP-01_Error.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"GROUP-01 Error","radius":28,"page":"group"},"GROUP-01_Populated-View-only.dc.html":{"x":2350,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · View only","radius":28,"page":"group"},"GROUP-01_Populated-Archived-group.dc.html":{"x":2820,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Archived group","radius":28,"page":"group"},"GROUP-01_Populated-Menu-owner.dc.html":{"x":3290,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Menu, owner","radius":28,"page":"group"},"GROUP-01_Populated-Menu-member.dc.html":{"x":3760,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Menu, member","radius":28,"page":"group"},"GROUP-01_Populated-Leave-group-dialog.dc.html":{"x":4230,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Leave group dialog","radius":28,"page":"group"},"GROUP-01_Populated-Leave-owner-must-transfer-dialog.dc.html":{"x":4700,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Leave, owner must transfer dialog","radius":28,"page":"group"},"GROUP-01_Populated-Archive-group-dialog.dc.html":{"x":5170,"y":0,"w":390,"h":900,"title":"GROUP-01 Populated · Archive group dialog","radius":28,"page":"group"},"GROUP-02_Populated.dc.html":{"x":0,"y":1768,"w":390,"h":844,"title":"GROUP-02 Populated","radius":28,"page":"group"},"GROUP-02_Loading.dc.html":{"x":470,"y":1768,"w":390,"h":844,"title":"GROUP-02 Loading","radius":28,"page":"group"},"GROUP-02_Offline.dc.html":{"x":940,"y":1768,"w":390,"h":844,"title":"GROUP-02 Offline","radius":28,"page":"group"},"GROUP-02_Error.dc.html":{"x":1410,"y":1768,"w":390,"h":960,"title":"GROUP-02 Error","radius":28,"page":"group"},"GROUP-02_Populated-Read-only.dc.html":{"x":1880,"y":1768,"w":390,"h":844,"title":"GROUP-02 Populated · Read only","radius":28,"page":"group"},"GROUP-03_Populated.dc.html":{"x":0,"y":3596,"w":390,"h":844,"title":"GROUP-03 Populated","radius":28,"page":"group"},"GROUP-03_Loading.dc.html":{"x":470,"y":3596,"w":390,"h":844,"title":"GROUP-03 Loading","radius":28,"page":"group"},"GROUP-03_Empty.dc.html":{"x":940,"y":3596,"w":390,"h":844,"title":"GROUP-03 Empty","radius":28,"page":"group"},"GROUP-03_Error.dc.html":{"x":1410,"y":3596,"w":390,"h":844,"title":"GROUP-03 Error","radius":28,"page":"group"},"GROUP-03_Populated-Confirm-dialog.dc.html":{"x":1880,"y":3596,"w":390,"h":844,"title":"GROUP-03 Populated · Confirm dialog","radius":28,"page":"group"},"GROUP-04_Populated.dc.html":{"x":0,"y":5308,"w":390,"h":844,"title":"GROUP-04 Populated","radius":28,"page":"group"},"GROUP-04_Loading.dc.html":{"x":470,"y":5308,"w":390,"h":844,"title":"GROUP-04 Loading","radius":28,"page":"group"},"GROUP-04_Empty.dc.html":{"x":940,"y":5308,"w":390,"h":844,"title":"GROUP-04 Empty","radius":28,"page":"group"},"GROUP-04_Error.dc.html":{"x":1410,"y":5308,"w":390,"h":844,"title":"GROUP-04 Error","radius":28,"page":"group"},"GROUP-04_Populated-Confirm-dialog.dc.html":{"x":1880,"y":5308,"w":390,"h":844,"title":"GROUP-04 Populated · Confirm dialog","radius":28,"page":"group"},"MEMBER-01_Populated.dc.html":{"x":0,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Populated","radius":28,"page":"group"},"MEMBER-01_Loading.dc.html":{"x":470,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Loading","radius":28,"page":"group"},"MEMBER-01_Offline.dc.html":{"x":940,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Offline","radius":28,"page":"group"},"MEMBER-01_Error.dc.html":{"x":1410,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Error","radius":28,"page":"group"},"MEMBER-01_Populated-Read-only-member.dc.html":{"x":1880,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Populated · Read-only member","radius":28,"page":"group"},"MEMBER-01_Populated-Remove-member-dialog.dc.html":{"x":2350,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Populated · Remove member dialog","radius":28,"page":"group"},"MEMBER-01_Populated-Invite-sent-snackbar.dc.html":{"x":2820,"y":7020,"w":390,"h":844,"title":"MEMBER-01 Populated · Invite sent snackbar","radius":28,"page":"group"},"MEMBER-02_Populated.dc.html":{"x":0,"y":8732,"w":390,"h":844,"title":"MEMBER-02 Populated","radius":28,"page":"group"},"MEMBER-02_Populated-Customized-by-category.dc.html":{"x":470,"y":8732,"w":390,"h":1400,"title":"MEMBER-02 Populated · Customized by category","radius":28,"page":"group"},"MEMBER-02_Loading.dc.html":{"x":940,"y":8732,"w":390,"h":844,"title":"MEMBER-02 Loading","radius":28,"page":"group"},"MEMBER-02_Error.dc.html":{"x":1410,"y":8732,"w":390,"h":844,"title":"MEMBER-02 Error","radius":28,"page":"group"},"MEMBER-03_Populated.dc.html":{"x":0,"y":11000,"w":390,"h":1460,"title":"MEMBER-03 Populated","radius":28,"page":"group"},"MEMBER-03_Loading.dc.html":{"x":470,"y":11000,"w":390,"h":844,"title":"MEMBER-03 Loading","radius":28,"page":"group"},"MEMBER-03_Error.dc.html":{"x":940,"y":11000,"w":390,"h":1560,"title":"MEMBER-03 Error","radius":28,"page":"group"},"MEMBER-03_Populated-Viewer-Edit-others-inactive.dc.html":{"x":1410,"y":11000,"w":390,"h":1460,"title":"MEMBER-03 Populated · Viewer, Edit others' inactive","radius":28,"page":"group"},"TENANT-01_Populated.dc.html":{"x":0,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated","radius":28,"page":"tenant"},"TENANT-01_Loading.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"TENANT-01 Loading","radius":28,"page":"tenant"},"TENANT-01_Empty.dc.html":{"x":940,"y":0,"w":390,"h":1500,"title":"TENANT-01 Empty","radius":28,"page":"tenant"},"TENANT-01_Offline.dc.html":{"x":1410,"y":0,"w":390,"h":2200,"title":"TENANT-01 Offline","radius":28,"page":"tenant"},"TENANT-01_Error.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"TENANT-01 Error","radius":28,"page":"tenant"},"TENANT-01_Populated-Saved-offline-snackbar.dc.html":{"x":2350,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated · Saved offline snackbar","radius":28,"page":"tenant"},"TENANT-01_Populated-Payment-waiting-to-sync.dc.html":{"x":2820,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated · Payment waiting to sync","radius":28,"page":"tenant"},"TENANT-01_Populated-Payment-needs-attention.dc.html":{"x":3290,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated · Payment needs attention","radius":28,"page":"tenant"},"TENANT-01_Populated-Menu.dc.html":{"x":3760,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated · Menu","radius":28,"page":"tenant"},"TENANT-01_Populated-App-snackbar-above-late-fee-snackbar.dc.html":{"x":4230,"y":0,"w":390,"h":2200,"title":"TENANT-01 Populated · App snackbar above late-fee snackbar","radius":28,"page":"tenant"},"TENANT-02_Populated.dc.html":{"x":0,"y":3068,"w":390,"h":844,"title":"TENANT-02 Populated","radius":28,"page":"tenant"},"TENANT-02_Populated-Paid-fee-unpaid.dc.html":{"x":470,"y":3068,"w":390,"h":844,"title":"TENANT-02 Populated · Paid, fee unpaid","radius":28,"page":"tenant"},"TENANT-02_Offline.dc.html":{"x":940,"y":3068,"w":390,"h":844,"title":"TENANT-02 Offline","radius":28,"page":"tenant"},"TENANT-03_Populated.dc.html":{"x":0,"y":4780,"w":390,"h":1300,"title":"TENANT-03 Populated","radius":28,"page":"tenant"},"TENANT-03_Loading.dc.html":{"x":470,"y":4780,"w":390,"h":844,"title":"TENANT-03 Loading","radius":28,"page":"tenant"},"TENANT-03_Empty.dc.html":{"x":940,"y":4780,"w":390,"h":844,"title":"TENANT-03 Empty","radius":28,"page":"tenant"},"TENANT-03_Offline.dc.html":{"x":1410,"y":4780,"w":390,"h":1500,"title":"TENANT-03 Offline","radius":28,"page":"tenant"},"TENANT-03_Error.dc.html":{"x":1880,"y":4780,"w":390,"h":844,"title":"TENANT-03 Error","radius":28,"page":"tenant"},"TENANT-04_Populated-Payment.dc.html":{"x":0,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Payment","radius":28,"page":"tenant"},"TENANT-04_Populated-Charge.dc.html":{"x":470,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Charge","radius":28,"page":"tenant"},"TENANT-04_Populated-Bounced-payment.dc.html":{"x":940,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Bounced payment","radius":28,"page":"tenant"},"TENANT-04_Populated-Read-only-member.dc.html":{"x":1410,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Read-only member","radius":28,"page":"tenant"},"TENANT-04_Populated-Pending.dc.html":{"x":1880,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Pending","radius":28,"page":"tenant"},"TENANT-04_Populated-Needs-confirmation-possible-duplicate.dc.html":{"x":2350,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Needs confirmation, possible duplicate","radius":28,"page":"tenant"},"TENANT-04_Populated-Needs-confirmation-tenant-changed.dc.html":{"x":2820,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Needs confirmation, tenant changed","radius":28,"page":"tenant"},"TENANT-04_Populated-Rejected.dc.html":{"x":3290,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Rejected","radius":28,"page":"tenant"},"TENANT-04_Populated-Cancel-entry-dialog.dc.html":{"x":3760,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Cancel entry dialog","radius":28,"page":"tenant"},"TENANT-04_Populated-Mark-bounced-dialog.dc.html":{"x":4230,"y":7148,"w":390,"h":844,"title":"TENANT-04 Populated · Mark bounced dialog","radius":28,"page":"tenant"},"PAY-01_Populated.dc.html":{"x":0,"y":0,"w":390,"h":900,"title":"PAY-01 Populated","radius":28,"page":"pay"},"PAY-01_Populated-Late-fee-checked.dc.html":{"x":470,"y":0,"w":390,"h":1060,"title":"PAY-01 Populated · Late fee checked","radius":28,"page":"pay"},"PAY-01_Loading.dc.html":{"x":940,"y":0,"w":390,"h":900,"title":"PAY-01 Loading","radius":28,"page":"pay"},"PAY-01_Offline.dc.html":{"x":1410,"y":0,"w":390,"h":900,"title":"PAY-01 Offline","radius":28,"page":"pay"},"PAY-01_Error.dc.html":{"x":1880,"y":0,"w":390,"h":1060,"title":"PAY-01 Error","radius":28,"page":"pay"},"PAY-01_Populated-Edit-payment.dc.html":{"x":2350,"y":0,"w":390,"h":900,"title":"PAY-01 Populated · Edit payment","radius":28,"page":"pay"},"PAY-01_Error-Edit-conflict.dc.html":{"x":2820,"y":0,"w":390,"h":1060,"title":"PAY-01 Error · Edit conflict","radius":28,"page":"pay"},"PAY-01_Populated-Possible-duplicate-dialog.dc.html":{"x":3290,"y":0,"w":390,"h":900,"title":"PAY-01 Populated · Possible duplicate dialog","radius":28,"page":"pay"},"PAY-01_Offline-First-offline-save-dialog.dc.html":{"x":3760,"y":0,"w":390,"h":900,"title":"PAY-01 Offline · First offline save dialog","radius":28,"page":"pay"},"PAY-02_Populated-Late-fee.dc.html":{"x":0,"y":1928,"w":390,"h":844,"title":"PAY-02 Populated · Late fee","radius":28,"page":"pay"},"PAY-02_Populated-Custom-debt.dc.html":{"x":470,"y":1928,"w":390,"h":844,"title":"PAY-02 Populated · Custom debt","radius":28,"page":"pay"},"PAY-02_Loading.dc.html":{"x":940,"y":1928,"w":390,"h":844,"title":"PAY-02 Loading","radius":28,"page":"pay"},"PAY-02_Error.dc.html":{"x":1410,"y":1928,"w":390,"h":960,"title":"PAY-02 Error","radius":28,"page":"pay"},"PAY-02_Populated-Edit-charge.dc.html":{"x":1880,"y":1928,"w":390,"h":844,"title":"PAY-02 Populated · Edit charge","radius":28,"page":"pay"},"PAY-02_Populated-Duplicate-late-fee-dialog.dc.html":{"x":2350,"y":1928,"w":390,"h":844,"title":"PAY-02 Populated · Duplicate late fee dialog","radius":28,"page":"pay"},"OffHome.dc.html":{"x":0,"y":0,"w":390,"h":844,"title":"Home — offline","is_interactive":true,"radius":28,"page":"offline"},"OffGroup.dc.html":{"x":470,"y":0,"w":390,"h":844,"title":"Group — offline (no ⋮, no Add tenant)","is_interactive":true,"radius":28,"page":"offline"},"OffTenant.dc.html":{"x":940,"y":0,"w":390,"h":1760,"title":"Tenant — offline, only Log payment","is_interactive":true,"radius":28,"page":"offline"},"OffLedger.dc.html":{"x":1410,"y":0,"w":390,"h":844,"title":"Ledger — offline (no Restore)","is_interactive":true,"radius":28,"page":"offline"},"OffMonth.dc.html":{"x":1880,"y":0,"w":390,"h":844,"title":"Month detail — offline (no Add fee)","is_interactive":true,"radius":28,"page":"offline"},"OffHomeDark.dc.html":{"x":0,"y":1920,"w":390,"h":844,"title":"Home — offline — dark","is_interactive":true,"radius":28,"page":"offline"},"OffGroupDark.dc.html":{"x":470,"y":1920,"w":390,"h":844,"title":"Group — offline (no ⋮, no Add tenant) — dark","is_interactive":true,"radius":28,"page":"offline"},"OffTenantDark.dc.html":{"x":940,"y":1920,"w":390,"h":1760,"title":"Tenant — offline, only Log payment — dark","is_interactive":true,"radius":28,"page":"offline"},"OffLedgerDark.dc.html":{"x":1410,"y":1920,"w":390,"h":844,"title":"Ledger — offline (no Restore) — dark","is_interactive":true,"radius":28,"page":"offline"},"OffMonthDark.dc.html":{"x":1880,"y":1920,"w":390,"h":844,"title":"Month detail — offline (no Add fee) — dark","is_interactive":true,"radius":28,"page":"offline"},"OffLogPayment.dc.html":{"x":0,"y":4100,"w":390,"h":844,"title":"Log payment — offline (no late-fee box)","is_interactive":true,"radius":28,"page":"offline"},"OffSaved.dc.html":{"x":470,"y":4100,"w":390,"h":1920,"title":"Tenant — after saving offline (snackbar)","is_interactive":true,"radius":28,"page":"offline"},"OffLogPaymentDark.dc.html":{"x":0,"y":6180,"w":390,"h":844,"title":"Log payment — offline (no late-fee box) — dark","is_interactive":true,"radius":28,"page":"offline"},"OffSavedDark.dc.html":{"x":470,"y":6180,"w":390,"h":1920,"title":"Tenant — after saving offline (snackbar) — dark","is_interactive":true,"radius":28,"page":"offline"},"PendingRows.dc.html":{"x":0,"y":8520,"w":390,"h":844,"title":"Ledger — Pending, Needs confirmation, Rejected rows","is_interactive":true,"radius":28,"page":"offline"},"PendingRowsDark.dc.html":{"x":0,"y":9524,"w":390,"h":844,"title":"Ledger — Pending, Needs confirmation, Rejected rows — dark","is_interactive":true,"radius":28,"page":"offline"},"TenantWaiting.dc.html":{"x":0,"y":10788,"w":390,"h":1920,"title":"Tenant — \"1 payment waiting to sync\"","is_interactive":true,"radius":28,"page":"offline"},"TenantAttention.dc.html":{"x":470,"y":10788,"w":390,"h":1880,"title":"Tenant — \"1 payment needs your attention\" (online)","is_interactive":true,"radius":28,"page":"offline"},"TenantWaitingDark.dc.html":{"x":0,"y":12868,"w":390,"h":1920,"title":"Tenant — \"1 payment waiting to sync\" — dark","is_interactive":true,"radius":28,"page":"offline"},"TenantAttentionDark.dc.html":{"x":470,"y":12868,"w":390,"h":1880,"title":"Tenant — \"1 payment needs your attention\" (online) — dark","is_interactive":true,"radius":28,"page":"offline"},"SheetPending.dc.html":{"x":0,"y":15208,"w":390,"h":844,"title":"Sheet — pending (Edit, Cancel)","is_interactive":true,"radius":28,"page":"offline"},"CancelPending.dc.html":{"x":470,"y":15208,"w":390,"h":844,"title":"Cancel pending — confirm","is_interactive":true,"radius":28,"page":"offline"},"SheetDuplicate.dc.html":{"x":940,"y":15208,"w":390,"h":844,"title":"Sheet — needs confirmation: possible duplicate","is_interactive":true,"radius":28,"page":"offline"},"SheetChanged.dc.html":{"x":1410,"y":15208,"w":390,"h":844,"title":"Sheet — needs confirmation: tenant changed","is_interactive":true,"radius":28,"page":"offline"},"RejectedPermission.dc.html":{"x":1880,"y":15208,"w":390,"h":844,"title":"Sheet — rejected: no permission","is_interactive":true,"radius":28,"page":"offline"},"RejectedArchived.dc.html":{"x":2350,"y":15208,"w":390,"h":844,"title":"Sheet — rejected: tenant archived","is_interactive":true,"radius":28,"page":"offline"},"RejectedMoved.dc.html":{"x":2820,"y":15208,"w":390,"h":844,"title":"Sheet — rejected: tenant moved","is_interactive":true,"radius":28,"page":"offline"},"SheetPendingDark.dc.html":{"x":0,"y":16212,"w":390,"h":844,"title":"Sheet — pending (Edit, Cancel) — dark","is_interactive":true,"radius":28,"page":"offline"},"CancelPendingDark.dc.html":{"x":470,"y":16212,"w":390,"h":844,"title":"Cancel pending — confirm — dark","is_interactive":true,"radius":28,"page":"offline"},"SheetDuplicateDark.dc.html":{"x":940,"y":16212,"w":390,"h":844,"title":"Sheet — needs confirmation: possible duplicate — dark","is_interactive":true,"radius":28,"page":"offline"},"SheetChangedDark.dc.html":{"x":1410,"y":16212,"w":390,"h":844,"title":"Sheet — needs confirmation: tenant changed — dark","is_interactive":true,"radius":28,"page":"offline"},"RejectedPermissionDark.dc.html":{"x":1880,"y":16212,"w":390,"h":844,"title":"Sheet — rejected: no permission — dark","is_interactive":true,"radius":28,"page":"offline"},"RejectedArchivedDark.dc.html":{"x":2350,"y":16212,"w":390,"h":844,"title":"Sheet — rejected: tenant archived — dark","is_interactive":true,"radius":28,"page":"offline"},"RejectedMovedDark.dc.html":{"x":2820,"y":16212,"w":390,"h":844,"title":"Sheet — rejected: tenant moved — dark","is_interactive":true,"radius":28,"page":"offline"},"NotifyExplainer.dc.html":{"x":0,"y":17476,"w":390,"h":844,"title":"Notification explainer — first offline save","is_interactive":true,"radius":28,"page":"offline"},"SignOutPending.dc.html":{"x":470,"y":17476,"w":390,"h":844,"title":"Sign-out warning — unsynced payment","is_interactive":true,"radius":28,"page":"offline"},"NotifyExplainerDark.dc.html":{"x":0,"y":18480,"w":390,"h":844,"title":"Notification explainer — first offline save — dark","is_interactive":true,"radius":28,"page":"offline"},"SignOutPendingDark.dc.html":{"x":470,"y":18480,"w":390,"h":844,"title":"Sign-out warning — unsynced payment — dark","is_interactive":true,"radius":28,"page":"offline"},
+    "Account.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "account",
+      "radius": 28,
+      "title": "Account",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "AddCharge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Add charge — late fee",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "AddChargeCustom.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Add charge — custom debt",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    },
+    "AddChargeSuggested.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Add charge — pre-filled from suggestion",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "ArchiveGroup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Archive group — owner",
+      "w": 390,
+      "x": 1410,
+      "y": 5898
+    },
+    "ArchivedGroup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Archived group — Unarchive, read-only",
+      "w": 390,
+      "x": 470,
+      "y": 11050
+    },
+    "ArchivedList.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Archived groups list — owner",
+      "w": 390,
+      "x": 0,
+      "y": 11050
+    },
+    "BouncedConfirm.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Mark bounced — confirm",
+      "w": 390,
+      "x": 470,
+      "y": 6512
+    },
+    "BouncedFee.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Mark bounced — optional fee",
+      "w": 390,
+      "x": 940,
+      "y": 6512
+    },
+    "CancelEntry.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Cancel entry (same for charges)",
+      "w": 390,
+      "x": 0,
+      "y": 6512
+    },
+    "Code.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "account",
+      "radius": 28,
+      "title": "Enter code",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "DupBoth.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Combined duplicate (payment + fee)",
+      "w": 390,
+      "x": 940,
+      "y": 2528
+    },
+    "DupFee.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Duplicate late fee",
+      "w": 390,
+      "x": 1410,
+      "y": 1264
+    },
+    "Duplicate.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Possible duplicate",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "EditCharge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Edit charge",
+      "w": 390,
+      "x": 470,
+      "y": 5152
+    },
+    "EditConflict.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Edit — conflict reloaded",
+      "w": 390,
+      "x": 940,
+      "y": 5152
+    },
+    "EditPayment.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Edit payment",
+      "w": 390,
+      "x": 0,
+      "y": 5152
+    },
+    "Group.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "core",
+      "radius": 28,
+      "title": "Group — 1st Street",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "GroupMenuMember.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Group ⋮ menu — member",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "GroupMenuOwner.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Group ⋮ menu — owner",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "GroupViewOnly.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Group — view only (no write access)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "HomeDecline.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Home — decline invite confirmation",
+      "w": 390,
+      "x": 0,
+      "y": 12314
+    },
+    "HomeNoInvites.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Home — no invitations",
+      "w": 390,
+      "x": 470,
+      "y": 12314
+    },
+    "InviteErrEmail.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — invalid email",
+      "w": 390,
+      "x": 940,
+      "y": 2528
+    },
+    "InviteErrMember.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — already a member",
+      "w": 390,
+      "x": 1410,
+      "y": 2528
+    },
+    "InviteExpanded.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — per-category editor, Custom",
+      "w": 390,
+      "x": 470,
+      "y": 2528
+    },
+    "InviteFilled.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — filled",
+      "w": 390,
+      "x": 0,
+      "y": 2528
+    },
+    "InviteLimited.dc.html": {
+      "h": 1240,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — only grantable levels offered (Kevin)",
+      "w": 390,
+      "x": 1880,
+      "y": 2528
+    },
+    "InviteSent.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Invite — sent snackbar",
+      "w": 390,
+      "x": 2350,
+      "y": 2528
+    },
+    "LeaveGroup.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Leave group — member",
+      "w": 390,
+      "x": 470,
+      "y": 5898
+    },
+    "LeaveOwner.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Leave group — owner must transfer first",
+      "w": 390,
+      "x": 940,
+      "y": 5898
+    },
+    "LedgerEmpty.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Ledger — empty (new tenant)",
+      "w": 390,
+      "x": 470,
+      "y": 7776
+    },
+    "LedgerStates.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Ledger rows — bounced, may not apply, custom debt, balances",
+      "w": 390,
+      "x": 0,
+      "y": 7776
+    },
+    "LogPayment.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Log payment",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "LogPaymentErrors.dc.html": {
+      "h": 920,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Log payment — field + server errors",
+      "w": 390,
+      "x": 1410,
+      "y": 2528
+    },
+    "LogPaymentFee.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Log payment — late fee checked",
+      "w": 390,
+      "x": 0,
+      "y": 2528
+    },
+    "LogPaymentNoFee.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Log payment — no late-fee option",
+      "w": 390,
+      "x": 470,
+      "y": 2528
+    },
+    "LogPaymentSaving.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Log payment — saving",
+      "w": 390,
+      "x": 1880,
+      "y": 2528
+    },
+    "LostAccess.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Lost access — back on Home",
+      "w": 390,
+      "x": 940,
+      "y": 12314
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "core",
+      "radius": 28,
+      "title": "Home",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MembersAddEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Members — Add & edit (Kevin, Custom)",
+      "w": 390,
+      "x": 940,
+      "y": 1264
+    },
+    "MembersOwner.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Members — owner view",
+      "w": 390,
+      "x": 0,
+      "y": 1264
+    },
+    "MembersReadOnly.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Members — read-only member",
+      "w": 390,
+      "x": 470,
+      "y": 1264
+    },
+    "MonthFeb.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Month detail — February (paid, fee unpaid)",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "MonthMar.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Month detail — March (partial, late)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "MoveConfirm.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Move tenant — confirm",
+      "w": 390,
+      "x": 470,
+      "y": 8426
+    },
+    "MoveEmpty.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Move tenant — no group qualifies",
+      "w": 390,
+      "x": 940,
+      "y": 8426
+    },
+    "MovePick.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Move tenant — pick a group",
+      "w": 390,
+      "x": 0,
+      "y": 8426
+    },
+    "Name.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "account",
+      "radius": 28,
+      "title": "Display name (first sign-in)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "PermsConflict.dc.html": {
+      "h": 1290,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Permissions — edit conflict reloaded",
+      "w": 390,
+      "x": 940,
+      "y": 4188
+    },
+    "PermsEditor.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Permissions — edited, shows Custom",
+      "w": 390,
+      "x": 0,
+      "y": 4188
+    },
+    "PermsViewer.dc.html": {
+      "h": 1200,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Permissions — Viewer, Edit others' inactive",
+      "w": 390,
+      "x": 470,
+      "y": 4188
+    },
+    "RemoveMember.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Remove member",
+      "w": 390,
+      "x": 0,
+      "y": 5898
+    },
+    "Search.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "core",
+      "radius": 28,
+      "title": "Search — results for \"3b\"",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "SettingsConflict.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Settings — edit conflict reloaded",
+      "w": 390,
+      "x": 1410,
+      "y": 9690
+    },
+    "SettingsEdit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Settings — edit",
+      "w": 390,
+      "x": 0,
+      "y": 9690
+    },
+    "SettingsErrors.dc.html": {
+      "h": 940,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Settings — field errors",
+      "w": 390,
+      "x": 470,
+      "y": 9690
+    },
+    "SettingsReadOnly.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Settings — read only",
+      "w": 390,
+      "x": 940,
+      "y": 9690
+    },
+    "SheetBounced.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Entry sheet — bounced payment",
+      "w": 390,
+      "x": 940,
+      "y": 3888
+    },
+    "SheetCharge.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Entry sheet — charge",
+      "w": 390,
+      "x": 470,
+      "y": 3888
+    },
+    "SheetPayment.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Entry sheet — payment",
+      "w": 390,
+      "x": 0,
+      "y": 3888
+    },
+    "SheetReadOnly.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "Entry sheet — read-only member",
+      "w": 390,
+      "x": 1410,
+      "y": 3888
+    },
+    "SignIn.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "account",
+      "radius": 28,
+      "title": "Sign in",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "SignOut.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "account",
+      "radius": 28,
+      "title": "Sign out — unsynced payment",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "SnackApp.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "App snackbar — alone",
+      "w": 390,
+      "x": 0,
+      "y": 10304
+    },
+    "SnackStack.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "payments",
+      "radius": 28,
+      "title": "App snackbar — stacked above late-fee snackbar",
+      "w": 390,
+      "x": 470,
+      "y": 10304
+    },
+    "Tenant.dc.html": {
+      "h": 1720,
+      "is_interactive": true,
+      "page": "core",
+      "radius": 28,
+      "title": "Tenant — Apt 3B (full scroll)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "TransferConfirm.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Transfer — confirm",
+      "w": 390,
+      "x": 470,
+      "y": 7162
+    },
+    "TransferPick.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "sharing",
+      "radius": 28,
+      "title": "Transfer — pick a member",
+      "w": 390,
+      "x": 0,
+      "y": 7162
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-12T01:05:00Z",
+    "v": 1
+  },
+  "designSystems": [{"title":"Rent Tracker UI","namespace":"renttracker","artifact":"https://claude.ai/artifact/25Hfu7vh6MwYYqFyk4uECh","version":"1794795347-7b12","copiedAt":"2026-11-16T02:16:01Z"}],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "pay-r0",
+    "pay-add",
+    "pay-log",
+    "pay-sheet",
+    "pay-edit",
+    "pay-dlg",
+    "pay-ledger",
+    "pay-snack",
+    "sh-menu",
+    "sh-members",
+    "sh-invite",
+    "sh-perms",
+    "sh-dlg",
+    "sh-transfer",
+    "sh-move",
+    "sh-settings",
+    "sh-archived",
+    "sh-home"
+  ],
+  "notes": {"AUTH-01-t":{"x":0,"y":-280,"text":"AUTH-01 Sign in","kind":"title1","maxW":1800,"page":"auth"},"AUTH-02-t":{"x":0,"y":1432,"text":"AUTH-02 Enter code","kind":"title1","maxW":1800,"page":"auth"},"AUTH-03-t":{"x":0,"y":3144,"text":"AUTH-03 Display name","kind":"title1","maxW":1800,"page":"auth"},"AUTH-04-t":{"x":0,"y":4856,"text":"AUTH-04 Account","kind":"title1","maxW":2740,"page":"auth"},"HOME-01-t":{"x":0,"y":-280,"text":"HOME-01 Home","kind":"title1","maxW":3210,"page":"home"},"HOME-02-t":{"x":0,"y":1688,"text":"HOME-02 Search","kind":"title1","maxW":1330,"page":"home"},"HOME-03-t":{"x":0,"y":3400,"text":"HOME-03 Archived groups","kind":"title1","maxW":1800,"page":"home"},"GROUP-01-t":{"x":0,"y":-280,"text":"GROUP-01 Group","kind":"title1","maxW":5560,"page":"group"},"GROUP-02-t":{"x":0,"y":1488,"text":"GROUP-02 Group settings","kind":"title1","maxW":2270,"page":"group"},"GROUP-03-t":{"x":0,"y":3316,"text":"GROUP-03 Move tenant","kind":"title1","maxW":2270,"page":"group"},"GROUP-04-t":{"x":0,"y":5028,"text":"GROUP-04 Transfer ownership","kind":"title1","maxW":2270,"page":"group"},"MEMBER-01-t":{"x":0,"y":6740,"text":"MEMBER-01 Members","kind":"title1","maxW":3210,"page":"group"},"MEMBER-02-t":{"x":0,"y":8452,"text":"MEMBER-02 Invite member","kind":"title1","maxW":1800,"page":"group"},"MEMBER-03-t":{"x":0,"y":10720,"text":"MEMBER-03 Member permissions","kind":"title1","maxW":1800,"page":"group"},"TENANT-01-t":{"x":0,"y":-280,"text":"TENANT-01 Tenant","kind":"title1","maxW":4620,"page":"tenant"},"TENANT-02-t":{"x":0,"y":2788,"text":"TENANT-02 Month detail","kind":"title1","maxW":1330,"page":"tenant"},"TENANT-03-t":{"x":0,"y":4500,"text":"TENANT-03 Ledger","kind":"title1","maxW":2270,"page":"tenant"},"TENANT-04-t":{"x":0,"y":6868,"text":"TENANT-04 Entry sheet","kind":"title1","maxW":4620,"page":"tenant"},"PAY-01-t":{"x":0,"y":-280,"text":"PAY-01 Log payment","kind":"title1","maxW":4150,"page":"pay"},"PAY-02-t":{"x":0,"y":1648,"text":"PAY-02 Add charge","kind":"title1","maxW":2740,"page":"pay"},"AUTH-01-n":{"x":-500,"y":0,"w":420,"text":"Components\n\nScaffold(contentLayout = Auth)\nOfflineBanner\nTextField\nAppMark\nBanner(kind = Info)\nButton(variant = Filled | Outlined)\n\nStates left out\n\nEmpty: the screen has no list to be empty.","page":"auth"},"AUTH-02-n":{"x":-500,"y":1712,"w":420,"text":"Components\n\nScaffold(contentLayout = Auth)\nTopAppBar(navigation = Back)\nOfflineBanner\nCodeField\nButton(variant = Filled | Text)\nIconButton\n\nStates left out\n\nEmpty: nothing to list.","page":"auth"},"AUTH-03-n":{"x":-500,"y":3424,"w":420,"text":"Components\n\nScaffold(contentLayout = Auth)\nTopAppBar(navigation = None)\nOfflineBanner\nTextField\nButton(variant = Filled)\n\nStates left out\n\nEmpty: nothing to list.","page":"auth"},"AUTH-04-n":{"x":-500,"y":5136,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nSectionHeader\nListItem\nSwitch\nDialog\nEmptyState\nLoadingIndicator\nButton(variant = Outlined | Text)\nIconButton\n\nStates left out\n\nEmpty: an account always has its own row.","page":"auth"},"HOME-01-n":{"x":-500,"y":0,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = None)\nOfflineBanner\nSearchBar\nInviteCard\nGroupCard\nArchivedRow\nSectionHeader\nFab\nSnackbar\nDialog\nEmptyState\nLoadingIndicator\nStatusChip(status = Late)\nButton(variant = Filled | Outlined | Text)\nIconButton","page":"home"},"HOME-02-n":{"x":-500,"y":1968,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nSearchBar\nSectionHeader\nEmptyState\nTenantRow\nStatusChip(status = Late | Neutral | PaidUp)\nIconButton\n\nStates left out\n\nLoading and Error: search runs on data already on the phone, so it never waits or fails.","page":"home"},"HOME-03-n":{"x":-500,"y":3680,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nListItem\nEmptyState\nLoadingIndicator\nButton(variant = Outlined)\nIconButton\n\nStates left out\n\nEmpty: the row that opens this screen is hidden when no group is archived.","page":"home"},"GROUP-01-n":{"x":-500,"y":0,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nSearchBar\nArchivedRow\nFab\nDialog\nMenu\nEmptyState\nLoadingIndicator\nTenantRow\nStatusChip(status = Late | Neutral | Owes | PaidUp)\nBanner(kind = Info)\nButton(variant = Filled | Outlined | Text)\nIconButton","page":"group"},"GROUP-02-n":{"x":-500,"y":1768,"w":420,"text":"Components\n\nScaffold(contentLayout = Form)\nTopAppBar(navigation = Close)\nOfflineBanner\nTextField\nSegmentedButton\nLoadingIndicator\nBanner(kind = Info | Warning)\nButton(variant = Filled)\nIconButton\n\nStates left out\n\nEmpty: a group always has settings.","page":"group"},"GROUP-03-n":{"x":-500,"y":3596,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Close)\nTenantStrip\nListItem\nDialog\nEmptyState\nLoadingIndicator\nButton(variant = Outlined | Text)\nIconButton\n\nStates left out\n\nOffline: moving a tenant needs a connection, so the action is hidden while offline.","page":"group"},"GROUP-04-n":{"x":-500,"y":5308,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Close)\nDialog\nEmptyState\nLoadingIndicator\nMemberRow\nButton(variant = Outlined | Text)\nIconButton\n\nStates left out\n\nOffline: transferring needs a connection, so the action is hidden while offline.","page":"group"},"MEMBER-01-n":{"x":-500,"y":7020,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nSectionHeader\nFab\nSnackbar\nDialog\nEmptyState\nLoadingIndicator\nMemberRow\nTag(kind = Neutral | Outlined)\nButton(variant = Outlined | Text)\nIconButton\n\nStates left out\n\nEmpty: a group always has its owner.","page":"group"},"MEMBER-02-n":{"x":-500,"y":8732,"w":420,"text":"Components\n\nScaffold(contentLayout = Form)\nTopAppBar(navigation = Close)\nListItem\nTextField\nFilterChips\nSegmentedButton\nSwitch\nButton(variant = Filled | Text)\nIconButton\n\nStates left out\n\nEmpty: a form, nothing to list. Offline: inviting needs a connection, so Invite member is hidden while offline.","page":"group"},"MEMBER-03-n":{"x":-500,"y":11000,"w":420,"text":"Components\n\nScaffold(contentLayout = Form)\nTopAppBar(navigation = Close)\nListItem\nFilterChips\nSegmentedButton\nSwitch\nLoadingIndicator\nMemberRow\nBanner(kind = Warning)\nButton(variant = Filled | Outlined)\nIconButton\n\nStates left out\n\nEmpty: a member always has permissions. Offline: the editor needs a connection, so member rows don't open while offline.","page":"group"},"TENANT-01-n":{"x":-500,"y":0,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nBalanceCard\nYearCalendar\nLedgerRow\nCard\nListItem\nDetailList\nSnackbar\nMenu\nEmptyState\nLoadingIndicator\nStatusChip(status = Late | PaidUp)\nTag(kind = Current | Neutral | Warning)\nBanner(kind = Info | Warning)\nButton(variant = Filled | Outlined | Text | Tonal)\nCalendarSquare(state = Due | NotATenant | Paid | Partial | Upcoming)\nIconButton","page":"tenant"},"TENANT-02-n":{"x":-500,"y":3068,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nSectionHeader\nListItem\nDetailList\nBottomSheet\nStatusChip(status = Owes | PaidUp)\nBanner(kind = Error | Warning)\nButton(variant = Outlined)\nIconButton\n\nStates left out\n\nLoading, Empty and Error: the sheet is built from the ledger already on the Tenant screen, so it never waits, fails or comes up empty.","page":"tenant"},"TENANT-03-n":{"x":-500,"y":4780,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nOfflineBanner\nLedgerRow\nSectionHeader\nEmptyState\nLoadingIndicator\nTag(kind = Error | Neutral | Outlined | Warning)\nButton(variant = Outlined | Text)\nIconButton","page":"tenant"},"TENANT-04-n":{"x":-500,"y":7148,"w":420,"text":"Components\n\nScaffold(contentLayout = List)\nTopAppBar(navigation = Back)\nLedgerRow\nSectionHeader\nDialog\nBottomSheet\nTag(kind = Error | Neutral | Warning)\nButton(variant = Text)\nIconButton\n\nStates left out\n\nLoading, Empty, Offline and Error: the sheet shows one entry that is already on the Ledger. While offline only pending entries open with actions.","page":"tenant"},"PAY-01-n":{"x":-500,"y":0,"w":420,"text":"Components\n\nScaffold(contentLayout = Form)\nTopAppBar(navigation = Close)\nOfflineBanner\nTenantStrip\nTextField\nFilterChips\nLateFeeOption\nDialog\nBanner(kind = Error | Warning)\nButton(variant = Filled | Text)\nIconButton\n\nStates left out\n\nEmpty: a form, nothing to list.","page":"pay"},"PAY-02-n":{"x":-500,"y":1928,"w":420,"text":"Components\n\nScaffold(contentLayout = Form)\nTopAppBar(navigation = Close)\nTenantStrip\nTextField\nSegmentedButton\nDialog\nBanner(kind = Error)\nButton(variant = Filled | Text)\nIconButton\n\nStates left out\n\nEmpty: a form, nothing to list. Offline: only payments can be logged offline, so Add charge is hidden.","page":"pay"},"off-banner":{"x":0,"y":-300,"text":"Offline banner — actions hidden","kind":"title1","maxW":3300,"page":"offline"},"off-log":{"x":0,"y":3800,"text":"Log payment offline","kind":"title1","maxW":3300,"page":"offline"},"off-rows":{"x":0,"y":8220,"text":"Pending ledger rows","kind":"title1","maxW":3300,"page":"offline"},"off-tbanner":{"x":0,"y":10488,"text":"Tenant sync banners","kind":"title1","maxW":3300,"page":"offline"},"off-sheets":{"x":0,"y":14908,"text":"Pending payment sheets","kind":"title1","maxW":3300,"page":"offline"},"off-dlg":{"x":0,"y":17176,"text":"Notification explainer & sign-out","kind":"title1","maxW":3300,"page":"offline"},"off-notif":{"x":-520,"y":0,"w":400,"text":"Local notification (text only)\n\n“1 payment needs your attention — Apt 3B”\n\nSent by the phone itself when a sync problem happens while the app is closed. Tapping it opens Apt 3B with that payment's sheet: Possible duplicate, Tenant changed, or Rejected.","page":"offline"},
+    "pay-add": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Add charge",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "pay-dlg": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Cancel & bounce dialogs",
+      "w": 240,
+      "x": 0,
+      "y": 6212
+    },
+    "pay-edit": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Edit payment / charge",
+      "w": 240,
+      "x": 0,
+      "y": 4852
+    },
+    "pay-ledger": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Ledger rows",
+      "w": 240,
+      "x": 0,
+      "y": 7476
+    },
+    "pay-log": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Log payment — states",
+      "w": 240,
+      "x": 0,
+      "y": 2228
+    },
+    "pay-r0": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Log payment & month detail",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "pay-sheet": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "Ledger entry sheet",
+      "w": 240,
+      "x": 0,
+      "y": 3588
+    },
+    "pay-snack": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "payments",
+      "text": "App snackbar",
+      "w": 240,
+      "x": 0,
+      "y": 10004
+    },
+    "sh-archived": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Archived groups",
+      "w": 240,
+      "x": 0,
+      "y": 10750
+    },
+    "sh-dlg": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Remove, leave & archive",
+      "w": 240,
+      "x": 0,
+      "y": 5598
+    },
+    "sh-home": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Home invitations & lost access",
+      "w": 240,
+      "x": 0,
+      "y": 12014
+    },
+    "sh-invite": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Invite member",
+      "w": 240,
+      "x": 0,
+      "y": 2228
+    },
+    "sh-members": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Members",
+      "w": 240,
+      "x": 0,
+      "y": 964
+    },
+    "sh-menu": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Group menu & view only",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "sh-move": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Move tenant",
+      "w": 240,
+      "x": 0,
+      "y": 8126
+    },
+    "sh-perms": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Member permissions",
+      "w": 240,
+      "x": 0,
+      "y": 3888
+    },
+    "sh-settings": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Group settings",
+      "w": 240,
+      "x": 0,
+      "y": 9390
+    },
+    "sh-transfer": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "sharing",
+      "text": "Transfer ownership",
+      "w": 240,
+      "x": 0,
+      "y": 6862
+    }
+  },
+  "order": ["AUTH-01_Populated.dc.html","AUTH-01_Loading.dc.html","AUTH-01_Error.dc.html","AUTH-01_Offline.dc.html","AUTH-02_Populated.dc.html","AUTH-02_Loading.dc.html","AUTH-02_Error.dc.html","AUTH-02_Offline.dc.html","AUTH-03_Populated.dc.html","AUTH-03_Loading.dc.html","AUTH-03_Error.dc.html","AUTH-03_Offline.dc.html","AUTH-04_Populated.dc.html","AUTH-04_Loading.dc.html","AUTH-04_Offline.dc.html","AUTH-04_Error.dc.html","AUTH-04_Populated-Sign-out-dialog.dc.html","AUTH-04_Populated-Sign-out-unsynced-payment-dialog.dc.html","HOME-01_Populated.dc.html","HOME-01_Loading.dc.html","HOME-01_Empty.dc.html","HOME-01_Offline.dc.html","HOME-01_Error.dc.html","HOME-01_Populated-Decline-invite-dialog.dc.html","HOME-01_Populated-Lost-access-snackbar.dc.html","HOME-02_Populated.dc.html","HOME-02_Empty.dc.html","HOME-02_Offline.dc.html","HOME-03_Populated.dc.html","HOME-03_Loading.dc.html","HOME-03_Offline.dc.html","HOME-03_Error.dc.html","GROUP-01_Populated.dc.html","GROUP-01_Loading.dc.html","GROUP-01_Empty.dc.html","GROUP-01_Offline.dc.html","GROUP-01_Error.dc.html","GROUP-01_Populated-View-only.dc.html","GROUP-01_Populated-Archived-group.dc.html","GROUP-01_Populated-Menu-owner.dc.html","GROUP-01_Populated-Menu-member.dc.html","GROUP-01_Populated-Leave-group-dialog.dc.html","GROUP-01_Populated-Leave-owner-must-transfer-dialog.dc.html","GROUP-01_Populated-Archive-group-dialog.dc.html","GROUP-02_Populated.dc.html","GROUP-02_Loading.dc.html","GROUP-02_Offline.dc.html","GROUP-02_Error.dc.html","GROUP-02_Populated-Read-only.dc.html","GROUP-03_Populated.dc.html","GROUP-03_Loading.dc.html","GROUP-03_Empty.dc.html","GROUP-03_Error.dc.html","GROUP-03_Populated-Confirm-dialog.dc.html","GROUP-04_Populated.dc.html","GROUP-04_Loading.dc.html","GROUP-04_Empty.dc.html","GROUP-04_Error.dc.html","GROUP-04_Populated-Confirm-dialog.dc.html","MEMBER-01_Populated.dc.html","MEMBER-01_Loading.dc.html","MEMBER-01_Offline.dc.html","MEMBER-01_Error.dc.html","MEMBER-01_Populated-Read-only-member.dc.html","MEMBER-01_Populated-Remove-member-dialog.dc.html","MEMBER-01_Populated-Invite-sent-snackbar.dc.html","MEMBER-02_Populated.dc.html","MEMBER-02_Populated-Customized-by-category.dc.html","MEMBER-02_Loading.dc.html","MEMBER-02_Error.dc.html","MEMBER-03_Populated.dc.html","MEMBER-03_Loading.dc.html","MEMBER-03_Error.dc.html","MEMBER-03_Populated-Viewer-Edit-others-inactive.dc.html","TENANT-01_Populated.dc.html","TENANT-01_Loading.dc.html","TENANT-01_Empty.dc.html","TENANT-01_Offline.dc.html","TENANT-01_Error.dc.html","TENANT-01_Populated-Saved-offline-snackbar.dc.html","TENANT-01_Populated-Payment-waiting-to-sync.dc.html","TENANT-01_Populated-Payment-needs-attention.dc.html","TENANT-01_Populated-Menu.dc.html","TENANT-01_Populated-App-snackbar-above-late-fee-snackbar.dc.html","TENANT-02_Populated.dc.html","TENANT-02_Populated-Paid-fee-unpaid.dc.html","TENANT-02_Offline.dc.html","TENANT-03_Populated.dc.html","TENANT-03_Loading.dc.html","TENANT-03_Empty.dc.html","TENANT-03_Offline.dc.html","TENANT-03_Error.dc.html","TENANT-04_Populated-Payment.dc.html","TENANT-04_Populated-Charge.dc.html","TENANT-04_Populated-Bounced-payment.dc.html","TENANT-04_Populated-Read-only-member.dc.html","TENANT-04_Populated-Pending.dc.html","TENANT-04_Populated-Needs-confirmation-possible-duplicate.dc.html","TENANT-04_Populated-Needs-confirmation-tenant-changed.dc.html","TENANT-04_Populated-Rejected.dc.html","TENANT-04_Populated-Cancel-entry-dialog.dc.html","TENANT-04_Populated-Mark-bounced-dialog.dc.html","PAY-01_Populated.dc.html","PAY-01_Populated-Late-fee-checked.dc.html","PAY-01_Loading.dc.html","PAY-01_Offline.dc.html","PAY-01_Error.dc.html","PAY-01_Populated-Edit-payment.dc.html","PAY-01_Error-Edit-conflict.dc.html","PAY-01_Populated-Possible-duplicate-dialog.dc.html","PAY-01_Offline-First-offline-save-dialog.dc.html","PAY-02_Populated-Late-fee.dc.html","PAY-02_Populated-Custom-debt.dc.html","PAY-02_Loading.dc.html","PAY-02_Error.dc.html","PAY-02_Populated-Edit-charge.dc.html","PAY-02_Populated-Duplicate-late-fee-dialog.dc.html","OffHome.dc.html","OffGroup.dc.html","OffTenant.dc.html","OffLedger.dc.html","OffMonth.dc.html","OffHomeDark.dc.html","OffGroupDark.dc.html","OffTenantDark.dc.html","OffLedgerDark.dc.html","OffMonthDark.dc.html","OffLogPayment.dc.html","OffSaved.dc.html","OffLogPaymentDark.dc.html","OffSavedDark.dc.html","PendingRows.dc.html","PendingRowsDark.dc.html","TenantWaiting.dc.html","TenantAttention.dc.html","TenantWaitingDark.dc.html","TenantAttentionDark.dc.html","SheetPending.dc.html","CancelPending.dc.html","SheetDuplicate.dc.html","SheetChanged.dc.html","RejectedPermission.dc.html","RejectedArchived.dc.html","RejectedMoved.dc.html","SheetPendingDark.dc.html","CancelPendingDark.dc.html","SheetDuplicateDark.dc.html","SheetChangedDark.dc.html","RejectedPermissionDark.dc.html","RejectedArchivedDark.dc.html","RejectedMovedDark.dc.html","NotifyExplainer.dc.html","SignOutPending.dc.html","NotifyExplainerDark.dc.html","SignOutPendingDark.dc.html",
+    "Main.dc.html",
+    "Group.dc.html",
+    "Tenant.dc.html",
+    "Search.dc.html",
+    "SignIn.dc.html",
+    "Code.dc.html",
+    "Name.dc.html",
+    "Account.dc.html",
+    "SignOut.dc.html",
+    "LogPayment.dc.html",
+    "Duplicate.dc.html",
+    "MonthMar.dc.html",
+    "MonthFeb.dc.html",
+    "AddCharge.dc.html",
+    "AddChargeSuggested.dc.html",
+    "AddChargeCustom.dc.html",
+    "DupFee.dc.html",
+    "LogPaymentFee.dc.html",
+    "LogPaymentNoFee.dc.html",
+    "DupBoth.dc.html",
+    "LogPaymentErrors.dc.html",
+    "LogPaymentSaving.dc.html",
+    "SheetPayment.dc.html",
+    "SheetCharge.dc.html",
+    "SheetBounced.dc.html",
+    "SheetReadOnly.dc.html",
+    "EditPayment.dc.html",
+    "EditCharge.dc.html",
+    "EditConflict.dc.html",
+    "CancelEntry.dc.html",
+    "BouncedConfirm.dc.html",
+    "BouncedFee.dc.html",
+    "LedgerStates.dc.html",
+    "LedgerEmpty.dc.html",
+    "SnackApp.dc.html",
+    "SnackStack.dc.html",
+    "GroupMenuOwner.dc.html",
+    "GroupMenuMember.dc.html",
+    "GroupViewOnly.dc.html",
+    "MembersOwner.dc.html",
+    "MembersReadOnly.dc.html",
+    "MembersAddEdit.dc.html",
+    "InviteFilled.dc.html",
+    "InviteExpanded.dc.html",
+    "InviteErrEmail.dc.html",
+    "InviteErrMember.dc.html",
+    "InviteLimited.dc.html",
+    "InviteSent.dc.html",
+    "PermsEditor.dc.html",
+    "PermsViewer.dc.html",
+    "PermsConflict.dc.html",
+    "RemoveMember.dc.html",
+    "LeaveGroup.dc.html",
+    "LeaveOwner.dc.html",
+    "ArchiveGroup.dc.html",
+    "TransferPick.dc.html",
+    "TransferConfirm.dc.html",
+    "MovePick.dc.html",
+    "MoveConfirm.dc.html",
+    "MoveEmpty.dc.html",
+    "SettingsEdit.dc.html",
+    "SettingsErrors.dc.html",
+    "SettingsReadOnly.dc.html",
+    "SettingsConflict.dc.html",
+    "ArchivedList.dc.html",
+    "ArchivedGroup.dc.html",
+    "HomeDecline.dc.html",
+    "HomeNoInvites.dc.html",
+    "LostAccess.dc.html"
+  ],
+  "pages": [{"id":"auth","name":"Auth & account"},{"id":"home","name":"Home"},{"id":"group","name":"Group & sharing"},{"id":"tenant","name":"Tenant"},{"id":"pay","name":"Payments & charges"},
+    {
+      "id": "core",
+      "name": "Archive: Core screens"
+    },
+    {
+      "id": "account",
+      "name": "Archive: Auth & account"
+    },
+    {
+      "id": "payments",
+      "name": "Archive: Payments"
+    },
+    {
+      "id": "sharing",
+      "name": "Archive: Sharing & permissions"
+    },
+    {
+      "id": "offline",
+      "name": "Archive: Offline & sync"
+    }
+  ],
+  "title": "Rent Tracker — Screens"
+}

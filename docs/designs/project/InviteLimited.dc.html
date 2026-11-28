@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Invite, limited inviter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 1240px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+    <a href="MembersOwner.dc.html" aria-label="Close without saving" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Invite member</h1>
+    <a href="InviteSent.dc.html" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Send</a>
+  </header>
+  <main style="flex: 1; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Email</span>
+      <input type="email" value="alex.m@example.com" placeholder="name@example.com" style="min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 1px solid #6F7979; padding: 0 16px; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+      <span style="font-size: 12px; line-height: 16px; color: #3F4948">They'll get an email invite. It expires in 14 days.</span>
+    </label>
+    <p style="margin: 0; font-size: 13px; line-height: 18px; color: #3F4948">Inviting as Kevin Cho. Levels above your own aren't offered.</p>
+    <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 13px; font-weight: 500; color: #3F4948; padding: 0; margin-bottom: 8px">Preset</legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" aria-pressed="false" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Viewer</button><button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 12px; border-radius: 8px; border: none; background: #CCE8E7; color: #051F1F; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Bookkeeper</button></div>
+    </fieldset>
+    <button type="button" aria-expanded="true" style="min-height: 48px; padding: 0 4px; border: none; background: transparent; color: #006A6A; display: flex; align-items: center; justify-content: space-between; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Customize by category<span style="display: flex"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></span></button>
+    <section aria-label="Permissions by category" style="background: #FFFFFF; border: 1px solid #DAE4E3; border-radius: 16px; display: flex; flex-direction: column">
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Tenants</span>
+        <span style="font-size: 15px; color: #161D1D">Read only</span>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Rent terms</span>
+        <span style="font-size: 15px; color: #161D1D">Read only</span>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Payments</span>
+        <div role="group" aria-label="Payments" style="display: flex"><button type="button" aria-pressed="false" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-radius: 20px 0 0 20px; background: transparent; color: #161D1D; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer">Read only</button><button type="button" aria-pressed="true" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-left: none; border-radius: 0 20px 20px 0; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Add & edit</button></div>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Debts</span>
+        <div role="group" aria-label="Debts" style="display: flex"><button type="button" aria-pressed="false" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-radius: 20px 0 0 20px; background: transparent; color: #161D1D; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer">Read only</button><button type="button" aria-pressed="true" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-left: none; border-radius: 0 20px 20px 0; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Add & edit</button></div>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Members & sharing</span>
+        <div role="group" aria-label="Members & sharing" style="display: flex"><button type="button" aria-pressed="true" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-radius: 20px 0 0 20px; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Read only</button><button type="button" aria-pressed="false" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid #6F7979; border-left: none; border-radius: 0 20px 20px 0; background: transparent; color: #161D1D; display: flex; align-items: center; justify-content: center; gap: 4px; font: 500 13px Roboto, system-ui, sans-serif; cursor: pointer">Add & edit</button></div>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px">
+        <span style="font-size: 15px; font-weight: 500">Group settings</span>
+        <span style="font-size: 15px; color: #161D1D">Read only</span>
+      </div>
+      <div style="border-top: 1px solid #E3E9E8; display: flex; align-items: center; gap: 16px; padding: 12px 16px">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500; color: #161D1D">Edit others' entries</span><span style="font-size: 13px; line-height: 18px; color: #3F4948">Edit, cancel and restore payments and debts logged by anyone. Applies where Payments or Debts is Add & edit.</span></span>
+        <button type="button" role="switch" aria-checked="false" aria-label="Edit others' entries" style="width: 52px; height: 32px; flex: none; box-sizing: border-box; border-radius: 16px; border: 2px solid #6F7979; background: #DDE4E3; padding: 0 4px; display: flex; align-items: center; justify-content: flex-start; cursor: pointer"><span style="width: 16px; height: 16px; border-radius: 12px; background: #6F7979"></span></button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

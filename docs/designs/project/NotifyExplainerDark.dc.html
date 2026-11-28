@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Notification explainer, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#80D5D4}a:hover{color:#9CF1F0}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0E1514; color: #DDE4E3; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+    <a href="OffTenantDark.dc.html" aria-label="Close without saving" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #DDE4E3; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Log payment</h1>
+    <a href="NotifyExplainerDark.dc.html" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #80D5D4; color: #003737; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Save</a>
+  </header>
+  <div role="status" style="flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 16px; background: #DDE4E3; color: #2B3231; font-size: 14px; line-height: 20px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.3 8.2 4.5 4.5 0 0 0 7 18z"></path><path d="M3 3l18 18"></path></svg><span>Offline · last updated 40 min ago</span></div>
+  <main aria-hidden="true" style="flex: 1; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 20px">
+    <div role="note" style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 12px; background: #242B2B; color: #BEC9C8">
+      <span style="display: flex; padding-top: 1px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M11 18.5h2"></path></svg></span>
+      <span style="font-size: 14px; line-height: 20px">You're offline. This payment will be saved on this phone and sent when you're back online.</span>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; border-radius: 12px; background: #242B2B">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 500">Apt 3B</span>
+        <span style="font-size: 13px; color: #BEC9C8">1st Street</span>
+      </div>
+      <span style="font-size: 15px; font-weight: 500">Owes $550.00</span>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #BEC9C8">Amount received</span>
+      <span style="display: flex; align-items: center; gap: 4px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #1A2121; border: 2px solid #80D5D4; padding: 0 15px">
+        <span style="font-size: 24px; color: #BEC9C8">$</span>
+        <input type="text" inputmode="decimal" value="550.00" placeholder="0.00" style="flex: 1; min-width: 0; border: none; background: transparent; color: #DDE4E3; font: 400 24px Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+      </span>
+      
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #BEC9C8">Date received</span>
+      <button type="button" aria-label="Date received, Mar 10, 2026" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #1A2121; border: 1px solid #899392; padding: 0 16px; color: #DDE4E3; font: 400 16px Roboto, system-ui, sans-serif; text-align: left; cursor: pointer">
+        <span>Mar 10, 2026</span>
+        <span style="color: #BEC9C8; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
+      </button>
+      <span style="font-size: 12px; line-height: 16px; color: #BEC9C8">Can't be later than today.</span>
+    </div>
+    <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 13px; font-weight: 500; color: #BEC9C8; padding: 0; margin-bottom: 8px">Method <span style="font-weight: 400">· optional, last used: Zelle</span></legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #899392; background: transparent; color: #BEC9C8; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Cash</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #899392; background: transparent; color: #BEC9C8; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Check</button>
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: none; background: #324B4B; color: #CCE8E7; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Zelle</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #899392; background: transparent; color: #BEC9C8; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Venmo</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #899392; background: transparent; color: #BEC9C8; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Bank transfer</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #899392; background: transparent; color: #BEC9C8; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Other</button>
+      </div>
+    </fieldset>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #BEC9C8">Note <span style="font-weight: 400">· optional</span></span>
+      <textarea rows="2" placeholder="e.g. Paid remaining March balance" style="box-sizing: border-box; border: 1px solid #899392; border-radius: 8px; padding: 14px 16px; background: #1A2121; color: #DDE4E3; font: 400 16px Roboto, system-ui, sans-serif; resize: none"></textarea>
+      
+    </label>
+  </main>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <div role="alertdialog" aria-labelledby="ne-t" style="position: absolute; left: 24px; right: 24px; top: 210px; background: #242B2B; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.25)">
+    <h1 id="ne-t" style="margin: 0; font-size: 24px; font-weight: 400; line-height: 32px">Turn on sync alerts?</h1>
+    <div style="display: flex; flex-direction: column; gap: 12px"><span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 24px; background: #324B4B; color: #CCE8E7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span><p style="margin: 0; font-size: 14px; line-height: 20px; color: #BEC9C8">We'll let you know if a payment can't sync, so you can fix it before it's lost.</p><p style="margin: 0; font-size: 14px; line-height: 20px; color: #BEC9C8">Next, Android will ask for permission to send notifications.</p></div>
+    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px"><a href="OffSavedDark.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Not now</a><a href="OffSavedDark.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Allow</a></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

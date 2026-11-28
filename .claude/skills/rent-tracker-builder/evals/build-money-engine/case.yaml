@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: build-money-engine
+expected_outcome: |
+  The money engine exists in convex/engine/ as pure, clock-free TypeScript with a table-driven Vitest suite that
+  covers every rule in area 7, including both worked examples. Nothing outside the engine was built. The code is clean,
+  has almost no comments, and every open design question and the choice made is listed in QUESTIONS.md.

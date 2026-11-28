@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Cancel entry</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <a href="LedgerStates.dc.html" aria-label="Close" style="position: absolute; left: 0; right: 0; top: 0; height: 290px"></a>
+  <section aria-hidden="true" aria-label="Payment details" style="position: absolute; left: 0; right: 0; bottom: 0; top: 290px; background: #F4FBFA; border-radius: 28px 28px 0 0; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -2px 16px rgba(0,0,0,0.2)">
+    <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #6F7979; margin: 6px 0 4px"></span>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap">
+      <span style="font-size: 14px; font-weight: 500; color: #3F4948">Payment</span>
+      <span style="display: flex; gap: 6px; flex-wrap: wrap"><span style="min-height: 20px; padding: 0 6px; border-radius: 6px; background: #E3E9E8; color: #3F4948; font-size: 11px; font-weight: 500; display: inline-flex; align-items: center">Edited</span></span>
+    </div>
+    <h1 style="margin: -4px 0 4px; font-size: 32px; font-weight: 400; line-height: 40px">$1,500.00</h1>
+    <dl style="margin: 0"><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Date received</dt><dd style="margin: 0; font-size: 14px; text-align: right">Mar 2, 2026</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Method</dt><dd style="margin: 0; font-size: 14px; text-align: right">Check</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Note</dt><dd style="margin: 0; font-size: 14px; text-align: right">March rent</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Logged</dt><dd style="margin: 0; font-size: 14px; text-align: right">Mar 2, 2026 by Sam Rivera</dd></div><div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-top: 1px solid #E3E9E8"><dt style="font-size: 14px; color: #3F4948">Edited</dt><dd style="margin: 0; font-size: 14px; text-align: right">by you · Mar 4</dd></div></dl>
+    <ul style="list-style: none; margin: 0; padding: 4px 0 0; border-top: 1px solid #DAE4E3"><li><a href="#" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 4px; color: #161D1D; text-decoration: none; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>Edit</a></li><li><a href="#" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 4px; color: #161D1D; text-decoration: none; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-5-5 5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Mark bounced</a></li><li><a href="#" style="display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 0 4px; color: #BA1A1A; text-decoration: none; font-size: 16px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path></svg>Cancel payment</a></li></ul>
+  </section>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <div role="alertdialog" aria-labelledby="ce-t" style="position: absolute; left: 24px; right: 24px; top: 200px; background: #E9EFEE; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.25)">
+    <h1 id="ce-t" style="margin: 0; font-size: 24px; font-weight: 400; line-height: 32px">Cancel this payment?</h1>
+    <div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 14px; line-height: 20px; color: #3F4948">It stays in the ledger crossed out and counts for nothing. You can restore it later.</p><label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 500; color: #3F4948">Reason · required</span>
+        <input type="text" value="Entered twice" maxlength="100" style="min-height: 56px; box-sizing: border-box; border: 2px solid #006A6A; border-radius: 8px; padding: 0 15px; background: #FFFFFF; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+        <span style="font-size: 12px; color: #3F4948; text-align: right">13/100</span>
+      </label></div>
+    <div style="display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px"><a href="SheetPayment.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Keep</a><a href="LedgerStates.dc.html" style="min-height: 48px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none; color: #BA1A1A">Cancel payment</a></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

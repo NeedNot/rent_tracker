@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Your name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <main style="flex: 1; padding: 72px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 400; line-height: 36px">What should we call you?</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 24px; color: #3F4948">Other members see this name on the payments and charges you log.</p>
+    <label style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Display name</span>
+      <input type="text" value="Need_Not" style="height: 52px; box-sizing: border-box; border: 2px solid #006A6A; border-radius: 8px; padding: 0 15px; background: #FFFFFF; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+    </label>
+    <span style="font-size: 12px; color: #3F4948">You can change it later in Account.</span>
+    <div style="flex: 1"></div>
+    <a href="Main.dc.html" style="height: 48px; border-radius: 24px; font: 500 15px Roboto, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; background: #006A6A; color: #FFFFFF">Continue</a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Edit payment</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 4px">
+    <a href="SheetPayment.dc.html" aria-label="Close without saving" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="flex: 1; margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Edit payment</h1>
+    <a href="LedgerStates.dc.html" style="height: 40px; padding: 0 20px; border-radius: 20px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none">Save</a>
+  </header>
+  <main style="flex: 1; padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; border-radius: 12px; background: #E9EFEE">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 500">Apt 3B</span>
+        <span style="font-size: 13px; color: #3F4948">1st Street</span>
+      </div>
+      <span style="font-size: 15px; font-weight: 500">Owes $550.00</span>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Amount received</span>
+      <span style="display: flex; align-items: center; gap: 4px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 2px solid #006A6A; padding: 0 15px">
+        <span style="font-size: 24px; color: #3F4948">$</span>
+        <input type="text" inputmode="decimal" value="1,500.00" placeholder="0.00" style="flex: 1; min-width: 0; border: none; background: transparent; color: #161D1D; font: 400 24px Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+      </span>
+      
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Date received</span>
+      <button type="button" aria-label="Date received, Mar 2, 2026" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; box-sizing: border-box; border-radius: 8px; background: #FFFFFF; border: 1px solid #6F7979; padding: 0 16px; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif; text-align: left; cursor: pointer">
+        <span>Mar 2, 2026</span>
+        <span style="color: #3F4948; display: flex"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
+      </button>
+      <span style="font-size: 12px; line-height: 16px; color: #3F4948">Can't be later than today.</span>
+    </div>
+    <fieldset style="margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px">
+      <legend style="font-size: 13px; font-weight: 500; color: #3F4948; padding: 0; margin-bottom: 8px">Method <span style="font-weight: 400">· optional</span></legend>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Cash</button>
+        <button type="button" aria-pressed="true" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: none; background: #CCE8E7; color: #051F1F; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Check</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Zelle</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Venmo</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Bank transfer</button>
+        <button type="button" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #6F7979; background: transparent; color: #3F4948; display: inline-flex; align-items: center; gap: 6px; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Other</button>
+      </div>
+    </fieldset>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 500; color: #3F4948">Note <span style="font-weight: 400">· optional</span></span>
+      <textarea rows="2" placeholder="e.g. Paid remaining March balance" style="box-sizing: border-box; border: 1px solid #6F7979; border-radius: 8px; padding: 14px 16px; background: #FFFFFF; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif; resize: none">March rent</textarea>
+      
+    </label>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Tenant owes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <header style="min-height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+    <a href="Group.dc.html" aria-label="Back to 1st Street" style="width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">Apt 3B</h1>
+      <span style="font-size: 12px; line-height: 16px; color: #3F4948">1st Street</span>
+    </div>
+    <button type="button" aria-label="More options" style="width: 48px; height: 48px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; color: #161D1D; cursor: pointer"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+  </header>
+  <main style="flex: 1; padding: 4px 16px 12px; display: flex; flex-direction: column; gap: 12px">
+    <section aria-label="Balance" style="background: #FFFFFF; border: 1px solid #DAE4E3; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <span style="font-size: 14px; font-weight: 500; color: #3F4948">Total balance</span>
+        <span style="display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: 8px; background: #FFDAD6; color: #8C1D18; font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.5v.5"></path></svg>Late</span>
+      </div>
+      <span style="font-size: 30px; line-height: 38px; margin-top: -4px">Owes $670.00</span>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 10px 0 0; border-top: 1px solid #E3E9E8"><div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #3F4948">Rent</dt><dd style="margin: 0; font-size: 16px; font-weight: 500">$500.00</dd></div><div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #3F4948">Late fees</dt><dd style="margin: 0; font-size: 16px; font-weight: 500">$50.00</dd></div><div style="display: flex; flex-direction: column; gap: 2px"><dt style="font-size: 12px; color: #3F4948">Other</dt><dd style="margin: 0; font-size: 16px; font-weight: 500">$120.00</dd></div></dl>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <a href="LogPayment.dc.html" style="flex: 1 1 140px; min-height: 48px; border-radius: 24px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>Log payment</a>
+        <a href="AddCharge.dc.html" style="flex: 1 1 140px; min-height: 48px; border-radius: 24px; background: #CCE8E7; color: #051F1F; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; text-decoration: none">Add charge</a>
+      </div>
+    </section>
+    <section aria-label="Ledger" style="background: #FFFFFF; border: 1px solid #DAE4E3; border-radius: 16px; padding: 14px 0 0; display: flex; flex-direction: column; overflow: hidden">
+      <h2 style="margin: 0; padding: 0 16px 8px; font-size: 16px; font-weight: 500">Ledger</h2>
+      <ol style="list-style: none; margin: 0; padding: 0">
+        <li style=""><a href="SheetPayment.dc.html" style="display: flex; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none"><span style="width: 44px; flex: none; font-size: 13px; color: #3F4948; line-height: 20px">Mar 2</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #161D1D">Payment · Zelle</span><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 12px; color: #3F4948; line-height: 16px">Logged Mar 2 by you</span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; color: #1E5128; line-height: 20px; white-space: nowrap">Paid $1,500.00</span><span style="font-size: 12px; color: #3F4948; line-height: 16px">Owes $670.00</span>
+          </div></a></li>
+        <li style="border-top: 1px solid #E3E9E8; "><a href="SheetCharge.dc.html" style="display: flex; gap: 12px; padding: 10px 16px; color: inherit; text-decoration: none"><span style="width: 44px; flex: none; font-size: 13px; color: #3F4948; line-height: 20px">Mar 1</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #161D1D">Water bill, Feb</span><span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 12px; color: #3F4948; line-height: 16px">Custom debt · added by you</span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; color: #161D1D; line-height: 20px; white-space: nowrap">$120.00</span><span style="font-size: 12px; color: #3F4948; line-height: 16px">Owes $2,170.00</span>
+          </div></a></li>
+        <li style="border-top: 1px solid #E3E9E8; display: flex; gap: 12px; padding: 10px 16px"><span style="width: 44px; flex: none; font-size: 13px; color: #3F4948; line-height: 20px">Mar 1</span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; font-weight: 500; line-height: 20px; color: #161D1D">Rent · March</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-size: 14px; font-weight: 500; color: #161D1D; line-height: 20px; white-space: nowrap">$1,500.00</span><span style="font-size: 12px; color: #3F4948; line-height: 16px">Owes $2,050.00</span>
+          </div></li>
+      </ol>
+      <a href="Ledger.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #E3E9E8; font-size: 14px; font-weight: 500; text-decoration: none">View full ledger</a>
+    </section>
+  </main>
+  <div style="position: absolute; left: 8px; right: 8px; bottom: 16px; display: flex; flex-direction: column; gap: 8px">
+    <div role="status" style="min-height: 64px; box-sizing: border-box; border-radius: 8px; background: #2B3231; color: #ECF2F1; padding: 8px 8px 8px 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; box-shadow: 0 3px 8px rgba(0,0,0,0.25)">
+      <span style="flex: 1 1 180px; font-size: 14px; line-height: 20px">Rent for March is late. Add a $50.00 late fee?</span>
+      <span style="display: flex; margin-left: auto"><button type="button" style="min-height: 48px; padding: 0 10px; border: none; background: transparent; color: #80D5D4; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Dismiss</button>
+      <a href="AddChargeSuggested.dc.html" style="min-height: 48px; padding: 0 10px; display: flex; align-items: center; color: #80D5D4; font-size: 14px; font-weight: 500; text-decoration: none">Add</a></span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

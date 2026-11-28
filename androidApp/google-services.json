@@ -1,0 +1,104 @@
+{
+  "project_info": {
+    "project_number": "1019657546421",
+    "project_id": "rent-tracker-80fcb",
+    "storage_bucket": "rent-tracker-80fcb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1019657546421:android:fff5d715bd724bc217acfc",
+        "android_client_info": {
+          "package_name": "net.neednot.rent_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1019657546421-fvcgkk2450fel8ano2tbrv5g3qtil43e.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "net.neednot.rent_tracker",
+            "certificate_hash": "a992217d49f5f9e01de360b64ee86bd4752c0906"
+          }
+        },
+        {
+          "client_id": "1019657546421-gc8ulikr1dim36o8j3rsdevhdliu2i7o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "net.neednot.rent_tracker",
+            "certificate_hash": "faa549b6b6bfaa01d55007e1a61f414a2c68374f"
+          }
+        },
+        {
+          "client_id": "1019657546421-7nqqfp4nqacit4k272ofo0h157gcdbio.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBP-ki_y8w6XQbFzk9i0svE7Q8F9aTG3h4"
+        },
+        {
+          "current_key": "AIzaSyDGZyJguWvyfYm-rjubj6Xo02vllDjVsQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1019657546421-7nqqfp4nqacit4k272ofo0h157gcdbio.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1019657546421-u1or6ec6klgpfgkg9lbbotcg78k8e7ke.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.rentTracker"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1019657546421:android:5db92bb7cb48120617acfc",
+        "android_client_info": {
+          "package_name": "net.neednot.renttracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1019657546421-7nqqfp4nqacit4k272ofo0h157gcdbio.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBP-ki_y8w6XQbFzk9i0svE7Q8F9aTG3h4"
+        },
+        {
+          "current_key": "AIzaSyDGZyJguWvyfYm-rjubj6Xo02vllDjVsQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1019657546421-7nqqfp4nqacit4k272ofo0h157gcdbio.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1019657546421-u1or6ec6klgpfgkg9lbbotcg78k8e7ke.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.rentTracker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

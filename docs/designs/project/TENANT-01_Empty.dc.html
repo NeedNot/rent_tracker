@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TENANT-01 Tenant, Empty</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/renttracker/tokens.css">
+<link rel="stylesheet" href="ds/renttracker/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="rt rt-screen" style="width: 390px; height: 1500px"><header class="rt-appbar"><button type="button" class="rt-icon-btn" aria-label="Back"><span class="ms" aria-hidden="true">arrow_back</span></button><div class="rt-appbar__titles"><h1 class="rt-appbar__title">Apt 3B</h1><span class="rt-appbar__sub">1st Street</span></div><button type="button" class="rt-icon-btn" aria-label="More options"><span class="ms" aria-hidden="true">more_vert</span></button></header><main class="rt-screen__body"><section class="rt-card rt-balance" aria-label="Balance"><div class="rt-balance__head"><span>Total balance</span><span class="rt-chip rt-chip--paidUp"><span class="ms ms--sm ms--fill" aria-hidden="true">check_circle</span>Paid up</span></div><span class="rt-balance__total">$0.00</span><div class="rt-balance__actions"><button type="button" class="rt-btn rt-btn--filled"><span class="ms ms--sm" aria-hidden="true">add</span>Log payment</button><button type="button" class="rt-btn rt-btn--tonal">Add charge</button></div></section><section class="rt-card rt-calcard" aria-label="Calendar"><div class="rt-year"><button type="button" class="rt-icon-btn" aria-label="Previous year"><span class="ms" aria-hidden="true">chevron_left</span></button><h2>2026</h2><button type="button" class="rt-icon-btn" aria-label="Next year"><span class="ms" aria-hidden="true">chevron_right</span></button></div><div class="rt-cal"><button type="button" class="rt-sq rt-sq--notATenant" aria-label="Jan, not a tenant"><span class="rt-sq__name">Jan</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">remove</span>Not a tenant</span></button><button type="button" class="rt-sq rt-sq--notATenant" aria-label="Feb, not a tenant"><span class="rt-sq__name">Feb</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">remove</span>Not a tenant</span></button><button type="button" class="rt-sq rt-sq--due rt-sq--current" aria-label="Mar, due, Due Mar 15"><span class="rt-sq__name">Mar</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">schedule</span>Due</span><span class="rt-sq__amount">Due Mar 15</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Apr, upcoming"><span class="rt-sq__name">Apr</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="May, upcoming"><span class="rt-sq__name">May</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Jun, upcoming"><span class="rt-sq__name">Jun</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Jul, upcoming"><span class="rt-sq__name">Jul</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Aug, upcoming"><span class="rt-sq__name">Aug</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Sep, upcoming"><span class="rt-sq__name">Sep</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Oct, upcoming"><span class="rt-sq__name">Oct</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Nov, upcoming"><span class="rt-sq__name">Nov</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button><button type="button" class="rt-sq rt-sq--upcoming" aria-label="Dec, upcoming"><span class="rt-sq__name">Dec</span><span class="rt-sq__state"><span class="ms ms--sm" aria-hidden="true">event</span>Upcoming</span></button></div><p class="rt-help">Tap a month to see which payments covered it.</p></section><section class="rt-card" aria-label="Ledger"><div class="rt-card__head"><h2 class="rt-card__title">Ledger</h2></div><div class="rt-empty"><span class="rt-empty__icon"><span class="ms" aria-hidden="true">receipt_long</span></span><h2 class="rt-empty__title">No entries yet</h2><p class="rt-empty__text">Payments and charges for Apt 3B will appear here.</p></div></section><section class="rt-card" aria-label="Rent terms"><div class="rt-card__head"><h2 class="rt-card__title">Rent terms</h2><button type="button" class="rt-btn rt-btn--text">Change rent</button></div><ul class="rt-list"><li><div class="rt-item"><span class="rt-item__text"><span>$1,500.00 a month · due the 15th</span><span class="rt-item__sub">From Mar 2026</span></span><span class="rt-tag rt-tag--current">Current</span></div></li></ul></section></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

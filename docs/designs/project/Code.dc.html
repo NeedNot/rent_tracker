@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Enter code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <header style="height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 4px">
+    <a href="SignIn.dc.html" aria-label="Back to sign in" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #161D1D; border-radius: 24px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg></a>
+    
+  </header>
+  <main style="flex: 1; padding: 8px 24px 32px; display: flex; flex-direction: column; gap: 16px">
+    <h1 style="margin: 0; font-size: 28px; font-weight: 400; line-height: 36px">Check your email</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 24px; color: #3F4948">We sent a 6-digit code to <b style="font-weight: 500; color: #161D1D">you@example.com</b>. It expires in 10 minutes.</p>
+    <div role="group" aria-label="6-digit code" style="display: flex; gap: 8px; margin-top: 8px"><input aria-label="Digit 1" inputmode="numeric" maxlength="1" value="4" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"><input aria-label="Digit 2" inputmode="numeric" maxlength="1" value="8" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"><input aria-label="Digit 3" inputmode="numeric" maxlength="1" value="1" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"><input aria-label="Digit 4" inputmode="numeric" maxlength="1" value="" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 2px solid #006A6A; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"><input aria-label="Digit 5" inputmode="numeric" maxlength="1" value="" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"><input aria-label="Digit 6" inputmode="numeric" maxlength="1" value="" style="width: 0; flex: 1; height: 56px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 10px; background: #FFFFFF; text-align: center; color: #161D1D; font: 500 22px Roboto, system-ui, sans-serif"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <button type="button" style="height: 48px; padding: 0; border: none; background: transparent; color: #006A6A; font: 500 14px Roboto, system-ui, sans-serif; cursor: pointer">Resend code</button>
+      <a href="SignIn.dc.html" style="font-size: 14px; font-weight: 500; text-decoration: none">Use a different email</a>
+    </div>
+    <div style="flex: 1"></div>
+    <a href="Name.dc.html" style="height: 48px; border-radius: 24px; font: 500 15px Roboto, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; background: #006A6A; color: #FFFFFF">Continue</a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

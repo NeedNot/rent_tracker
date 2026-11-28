@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — March detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus,textarea:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden; font-variant-numeric: tabular-nums">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(0,0,0,0.32)"></div>
+  <a href="Tenant.dc.html" aria-label="Close month detail" style="position: absolute; inset: 0 0 auto 0; height: 200px"></a>
+  <section role="dialog" aria-label="March 2026 detail" style="position: absolute; left: 0; right: 0; bottom: 0; top: 200px; background: #F4FBFA; border-radius: 28px 28px 0 0; padding: 8px 20px 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 -2px 16px rgba(0,0,0,0.2)">
+    <span aria-hidden="true" style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #6F7979; margin: 6px 0 4px"></span>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 400; line-height: 28px">March 2026</h1>
+      <span style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 8px; background: #FFE0A3; color: #5A3B00; font-size: 12px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg>Partial</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font-size: 15px">Rent, due Mar 1</span><span style="font-size: 15px; font-weight: 500">$1,500.00</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 500; color: #3F4948">Covered by</h2>
+      <ul style="list-style: none; margin: 0; padding: 0; background: #FFFFFF; border: 1px solid #DAE4E3; border-radius: 16px; overflow: hidden">
+        <li style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; line-height: 20px">Mar 2 payment · Zelle</span><span style="font-size: 12px; color: #3F4948; line-height: 16px">The other $500.00 of this $1,500.00 payment finished February.</span></div>
+          <span style="font-size: 14px; font-weight: 500; color: #1E5128; white-space: nowrap">$1,000.00</span>
+        </li></ul>
+    </div>
+    <dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 0; border-top: 1px solid #DAE4E3"><div style="display: flex; justify-content: space-between"><dt style="font-size: 14px; color: #3F4948">Covered</dt><dd style="margin: 0; font-size: 14px; font-weight: 400">$1,000.00</dd></div><div style="display: flex; justify-content: space-between"><dt style="font-size: 14px; color: #3F4948">Still owed</dt><dd style="margin: 0; font-size: 14px; font-weight: 500">$500.00</dd></div></dl>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #FFDAD6; color: #410002">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; font-weight: 500">Late · no late fee added</span>
+        <span style="font-size: 12px; line-height: 16px">Only $1,000.00 was paid by Mar 6, the end of the grace period.</span>
+      </div>
+      <a href="LogPayment.dc.html" style="height: 40px; padding: 0 14px; border-radius: 20px; background: #FFFFFF; color: #8C1D18; display: flex; align-items: center; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap">Add fee</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

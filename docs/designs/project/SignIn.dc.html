@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rent Tracker — Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006A6A}a:hover{color:#004F4F}
+input:focus{outline:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4FBFA; color: #161D1D; font-family: Roboto, system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <main style="flex: 1; padding: 0 24px 32px; display: flex; flex-direction: column">
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px">
+    <div aria-hidden="true" style="width: 64px; height: 64px; border-radius: 20px; background: #006A6A; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-5h4v5"></path></svg>
+    </div>
+      <h1 style="margin: 8px 0 0; font-size: 32px; font-weight: 400; line-height: 40px">Rent Tracker</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 24px; color: #3F4948">Track rent, payments and late fees for every unit, together with the people you manage them with.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <button type="button" style="height: 48px; border-radius: 24px; font: 500 15px Roboto, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; border: 1px solid #6F7979; background: #FFFFFF; color: #161D1D"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 12h8"></path></svg>Continue with Google</button>
+      <div style="display: flex; align-items: center; gap: 12px; color: #3F4948; font-size: 13px"><span style="flex: 1; height: 1px; background: #BEC9C8"></span>or<span style="flex: 1; height: 1px; background: #BEC9C8"></span></div>
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 500; color: #3F4948">Email</span>
+        <input type="email" placeholder="you@example.com" style="height: 52px; box-sizing: border-box; border: 1px solid #6F7979; border-radius: 8px; padding: 0 16px; background: #FFFFFF; color: #161D1D; font: 400 16px Roboto, system-ui, sans-serif">
+      </label>
+      <a href="Code.dc.html" style="height: 48px; border-radius: 24px; font: 500 15px Roboto, system-ui, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; background: #006A6A; color: #FFFFFF">Email me a code</a>
+      <p style="margin: 4px 0 0; font-size: 12px; line-height: 16px; color: #3F4948; text-align: center">No password needed. Google and email codes with the same address open the same account.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
