@@ -12,11 +12,15 @@
     "cf-typegen": "wrangler types",
     "generate-pwa-assets": "pwa-assets-generator",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply rent-tracker --local",
+    "db:migrate:remote": "wrangler d1 migrations apply rent-tracker --remote"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
     "@tailwindcss/vite": "^4.3.5",
+    "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -30,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "drizzle-kit": "^0.31.11",
     "oxlint": "^1.90.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",

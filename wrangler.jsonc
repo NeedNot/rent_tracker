@@ -17,7 +17,8 @@
 		{
 			"binding": "db",
 			"database_name": "rent-tracker",
-			"database_id": "6bf5b3d9-e44d-4847-a724-5f5cdc2fe4b9"
+			"database_id": "6bf5b3d9-e44d-4847-a724-5f5cdc2fe4b9",
+			"migrations_dir": "migrations"
 		}
 	],
 }
