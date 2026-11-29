@@ -1,5 +1,5 @@
+import app from "./api/index.ts";
+
 export default {
-  fetch() {
-    return new Response(null, { status: 404 })
-  },
+  fetch: app.fetch,
 } satisfies ExportedHandler<Env>
