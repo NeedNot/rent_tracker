@@ -1,13 +1,23 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "rent-tracker",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-11-27",
-  "assets": {
-    "not_found_handling": "single-page-application",
-  },
-  "observability": {
-    "enabled": true,
-  },
-  "upload_source_maps": true,
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "rent-tracker",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-11-27",
+	"assets": {
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/api/*"
+		]
+	},
+	"observability": {
+		"enabled": true,
+	},
+	"upload_source_maps": true,
+	"d1_databases": [
+		{
+			"binding": "db",
+			"database_name": "rent-tracker",
+			"database_id": "6bf5b3d9-e44d-4847-a724-5f5cdc2fe4b9"
+		}
+	],
 }

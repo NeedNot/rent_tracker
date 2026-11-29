@@ -1,9 +1,12 @@
 import { Hono } from "hono"
-import lists from "./routes/lists.ts"
+import groups from "./routes/groups.ts"
+import type { AppEnv } from "./type.ts"
+import { onError } from "./lib/errors.ts"
 
-const app = new Hono()
+const app = new Hono<AppEnv>()
     .basePath("/api")
-    .route("/lists", lists)
+    .route("/groups", groups)
+    .onError(onError)
 
 export default app
 export type AppType = typeof app
