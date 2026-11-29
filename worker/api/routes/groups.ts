@@ -21,6 +21,13 @@ const app = new Hono<AppEnv>()
         if (!result) throw new HTTPException(500, { message: "Failed to create group" })
         return c.json(result);
     })
+    .get("/", async (c) => {
+        const accountId = DEV_ACCOUNT_ID
+        const db = createDb(c.env.db)
+        const result = await db.select().from(groups).where(eq(groups.ownerId, accountId))
+
+        return c.json(result)
+    })
     .get("/:id", zValidator("param", getGroupSchema), async (c) => {
         const { id } = c.req.valid('param')
         const db = createDb(c.env.db)
