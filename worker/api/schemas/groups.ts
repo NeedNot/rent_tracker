@@ -11,3 +11,7 @@ export type Group = z.infer<typeof groupSchema>
 export const createGroupSchema = groupSchema.pick({ 
     name: true
 })
+
+export const getGroupSchema = groupSchema.pick({
+    id: true
+})
