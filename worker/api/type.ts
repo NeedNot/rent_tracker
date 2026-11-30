@@ -1,6 +1,6 @@
 export type AppEnv = {
-    Bindings: Env
-    Variables: {
-        userId: string
-    }
+  Bindings: Env
+  Variables: {
+    userId: string
+  }
 }

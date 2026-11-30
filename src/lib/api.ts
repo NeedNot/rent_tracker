@@ -1,6 +1,6 @@
-import { hc } from "hono/client"
-import type { AppType } from "../../worker/api/index"
+import { hc } from 'hono/client'
+import type { AppType } from '../../worker/api/index'
 
-const client = hc<AppType>("/")
+const client = hc<AppType>('/')
 
 client
