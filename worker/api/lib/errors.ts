@@ -5,7 +5,9 @@ export type ApiError = { error: { message: string; issues?: unknown } }
 
 export const onError: ErrorHandler = (err, c) => {
     if (err instanceof HTTPException) {
-        return c.json<ApiError>({ error: { message: err.message, issues: err.cause } }, err.status)
+        if (err.status >= 500) console.error(err.cause ?? err)
+        const issues = err.status === 400 ? err.cause : undefined
+        return c.json<ApiError>({ error: { message: err.message, issues } }, err.status)
     }
     
     console.error(err)
