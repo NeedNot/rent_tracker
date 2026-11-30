@@ -20,7 +20,7 @@ const app = new Hono<AppEnv>()
             .returning({ id: groups.id, ownerId: groups.ownerId, name: groups.name, createdAt: groups.createdAt })
 
         if (!result) throw new HTTPException(500, { message: "Failed to create group" })
-        return c.json(result);
+        return c.json(result, 201);
     })
     // list all groups owned by account
     .get("/", async (c) => {
@@ -53,6 +53,18 @@ const app = new Hono<AppEnv>()
 
         if (!result) throw new HTTPException(404, { message: "Group with that id not found" })
         return c.json(result)
+    })
+    // delete group by id
+    .delete("/:id", zValidator("param", selectGroupSchema), async (c) => {
+        const { id } = c.req.valid('param')
+        const db = createDb(c.env.db)
+        const [result] = await db
+            .delete(groups)
+            .where(and(eq(groups.id, id), eq(groups.ownerId, DEV_ACCOUNT_ID)))
+            .returning({ deletedId: groups.id })
+
+        if (!result) throw new HTTPException(404, { message: "Group with that id not found" })
+        return c.body(null, 204)
     })
 
 export default app
