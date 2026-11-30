@@ -1,0 +1,1 @@
+CREATE INDEX `groups_owner_id_idx` ON `groups` (`ownerId`);

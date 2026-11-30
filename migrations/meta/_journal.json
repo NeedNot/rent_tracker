@@ -8,6 +8,13 @@
       "when": 1795992819696,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796065120352,
+      "tag": "0001_faulty_gladiator",
+      "breakpoints": true
     }
   ]
 }

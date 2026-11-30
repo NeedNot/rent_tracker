@@ -1,7 +1,7 @@
 import * as z from 'zod'
 
 export const groupSchema = z.object({
-  id: z.string(),
+  id: z.string().max(12),
   name: z.string().trim().min(1).max(46), //USPS address length limit. Unlikely to be hit
   createdAt: z.string(),
 })
