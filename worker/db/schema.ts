@@ -16,3 +16,9 @@ export const groups = sqliteTable(
   },
   (t) => [index('groups_owner_id_idx').on(t.ownerId)],
 )
+
+export const groupsPublic = {
+  id: groups.id,
+  name: groups.name,
+  createdAt: groups.createdAt,
+}

@@ -7,7 +7,7 @@ import {
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
 import { HTTPException } from 'hono/http-exception'
-import { groups } from '../../db/schema.ts'
+import { groups, groupsPublic } from '../../db/schema.ts'
 import { and, asc, eq } from 'drizzle-orm'
 
 const app = new Hono<AppEnv>()
@@ -18,12 +18,7 @@ const app = new Hono<AppEnv>()
     const [result] = await db
       .insert(groups)
       .values({ ownerId: userId, name })
-      .returning({
-        id: groups.id,
-        ownerId: groups.ownerId,
-        name: groups.name,
-        createdAt: groups.createdAt,
-      })
+      .returning(groupsPublic)
 
     if (!result)
       throw new HTTPException(500, { message: 'Failed to create group' })
@@ -33,7 +28,7 @@ const app = new Hono<AppEnv>()
   .get('/', async (c) => {
     const { db, userId } = c.var
     const result = await db
-      .select()
+      .select(groupsPublic)
       .from(groups)
       .where(eq(groups.ownerId, userId))
       .orderBy(asc(groups.createdAt), asc(groups.id))
@@ -45,7 +40,7 @@ const app = new Hono<AppEnv>()
     const { id } = c.req.valid('param')
     const { db, userId } = c.var
     const [result] = await db
-      .select()
+      .select(groupsPublic)
       .from(groups)
       .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
 
@@ -66,7 +61,7 @@ const app = new Hono<AppEnv>()
         .update(groups)
         .set(updates)
         .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
-        .returning()
+        .returning(groupsPublic)
 
       if (!result)
         throw new HTTPException(404, {
