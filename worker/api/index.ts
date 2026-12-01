@@ -3,10 +3,12 @@ import groups from './routes/groups.ts'
 import type { AppEnv } from './type.ts'
 import { onError } from './lib/errors.ts'
 import { auth } from './middleware/auth.ts'
+import { db } from './middleware/db.ts'
 
 const app = new Hono<AppEnv>()
   .basePath('/api')
   .use(auth)
+  .use(db)
   .route('/groups', groups)
   .onError(onError)
 

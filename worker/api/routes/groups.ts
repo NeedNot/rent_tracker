@@ -8,15 +8,13 @@ import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
 import { HTTPException } from 'hono/http-exception'
 import { groups } from '../../db/schema.ts'
-import { createDb } from '../../db/index.ts'
 import { and, asc, eq } from 'drizzle-orm'
 
 const app = new Hono<AppEnv>()
   // create group
   .post('/', zValidator('json', createGroupSchema), async (c) => {
     const { name } = c.req.valid('json')
-    const userId = c.get('userId')
-    const db = createDb(c.env.db)
+    const { db, userId } = c.var
     const [result] = await db
       .insert(groups)
       .values({ ownerId: userId, name })
@@ -33,21 +31,19 @@ const app = new Hono<AppEnv>()
   })
   // list all groups owned by account
   .get('/', async (c) => {
-    const userId = c.get('userId')
-    const db = createDb(c.env.db)
+    const { db, userId } = c.var
     const result = await db
       .select()
       .from(groups)
       .where(eq(groups.ownerId, userId))
-      .orderBy(asc(groups.createdAt))
+      .orderBy(asc(groups.createdAt), asc(groups.id))
 
     return c.json(result)
   })
   // get group by id
   .get('/:id', zValidator('param', selectGroupSchema), async (c) => {
     const { id } = c.req.valid('param')
-    const userId = c.get('userId')
-    const db = createDb(c.env.db)
+    const { db, userId } = c.var
     const [result] = await db
       .select()
       .from(groups)
@@ -65,8 +61,7 @@ const app = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param')
       const updates = c.req.valid('json')
-      const userId = c.get('userId')
-      const db = createDb(c.env.db)
+      const { db, userId } = c.var
       const [result] = await db
         .update(groups)
         .set(updates)
@@ -83,8 +78,7 @@ const app = new Hono<AppEnv>()
   // delete group by id
   .delete('/:id', zValidator('param', selectGroupSchema), async (c) => {
     const { id } = c.req.valid('param')
-    const userId = c.get('userId')
-    const db = createDb(c.env.db)
+    const { db, userId } = c.var
     const [result] = await db
       .delete(groups)
       .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
