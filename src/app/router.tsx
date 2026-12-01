@@ -1,0 +1,21 @@
+import { createBrowserRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import MainLayout from '../components/layouts/main-layout'
+
+const router = createBrowserRouter([
+  {
+    Component: MainLayout,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./routes/index')).default,
+        }),
+      },
+    ],
+  },
+])
+
+export default function AppRouter() {
+  return <RouterProvider router={router} />
+}
