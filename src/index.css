@@ -1,1 +1,29 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/space-grotesk/600.css';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Variable', sans-serif;
+
+  --color-canvas: #f5f3ee;
+  --color-surface: #ffffff;
+  --color-ink: #17191c;
+  --color-ink-muted: #5c6166;
+  --color-on-ink-muted: #c9cdd1;
+  --color-line: #e3dfd6;
+  --color-line-subtle: #eeebe4;
+  --color-brand: #0e5a47;
+  --color-danger: #b3261e;
+  --color-danger-on-ink: #ffb4ab;
+  --color-success: #1d6b3f;
+
+  --radius-card: 16px;
+  --radius-hero: 20px;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans;
+  }
+}
