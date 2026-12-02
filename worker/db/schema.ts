@@ -1,13 +1,11 @@
 import { sql } from 'drizzle-orm'
 import { sqliteTable, text, index } from 'drizzle-orm/sqlite-core'
-import { nanoid } from 'nanoid'
+import { prefixedId } from '../lib/id.ts'
 
 export const groups = sqliteTable(
   'groups',
   {
-    id: text()
-      .primaryKey()
-      .$defaultFn(() => nanoid(12)),
+    id: text().primaryKey().$defaultFn(prefixedId('grp')),
     ownerId: text().notNull(),
     name: text().notNull(),
     createdAt: text()
