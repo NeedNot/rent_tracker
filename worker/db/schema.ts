@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { sqliteTable, text, index } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core'
 import { prefixedId } from '../lib/id.ts'
 
 export const groups = sqliteTable(
@@ -19,4 +19,44 @@ export const groupsPublic = {
   id: groups.id,
   name: groups.name,
   createdAt: groups.createdAt,
+}
+
+export type TenantContact = {
+  name?: string
+  email?: string
+  phone?: string
+}
+
+export const tenants = sqliteTable(
+  'tenants',
+  {
+    id: text().primaryKey().$defaultFn(prefixedId('ten')),
+    groupId: text()
+      .notNull()
+      .references(() => groups.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    contact: text({ mode: 'json' }).$type<TenantContact>(),
+    rentAmount: integer().notNull(),
+    dueDay: integer().notNull(),
+    deposit: integer().notNull(),
+    firstDayAt: text().notNull(),
+    lastDayAt: text(),
+    createdAt: text()
+      .notNull()
+      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  },
+  (t) => [index('tenants_group_id_idx').on(t.groupId)],
+)
+
+export const tenantsPublic = {
+  id: tenants.id,
+  groupId: tenants.groupId,
+  name: tenants.name,
+  contact: tenants.contact,
+  rentAmount: tenants.rentAmount,
+  dueDay: tenants.dueDay,
+  deposit: tenants.deposit,
+  firstDayAt: tenants.firstDayAt,
+  lastDayAt: tenants.lastDayAt,
+  createdAt: tenants.createdAt,
 }
