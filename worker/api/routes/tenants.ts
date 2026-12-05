@@ -1,7 +1,11 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
-import { createTenantSchema, selectTenantSchema } from '../schemas/tenants.ts'
+import {
+  createTenantSchema,
+  selectTenantSchema,
+  updateTenantSchema,
+} from '../schemas/tenants.ts'
 import {
   groups,
   nowIso,
@@ -12,6 +16,10 @@ import {
 import { prefixedId } from '../../lib/id.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, eq, sql } from 'drizzle-orm'
+import { isForeignKeyError } from '../lib/errors.ts'
+
+const ownedByUser = (userId: string) =>
+  sql`EXISTS (SELECT 1 FROM ${groups} WHERE ${groups.id} = ${tenants.groupId} AND ${groups.ownerId} = ${userId})`
 
 const app = new Hono<AppEnv>()
   // create tenant in a group owned by user
@@ -48,12 +56,53 @@ const app = new Hono<AppEnv>()
     const [result] = await db
       .select(tenantsPublic)
       .from(tenants)
-      .innerJoin(groups, eq(groups.id, tenants.groupId))
-      .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
+      .where(and(eq(tenants.id, id), ownedByUser(userId)))
 
     if (!result)
       throw new HTTPException(404, { message: 'Tenant with that id not found' })
     return c.json(result)
+  })
+  // update tenant by id
+  .patch(
+    '/:id',
+    zValidator('param', selectTenantSchema),
+    zValidator('json', updateTenantSchema),
+    async (c) => {
+      const { id } = c.req.valid('param')
+      const updates = c.req.valid('json')
+      const { db, userId } = c.var
+      const [result] = await db
+        .update(tenants)
+        .set(updates)
+        .where(and(eq(tenants.id, id), ownedByUser(userId)))
+        .returning(tenantsPublic)
+
+      if (!result)
+        throw new HTTPException(404, {
+          message: 'Tenant with that id not found',
+        })
+      return c.json(result)
+    },
+  )
+  // delete tenant by id
+  .delete('/:id', zValidator('param', selectTenantSchema), async (c) => {
+    const { id } = c.req.valid('param')
+    const { db, userId } = c.var
+    const [result] = await db
+      .delete(tenants)
+      .where(and(eq(tenants.id, id), ownedByUser(userId)))
+      .returning({ deletedId: tenants.id })
+      .catch((err) => {
+        if (isForeignKeyError(err))
+          throw new HTTPException(409, {
+            message: 'Tenant still has leases',
+          })
+        throw err
+      })
+
+    if (!result)
+      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    return c.body(null, 204)
   })
 
 export default app

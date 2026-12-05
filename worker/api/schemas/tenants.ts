@@ -23,3 +23,10 @@ export const createTenantSchema = tenantSchema
   .partial({ contact: true })
 
 export const selectTenantSchema = tenantSchema.pick({ id: true })
+
+export const updateTenantSchema = tenantSchema
+  .pick({ name: true, contact: true })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  })

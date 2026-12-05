@@ -101,3 +101,132 @@ describe('GET /api/tenants/:id', () => {
     expect(res.status).toBe(400)
   })
 })
+
+describe('PATCH /api/tenants/:id', () => {
+  it('updates the name and contact', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const contact = { phone: '555-0100' }
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { name: 'Bea', contact },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...tenant, name: 'Bea', contact })
+  })
+
+  it('clears the contact', async () => {
+    const group = await createGroup()
+    const created = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', contact: { email: 'a@b.c' } },
+    })
+    const tenant = await created.json()
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { contact: null },
+    })
+
+    expect(await res.json()).toEqual({ ...tenant, contact: null })
+  })
+
+  it('rejects an empty body', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: {},
+    })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 404 for an unknown id', async () => {
+    const res = await api.tenants[':id'].$patch({
+      param: { id: 'ten_000000000000' },
+      json: { name: 'Bea' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    await d1
+      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
+      .bind(group.id)
+      .run()
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { name: 'Bea' },
+    })
+
+    expect(res.status).toBe(404)
+    const row = await d1
+      .prepare('SELECT name FROM tenants WHERE id = ?')
+      .bind(tenant.id)
+      .first()
+    expect(row).toEqual({ name: 'Ann' })
+  })
+})
+
+describe('DELETE /api/tenants/:id', () => {
+  it('deletes the tenant', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+
+    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+
+    expect(res.status).toBe(204)
+    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    expect(after.status).toBe(404)
+  })
+
+  it('returns 404 for an unknown id', async () => {
+    const res = await api.tenants[':id'].$delete({
+      param: { id: 'ten_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    await d1
+      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
+      .bind(group.id)
+      .run()
+
+    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+
+    expect(res.status).toBe(404)
+    const row = await d1
+      .prepare('SELECT id FROM tenants WHERE id = ?')
+      .bind(tenant.id)
+      .first()
+    expect(row).toEqual({ id: tenant.id })
+  })
+
+  it('refuses to delete a tenant that has leases', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    await d1
+      .prepare(
+        "INSERT INTO leases (id, tenantId, rentCents, dueDay, depositCents, firstDay) VALUES ('lse_000000000000', ?, 100000, 1, 0, '2026-01-01')",
+      )
+      .bind(tenant.id)
+      .run()
+
+    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+
+    expect(res.status).toBe(409)
+    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    expect(after.status).toBe(200)
+  })
+})
