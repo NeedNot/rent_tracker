@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 
-const api = await setupApi()
+const { api } = await setupApi()
 
 const createGroup = async (name = 'Maple St') => {
   const res = await api.groups.$post({ json: { name } })

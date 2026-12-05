@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
-import { createTenantSchema } from '../schemas/tenants.ts'
+import { createTenantSchema, selectTenantSchema } from '../schemas/tenants.ts'
 import {
   groups,
   nowIso,
@@ -40,6 +40,20 @@ const app = new Hono<AppEnv>()
     if (!result)
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
+  })
+  // get tenant by id
+  .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
+    const { db, userId } = c.var
+    const { id } = c.req.valid('param')
+    const [result] = await db
+      .select(tenantsPublic)
+      .from(tenants)
+      .innerJoin(groups, eq(groups.id, tenants.groupId))
+      .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
+
+    if (!result)
+      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    return c.json(result)
   })
 
 export default app

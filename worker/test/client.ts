@@ -30,5 +30,5 @@ export async function setupApi() {
   })
   afterAll(() => proxy.dispose())
 
-  return testClient(app, proxy.env).api
+  return { api: testClient(app, proxy.env).api, d1 }
 }

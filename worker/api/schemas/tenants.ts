@@ -21,3 +21,5 @@ export type Tenant = z.infer<typeof tenantSchema>
 export const createTenantSchema = tenantSchema
   .pick({ groupId: true, name: true, contact: true })
   .partial({ contact: true })
+
+export const selectTenantSchema = tenantSchema.pick({ id: true })
