@@ -9,15 +9,15 @@ import {
 } from 'drizzle-orm/sqlite-core'
 import { prefixedId } from '../lib/id.ts'
 
+export const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`
+
 export const groups = sqliteTable(
   'groups',
   {
     id: text().primaryKey().$defaultFn(prefixedId('grp')),
     ownerId: text().notNull(),
     name: text().notNull(),
-    createdAt: text()
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('groups_owner_id_idx').on(t.ownerId)],
 )
@@ -47,9 +47,7 @@ export const tenants = sqliteTable(
       .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
-    createdAt: text()
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('tenants_group_id_idx').on(t.groupId)],
 )
@@ -75,9 +73,7 @@ export const leases = sqliteTable(
     depositCents: integer().notNull(),
     firstDay: text().notNull(),
     lastDay: text(),
-    createdAt: text()
-      .notNull()
-      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    createdAt: text().notNull().default(nowIso),
   },
   (t) => [
     index('leases_tenant_id_first_day_idx').on(t.tenantId, t.firstDay),
