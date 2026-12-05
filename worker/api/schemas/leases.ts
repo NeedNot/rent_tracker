@@ -1,5 +1,6 @@
 import z from 'zod'
 import { prefixedIdLength } from '../../lib/id.ts'
+import { tenantSchema } from './tenants.ts'
 
 const lastDayAfterFirstDay = (data: {
   firstDay?: string
@@ -35,6 +36,8 @@ export const createLeaseSchema = leaseSchema
   })
   .partial({ lastDay: true })
   .refine(lastDayAfterFirstDay, lastDayMessage)
+
+export const listLeasesSchema = z.object({ tenantId: tenantSchema.shape.id })
 
 export const selectLeaseSchema = leaseSchema.pick({ id: true })
 

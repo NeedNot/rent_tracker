@@ -257,3 +257,62 @@ describe('POST /api/leases', () => {
     expect(res.status).toBe(400)
   })
 })
+
+describe('GET /api/leases', () => {
+  it("lists the tenant's leases newest first", async () => {
+    const tenant = await createTenant()
+    const other = await createTenant()
+    const oldRes = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, lastDay: '2026-06-30' },
+    })
+    const newRes = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2026-07-01' },
+    })
+    await api.leases.$post({ json: { tenantId: other.id, ...terms } })
+
+    const res = await api.leases.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([await newRes.json(), await oldRes.json()])
+  })
+
+  it('returns an empty list for a tenant with no leases', async () => {
+    const tenant = await createTenant()
+
+    const res = await api.leases.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([])
+  })
+
+  it('returns 404 for an unknown tenant', async () => {
+    const res = await api.leases.$get({
+      query: { tenantId: 'ten_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant()
+    await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    await d1
+      .prepare(
+        "UPDATE groups SET ownerId = 'OTHER' WHERE id = (SELECT groupId FROM tenants WHERE id = ?)",
+      )
+      .bind(tenant.id)
+      .run()
+
+    const res = await api.leases.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(404)
+  })
+
+  it('rejects a malformed tenantId', async () => {
+    const res = await api.leases.$get({
+      query: { tenantId: 'grp_000000000000' },
+    })
+
+    expect(res.status).toBe(400)
+  })
+})
