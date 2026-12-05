@@ -16,3 +16,9 @@ export const onError: ErrorHandler = (err, c) => {
   console.error(err)
   return c.json<ApiError>({ error: { message: 'Internal server error' } }, 500)
 }
+
+export const isForeignKeyError = (err: unknown): boolean => {
+  for (let e = err; e instanceof Error; e = e.cause)
+    if (e.message.includes('FOREIGN KEY constraint failed')) return true
+  return false
+}

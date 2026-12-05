@@ -6,6 +6,7 @@ import {
 } from '../schemas/groups.ts'
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
+import { isForeignKeyError } from '../lib/errors.ts'
 import { HTTPException } from 'hono/http-exception'
 import { groups, groupsPublic } from '../../db/schema.ts'
 import { and, asc, eq } from 'drizzle-orm'
@@ -78,6 +79,13 @@ const app = new Hono<AppEnv>()
       .delete(groups)
       .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
       .returning({ deletedId: groups.id })
+      .catch((err) => {
+        if (isForeignKeyError(err))
+          throw new HTTPException(409, {
+            message: 'Group still has tenants',
+          })
+        throw err
+      })
 
     if (!result)
       throw new HTTPException(404, { message: 'Group with that id not found' })
