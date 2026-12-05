@@ -35,6 +35,7 @@ const app = new Hono<AppEnv>()
           isNull(leases.lastDay),
         ),
       )
+    // without a lastDay the lease runs until the day before the tenant's next lease, or stays open-ended
     const insertLease = db
       .insert(leases)
       .select((qb) =>
@@ -46,7 +47,12 @@ const app = new Hono<AppEnv>()
             dueDay: sql<number>`${dueDay}`.as('dueDay'),
             depositCents: sql<number>`${depositCents}`.as('depositCents'),
             firstDay: sql<string>`${firstDay}`.as('firstDay'),
-            lastDay: sql<string | null>`${lastDay ?? null}`.as('lastDay'),
+            lastDay: (lastDay === undefined
+              ? sql<
+                  string | null
+                >`(SELECT date(MIN(${leases.firstDay}), '-1 day') FROM ${leases} WHERE ${leases.tenantId} = ${tenantId} AND ${leases.firstDay} > ${firstDay})`
+              : sql<string | null>`${lastDay}`
+            ).as('lastDay'),
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
           .from(tenants)

@@ -196,6 +196,57 @@ describe('POST /api/leases', () => {
     expect(row).toEqual({ lastDay: null })
   })
 
+  it('ends a lease without lastDay the day before the next lease starts', async () => {
+    const tenant = await createTenant()
+    const next = await (
+      await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    ).json()
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2025-01-01' },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ lastDay: '2025-12-31' })
+    const row = await d1
+      .prepare('SELECT lastDay FROM leases WHERE id = ?')
+      .bind(next.id)
+      .first()
+    expect(row).toEqual({ lastDay: null })
+  })
+
+  it('ends at the earliest later lease when several follow', async () => {
+    const tenant = await createTenant()
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, lastDay: '2026-12-31' },
+    })
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+    })
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2025-01-01' },
+    })
+
+    expect(await res.json()).toMatchObject({ lastDay: '2025-12-31' })
+  })
+
+  it('returns 409 when an explicit lastDay runs into the next lease', async () => {
+    const tenant = await createTenant()
+    await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+
+    const res = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2025-01-01',
+        lastDay: '2026-01-01',
+      },
+    })
+
+    expect(res.status).toBe(409)
+  })
+
   it('rejects lastDay before firstDay', async () => {
     const tenant = await createTenant()
 
