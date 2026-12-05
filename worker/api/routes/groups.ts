@@ -24,7 +24,7 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(500, { message: 'Failed to create group' })
     return c.json(result, 201)
   })
-  // list all groups owned by account
+  // list all groups owned by user
   .get('/', async (c) => {
     const { db, userId } = c.var
     const result = await db

@@ -36,6 +36,13 @@
       "when": 1796499921947,
       "tag": "0004_pink_daredevil",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796500145075,
+      "tag": "0005_tenant_calendar_days",
+      "breakpoints": true
     }
   ]
 }

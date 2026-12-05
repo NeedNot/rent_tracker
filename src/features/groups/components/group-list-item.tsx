@@ -1,4 +1,5 @@
 import { formatCents } from '../../../lib/currency'
+import { formatCount } from '../../../lib/format-count'
 
 type GroupListItemProps = {
   name: string
@@ -18,7 +19,7 @@ export default function GroupListItem({
       <div className="flex min-w-0 flex-1 flex-col gap-0.75">
         <span className="truncate font-semibold">{name}</span>
         <span className="text-ink-muted flex items-center gap-1.5 text-[13px]">
-          {tenantCount} tenants
+          {formatCount(tenantCount, 'tenant')}
           {lateCount > 0 && (
             <>
               <span aria-hidden>·</span>
