@@ -1,17 +1,17 @@
-import { currency } from '../../../lib/currency'
+import { formatCents } from '../../../lib/currency'
 
 type GroupListItemProps = {
   name: string
   tenantCount: number
   lateCount: number
-  outstanding: number
+  outstandingCents: number
 }
 
 export default function GroupListItem({
   name,
   tenantCount,
   lateCount,
-  outstanding,
+  outstandingCents,
 }: GroupListItemProps) {
   return (
     <li className="flex min-h-16 items-center gap-3 px-4 py-3 tabular-nums">
@@ -33,9 +33,9 @@ export default function GroupListItem({
           )}
         </span>
       </div>
-      {outstanding > 0 ? (
+      {outstandingCents > 0 ? (
         <span className="font-display text-lg font-semibold">
-          {currency.format(outstanding)}
+          {formatCents(outstandingCents)}
         </span>
       ) : (
         <span className="text-success flex shrink-0 items-center gap-1.5 text-sm font-semibold">

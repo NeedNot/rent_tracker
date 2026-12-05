@@ -9,7 +9,11 @@ export default function IndexRoute() {
 
   return (
     <div className="flex flex-col gap-5">
-      <SummaryCard groupCount={groups.length} numberLate={0} outstanding={0} />
+      <SummaryCard
+        groupCount={groups.length}
+        numberLate={0}
+        outstandingCents={0}
+      />
       <div className="flex flex-col gap-2">
         <GroupList>
           {groups.map((group) => (
@@ -18,7 +22,7 @@ export default function IndexRoute() {
               name={group.name}
               tenantCount={0}
               lateCount={0}
-              outstanding={0}
+              outstandingCents={0}
             />
           ))}
         </GroupList>
