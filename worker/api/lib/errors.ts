@@ -17,8 +17,14 @@ export const onError: ErrorHandler = (err, c) => {
   return c.json<ApiError>({ error: { message: 'Internal server error' } }, 500)
 }
 
-export const isForeignKeyError = (err: unknown): boolean => {
+const hasErrorMessage = (err: unknown, text: string): boolean => {
   for (let e = err; e instanceof Error; e = e.cause)
-    if (e.message.includes('FOREIGN KEY constraint failed')) return true
+    if (e.message.includes(text)) return true
   return false
 }
+
+export const isForeignKeyError = (err: unknown) =>
+  hasErrorMessage(err, 'FOREIGN KEY constraint failed')
+
+export const isLeaseOverlapError = (err: unknown) =>
+  hasErrorMessage(err, 'leases_no_overlap')
