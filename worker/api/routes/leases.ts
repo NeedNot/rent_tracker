@@ -11,16 +11,31 @@ import {
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
 import { HTTPException } from 'hono/http-exception'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, isNull, lt, sql } from 'drizzle-orm'
 import { isLeaseOverlapError } from '../lib/errors.ts'
 
+const ownedByUser = (userId: string) =>
+  sql`EXISTS (SELECT 1 FROM ${tenants} JOIN ${groups} ON ${groups.id} = ${tenants.groupId} WHERE ${tenants.id} = ${leases.tenantId} AND ${groups.ownerId} = ${userId})`
+
 const app = new Hono<AppEnv>()
-  // create lease for a tenant in a group owned by user
+  // create lease for a tenant in a group owned by user, closing the tenant's open-ended newest lease the day before
   .post('/', zValidator('json', createLeaseSchema), async (c) => {
     const { tenantId, rentCents, dueDay, depositCents, firstDay, lastDay } =
       c.req.valid('json')
     const { db, userId } = c.var
-    const [result] = await db
+    // the overlap triggers allow at most one open-ended lease per tenant, and it is always the newest
+    const closeNewest = db
+      .update(leases)
+      .set({ lastDay: sql`date(${firstDay}, '-1 day')` })
+      .where(
+        and(
+          eq(leases.tenantId, tenantId),
+          ownedByUser(userId),
+          lt(leases.firstDay, firstDay),
+          isNull(leases.lastDay),
+        ),
+      )
+    const insertLease = db
       .insert(leases)
       .select((qb) =>
         qb
@@ -39,6 +54,9 @@ const app = new Hono<AppEnv>()
           .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
       )
       .returning(leasesPublic)
+    // batch runs as one transaction, so a failed insert also undoes the close
+    const [, [result]] = await db
+      .batch([closeNewest, insertLease])
       .catch((err) => {
         if (isLeaseOverlapError(err))
           throw new HTTPException(409, {

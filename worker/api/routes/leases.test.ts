@@ -71,15 +71,129 @@ describe('POST /api/leases', () => {
     expect(row).toEqual({ n: 0 })
   })
 
-  it('returns 409 for a lease overlapping an existing one', async () => {
+  it('closes the newest open lease the day before the new lease starts', async () => {
     const tenant = await createTenant()
-    await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    const oldest = await (
+      await api.leases.$post({
+        json: {
+          tenantId: tenant.id,
+          ...terms,
+          firstDay: '2025-01-01',
+          lastDay: '2025-12-31',
+        },
+      })
+    ).json()
+    const newest = await (
+      await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    ).json()
 
     const res = await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms, firstDay: '2027-06-01' },
+      json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+    })
+
+    expect(res.status).toBe(201)
+    const rows = await d1
+      .prepare('SELECT id, lastDay FROM leases WHERE id IN (?, ?)')
+      .bind(oldest.id, newest.id)
+      .all()
+    expect(rows.results).toEqual(
+      expect.arrayContaining([
+        { id: oldest.id, lastDay: '2025-12-31' },
+        { id: newest.id, lastDay: '2026-12-31' },
+      ]),
+    )
+  })
+
+  it('returns 409 and keeps the end of a newest lease that ends after the new lease starts', async () => {
+    const tenant = await createTenant()
+    const newest = await (
+      await api.leases.$post({
+        json: { tenantId: tenant.id, ...terms, lastDay: '2027-06-30' },
+      })
+    ).json()
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2027-03-01' },
     })
 
     expect(res.status).toBe(409)
+    const row = await d1
+      .prepare('SELECT lastDay FROM leases WHERE id = ?')
+      .bind(newest.id)
+      .first()
+    expect(row).toEqual({ lastDay: '2027-06-30' })
+  })
+
+  it('leaves a newest lease that already ended before the new lease', async () => {
+    const tenant = await createTenant()
+    const newest = await (
+      await api.leases.$post({
+        json: { tenantId: tenant.id, ...terms, lastDay: '2026-06-30' },
+      })
+    ).json()
+
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+    })
+
+    const row = await d1
+      .prepare('SELECT lastDay FROM leases WHERE id = ?')
+      .bind(newest.id)
+      .first()
+    expect(row).toEqual({ lastDay: '2026-06-30' })
+  })
+
+  it("does not close a lease when the tenant is in another user's group", async () => {
+    const tenant = await createTenant()
+    const newest = await (
+      await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    ).json()
+    await d1
+      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
+      .bind(tenant.groupId)
+      .run()
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+    })
+
+    expect(res.status).toBe(404)
+    const row = await d1
+      .prepare('SELECT lastDay FROM leases WHERE id = ?')
+      .bind(newest.id)
+      .first()
+    expect(row).toEqual({ lastDay: null })
+  })
+
+  it('returns 409 and keeps the newest lease open when the new lease overlaps an older one', async () => {
+    const tenant = await createTenant()
+    await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2025-01-01',
+        lastDay: '2025-12-31',
+      },
+    })
+    const newest = await (
+      await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    ).json()
+
+    const res = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2025-06-01',
+        lastDay: '2025-07-01',
+      },
+    })
+
+    expect(res.status).toBe(409)
+    const row = await d1
+      .prepare('SELECT lastDay FROM leases WHERE id = ?')
+      .bind(newest.id)
+      .first()
+    expect(row).toEqual({ lastDay: null })
   })
 
   it('rejects lastDay before firstDay', async () => {
