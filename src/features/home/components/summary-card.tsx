@@ -1,4 +1,5 @@
 import { formatCents } from '../../../lib/currency'
+import { formatCount } from '../../../lib/format-count'
 
 type SummaryCardProps = {
   outstandingCents: number
@@ -18,7 +19,7 @@ export default function SummaryCard({
     >
       <div className="flex gap-3.5">
         <span className="text-on-ink-muted text-[13px] font-medium">
-          Outstanding across {groupCount} groups
+          Outstanding across {formatCount(groupCount, 'group')}
         </span>
         <span className="text-danger-on-ink ml-auto font-semibold">
           {numberLate} late
