@@ -69,7 +69,58 @@ describe('GET /api/tenants/:id', () => {
     const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
 
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual(tenant)
+    expect(await res.json()).toEqual({ ...tenant, currentLease: null })
+  })
+
+  it('includes the lease covering today', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+    await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2020-01-01',
+        lastDay: '2020-12-31',
+      },
+    })
+    const currentRes = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2021-01-01',
+        lastDay: '2998-12-31',
+      },
+    })
+    const current = await currentRes.json()
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
+    })
+
+    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+
+    expect(await res.json()).toEqual({ ...tenant, currentLease: current })
+  })
+
+  it('returns a null currentLease when no lease covers today', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+    await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2020-01-01',
+        lastDay: '2020-12-31',
+      },
+    })
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
+    })
+
+    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+
+    expect(await res.json()).toEqual({ ...tenant, currentLease: null })
   })
 
   it('returns 404 for an unknown id', async () => {

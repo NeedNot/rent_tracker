@@ -8,6 +8,8 @@ import {
 } from '../schemas/tenants.ts'
 import {
   groups,
+  leases,
+  leasesPublic,
   nowIso,
   tenants,
   tenantsPublic,
@@ -15,7 +17,7 @@ import {
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
 import { HTTPException } from 'hono/http-exception'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../lib/errors.ts'
 
 const ownedByUser = (userId: string) =>
@@ -49,13 +51,23 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
   })
-  // get tenant by id
+  // get tenant by id with the lease covering today (UTC), if any
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
+    const today = sql`date('now')`
+    // the overlap triggers allow at most one lease per tenant to cover a day
     const [result] = await db
-      .select(tenantsPublic)
+      .select({ ...tenantsPublic, currentLease: leasesPublic })
       .from(tenants)
+      .leftJoin(
+        leases,
+        and(
+          eq(leases.tenantId, tenants.id),
+          lte(leases.firstDay, today),
+          or(isNull(leases.lastDay), gte(leases.lastDay, today)),
+        ),
+      )
       .where(and(eq(tenants.id, id), ownedByUser(userId)))
 
     if (!result)
