@@ -1,13 +1,13 @@
-import { currency } from '../../../lib/currency'
+import { formatCents } from '../../../lib/currency'
 
 type SummaryCardProps = {
-  outstanding: number
+  outstandingCents: number
   numberLate: number
   groupCount: number
 }
 
 export default function SummaryCard({
-  outstanding,
+  outstandingCents,
   numberLate,
   groupCount,
 }: SummaryCardProps) {
@@ -25,7 +25,7 @@ export default function SummaryCard({
         </span>
       </div>
       <span className="font-display text-[44px] leading-12 font-semibold tracking-[-1px]">
-        {currency.format(outstanding)}
+        {formatCents(outstandingCents)}
       </span>
     </section>
   )

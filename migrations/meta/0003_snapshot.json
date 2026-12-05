@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b753064f-7ab9-46bd-93a6-fe11d53045e7",
+  "id": "598f28d7-4f41-41f2-8e3a-32b7a7a26d0b",
   "prevId": "75c38de6-1847-4f82-ae18-569ee4e42acb",
   "tables": {
     "groups": {
@@ -82,8 +82,8 @@
           "notNull": false,
           "autoincrement": false
         },
-        "rentAmount": {
-          "name": "rentAmount",
+        "rentCents": {
+          "name": "rentCents",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -96,8 +96,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "deposit": {
-          "name": "deposit",
+        "depositCents": {
+          "name": "depositCents",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -146,7 +146,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -160,7 +160,10 @@
   "_meta": {
     "schemas": {},
     "tables": {},
-    "columns": {}
+    "columns": {
+      "\"tenants\".\"rentAmount\"": "\"tenants\".\"rentCents\"",
+      "\"tenants\".\"deposit\"": "\"tenants\".\"depositCents\""
+    }
   },
   "internal": {
     "indexes": {}
