@@ -33,7 +33,7 @@ export const tenants = sqliteTable(
     id: text().primaryKey().$defaultFn(prefixedId('ten')),
     groupId: text()
       .notNull()
-      .references(() => groups.id, { onDelete: 'cascade' }),
+      .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
     rentCents: integer().notNull(),
