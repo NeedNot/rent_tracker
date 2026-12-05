@@ -50,6 +50,13 @@
       "when": 1796501244756,
       "tag": "0006_leases",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796512208623,
+      "tag": "0007_lease_closed_by",
+      "breakpoints": true
     }
   ]
 }

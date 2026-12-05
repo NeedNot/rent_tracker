@@ -42,13 +42,7 @@ export const listLeasesSchema = z.object({ tenantId: tenantSchema.shape.id })
 export const selectLeaseSchema = leaseSchema.pick({ id: true })
 
 export const updateLeaseSchema = leaseSchema
-  .pick({
-    rentCents: true,
-    dueDay: true,
-    depositCents: true,
-    firstDay: true,
-    lastDay: true,
-  })
+  .pick({ firstDay: true, lastDay: true })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',

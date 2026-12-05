@@ -73,9 +73,12 @@ export const leases = sqliteTable(
     depositCents: integer().notNull(),
     firstDay: text().notNull(),
     lastDay: text(),
+    // the lease whose creation set this lastDay; no FK so a delete can reopen this lease after the closer is gone
+    closedByLeaseId: text(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [
+    index('leases_closed_by_lease_id_idx').on(t.closedByLeaseId),
     index('leases_tenant_id_first_day_idx').on(t.tenantId, t.firstDay),
     check('leases_rent_cents_check', sql`${t.rentCents} >= 0`),
     check('leases_deposit_cents_check', sql`${t.depositCents} >= 0`),

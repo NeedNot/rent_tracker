@@ -28,3 +28,6 @@ export const isForeignKeyError = (err: unknown) =>
 
 export const isLeaseOverlapError = (err: unknown) =>
   hasErrorMessage(err, 'leases_no_overlap')
+
+export const isCheckError = (err: unknown) =>
+  hasErrorMessage(err, 'CHECK constraint failed')
