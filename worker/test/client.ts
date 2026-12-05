@@ -1,0 +1,34 @@
+import { testClient } from 'hono/testing'
+import { getPlatformProxy } from 'wrangler'
+import { afterAll, beforeEach } from 'vitest'
+import app from '../api/index.ts'
+
+const migrations = import.meta.glob<string>('../../migrations/*.sql', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+const statements = Object.keys(migrations)
+  .sort()
+  .flatMap((file) => migrations[file]!.split('--> statement-breakpoint'))
+  .map((statement) => statement.trim())
+  .filter(Boolean)
+
+export async function setupApi() {
+  const proxy = await getPlatformProxy<Env>({ persist: false })
+  const d1 = proxy.env.db
+
+  for (const statement of statements) await d1.prepare(statement).run()
+
+  beforeEach(async () => {
+    await d1.batch([
+      d1.prepare('DELETE FROM leases'),
+      d1.prepare('DELETE FROM tenants'),
+      d1.prepare('DELETE FROM groups'),
+    ])
+  })
+  afterAll(() => proxy.dispose())
+
+  return testClient(app, proxy.env).api
+}

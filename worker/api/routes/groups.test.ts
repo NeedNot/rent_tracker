@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import { setupApi } from '../../test/client.ts'
+
+const api = await setupApi()
+
+const createGroup = async (name = 'Maple St') => {
+  const res = await api.groups.$post({ json: { name } })
+  return res.json()
+}
+
+describe('POST /api/groups', () => {
+  it('creates a group', async () => {
+    const res = await api.groups.$post({ json: { name: '  Maple St  ' } })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toEqual({
+      id: expect.stringMatching(/^grp_/),
+      name: 'Maple St',
+      createdAt: expect.any(String),
+    })
+  })
+
+  it('rejects an empty name', async () => {
+    const res = await api.groups.$post({ json: { name: ' ' } })
+
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('GET /api/groups', () => {
+  it('lists groups oldest first', async () => {
+    const first = await createGroup('First')
+    const second = await createGroup('Second')
+
+    const res = await api.groups.$get()
+
+    expect(await res.json()).toEqual([first, second])
+  })
+})
+
+describe('GET /api/groups/:id', () => {
+  it('returns the group', async () => {
+    const group = await createGroup()
+
+    const res = await api.groups[':id'].$get({ param: { id: group.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual(group)
+  })
+
+  it('returns 404 for an unknown id', async () => {
+    const res = await api.groups[':id'].$get({
+      param: { id: 'grp_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+})
+
+describe('PATCH /api/groups/:id', () => {
+  it('renames the group', async () => {
+    const group = await createGroup()
+
+    const res = await api.groups[':id'].$patch({
+      param: { id: group.id },
+      json: { name: 'Oak Ave' },
+    })
+
+    expect(await res.json()).toEqual({ ...group, name: 'Oak Ave' })
+  })
+
+  it('rejects an empty body', async () => {
+    const group = await createGroup()
+
+    const res = await api.groups[':id'].$patch({
+      param: { id: group.id },
+      json: {},
+    })
+
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('DELETE /api/groups/:id', () => {
+  it('deletes the group', async () => {
+    const group = await createGroup()
+
+    const res = await api.groups[':id'].$delete({ param: { id: group.id } })
+
+    expect(res.status).toBe(204)
+    const after = await api.groups[':id'].$get({ param: { id: group.id } })
+    expect(after.status).toBe(404)
+  })
+
+  it('refuses to delete a group that has tenants', async () => {
+    const group = await createGroup()
+    await api.tenants.$post({ json: { groupId: group.id, name: 'Ann' } })
+
+    const res = await api.groups[':id'].$delete({ param: { id: group.id } })
+
+    expect(res.status).toBe(409)
+    const after = await api.groups[':id'].$get({ param: { id: group.id } })
+    expect(after.status).toBe(200)
+  })
+})
