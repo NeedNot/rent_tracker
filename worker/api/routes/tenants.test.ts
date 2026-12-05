@@ -61,6 +61,66 @@ describe('POST /api/tenants', () => {
   })
 })
 
+describe('GET /api/tenants', () => {
+  it("lists the group's tenants oldest first", async () => {
+    const group = await createGroup()
+    const other = await createGroup()
+    const first = await createTenant(group.id)
+    const contact = { phone: '555-0100' }
+    const secondRes = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Bo', contact },
+    })
+    const second = await secondRes.json()
+    await createTenant(other.id)
+
+    const res = await api.tenants.$get({ query: { groupId: group.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([
+      { id: first.id, name: 'Ann', contact: null },
+      { id: second.id, name: 'Bo', contact },
+    ])
+  })
+
+  it('returns an empty list for a group with no tenants', async () => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$get({ query: { groupId: group.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([])
+  })
+
+  it('returns 404 for an unknown group', async () => {
+    const res = await api.tenants.$get({
+      query: { groupId: 'grp_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for another user's group", async () => {
+    const group = await createGroup()
+    await createTenant(group.id)
+    await d1
+      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
+      .bind(group.id)
+      .run()
+
+    const res = await api.tenants.$get({ query: { groupId: group.id } })
+
+    expect(res.status).toBe(404)
+  })
+
+  it('rejects a malformed groupId', async () => {
+    const res = await api.tenants.$get({
+      query: { groupId: 'ten_000000000000' },
+    })
+
+    expect(res.status).toBe(400)
+  })
+})
+
 describe('GET /api/tenants/:id', () => {
   it('returns the tenant', async () => {
     const group = await createGroup()

@@ -1,6 +1,7 @@
 import z from 'zod'
 import { prefixedIdLength } from '../../lib/id.ts'
 import type { TenantContact } from '../../db/schema.ts'
+import { groupSchema } from './groups.ts'
 
 export const tenantContactSchema = z.object({
   name: z.string().trim().optional(),
@@ -21,6 +22,8 @@ export type Tenant = z.infer<typeof tenantSchema>
 export const createTenantSchema = tenantSchema
   .pick({ groupId: true, name: true, contact: true })
   .partial({ contact: true })
+
+export const listTenantsSchema = z.object({ groupId: groupSchema.shape.id })
 
 export const selectTenantSchema = tenantSchema.pick({ id: true })
 

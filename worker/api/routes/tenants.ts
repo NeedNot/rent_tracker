@@ -3,6 +3,7 @@ import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
 import {
   createTenantSchema,
+  listTenantsSchema,
   selectTenantSchema,
   updateTenantSchema,
 } from '../schemas/tenants.ts'
@@ -17,13 +18,37 @@ import {
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
 import { HTTPException } from 'hono/http-exception'
-import { and, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../lib/errors.ts'
 
 const ownedByUser = (userId: string) =>
   sql`EXISTS (SELECT 1 FROM ${groups} WHERE ${groups.id} = ${tenants.groupId} AND ${groups.ownerId} = ${userId})`
 
 const app = new Hono<AppEnv>()
+  // list a group's tenants
+  .get('/', zValidator('query', listTenantsSchema), async (c) => {
+    const { groupId } = c.req.valid('query')
+    const { db, userId } = c.var
+    const [[group], result] = await db.batch([
+      db
+        .select({ id: groups.id })
+        .from(groups)
+        .where(and(eq(groups.id, groupId), eq(groups.ownerId, userId))),
+      db
+        .select({
+          id: tenants.id,
+          name: tenants.name,
+          contact: tenants.contact,
+        })
+        .from(tenants)
+        .where(and(eq(tenants.groupId, groupId), ownedByUser(userId)))
+        .orderBy(asc(tenants.createdAt), asc(tenants.id)),
+    ])
+
+    if (!group)
+      throw new HTTPException(404, { message: 'Group with that id not found' })
+    return c.json(result)
+  })
   // create tenant in a group owned by user
   .post('/', zValidator('json', createTenantSchema), async (c) => {
     const { groupId, name, contact } = c.req.valid('json')
