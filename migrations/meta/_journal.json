@@ -43,6 +43,13 @@
       "when": 1796500145075,
       "tag": "0005_tenant_calendar_days",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796501244756,
+      "tag": "0006_leases",
+      "breakpoints": true
     }
   ]
 }

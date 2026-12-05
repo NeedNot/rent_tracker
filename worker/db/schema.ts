@@ -47,6 +47,29 @@ export const tenants = sqliteTable(
       .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
+    createdAt: text()
+      .notNull()
+      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+  },
+  (t) => [index('tenants_group_id_idx').on(t.groupId)],
+)
+
+export const tenantsPublic = {
+  id: tenants.id,
+  groupId: tenants.groupId,
+  name: tenants.name,
+  contact: tenants.contact,
+  createdAt: tenants.createdAt,
+}
+
+// overlap is blocked by the leases_no_overlap triggers in migrations/0006
+export const leases = sqliteTable(
+  'leases',
+  {
+    id: text().primaryKey().$defaultFn(prefixedId('lse')),
+    tenantId: text()
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
     rentCents: integer().notNull(),
     dueDay: integer().notNull(),
     depositCents: integer().notNull(),
@@ -57,27 +80,25 @@ export const tenants = sqliteTable(
       .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
   },
   (t) => [
-    index('tenants_group_id_idx').on(t.groupId),
-    check('tenants_rent_cents_check', sql`${t.rentCents} >= 0`),
-    check('tenants_deposit_cents_check', sql`${t.depositCents} >= 0`),
-    check('tenants_due_day_check', sql`${t.dueDay} BETWEEN 1 AND 31`),
-    check('tenants_first_day_check', isCalendarDate(t.firstDay)),
+    index('leases_tenant_id_first_day_idx').on(t.tenantId, t.firstDay),
+    check('leases_rent_cents_check', sql`${t.rentCents} >= 0`),
+    check('leases_deposit_cents_check', sql`${t.depositCents} >= 0`),
+    check('leases_due_day_check', sql`${t.dueDay} BETWEEN 1 AND 31`),
+    check('leases_first_day_check', isCalendarDate(t.firstDay)),
     check(
-      'tenants_last_day_check',
+      'leases_last_day_check',
       sql`${t.lastDay} IS NULL OR (${isCalendarDate(t.lastDay)} AND ${t.lastDay} >= ${t.firstDay})`,
     ),
   ],
 )
 
-export const tenantsPublic = {
-  id: tenants.id,
-  groupId: tenants.groupId,
-  name: tenants.name,
-  contact: tenants.contact,
-  rentCents: tenants.rentCents,
-  dueDay: tenants.dueDay,
-  depositCents: tenants.depositCents,
-  firstDay: tenants.firstDay,
-  lastDay: tenants.lastDay,
-  createdAt: tenants.createdAt,
+export const leasesPublic = {
+  id: leases.id,
+  tenantId: leases.tenantId,
+  rentCents: leases.rentCents,
+  dueDay: leases.dueDay,
+  depositCents: leases.depositCents,
+  firstDay: leases.firstDay,
+  lastDay: leases.lastDay,
+  createdAt: leases.createdAt,
 }
