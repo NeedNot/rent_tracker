@@ -21,6 +21,7 @@ export default function IndexRoute() {
         {groups.map((group) => (
           <GroupListItem
             key={group.id}
+            id={group.id}
             name={group.name}
             tenantCount={0}
             lateCount={0}

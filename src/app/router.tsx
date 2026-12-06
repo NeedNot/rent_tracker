@@ -12,6 +12,12 @@ const router = createBrowserRouter([
           Component: (await import('./routes/index')).default,
         }),
       },
+      {
+        path: 'groups/:groupId',
+        lazy: async () => ({
+          Component: (await import('./routes/group')).default,
+        }),
+      },
     ],
   },
 ])

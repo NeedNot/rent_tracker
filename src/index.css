@@ -16,7 +16,12 @@
   --color-brand: #0e5a47;
   --color-danger: #b3261e;
   --color-danger-on-ink: #ffb4ab;
+  --color-danger-soft: #fae3df;
+  --color-warning: #8a4b08;
+  --color-warning-dot: #d17f1c;
+  --color-warning-soft: #fcebd2;
   --color-success: #1d6b3f;
+  --color-success-soft: #ddefe3;
 
   --radius-card: 16px;
   --radius-hero: 20px;
