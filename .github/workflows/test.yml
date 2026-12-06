@@ -1,0 +1,38 @@
+name: Test
+
+# Run the suite on every pull request, and again when commits land on master.
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+# The job only needs to read the code. It does not push or change settings.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    steps:
+      # Download the commit that started this run.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # Node 24 matches @types/node in package.json. Vitest accepts
+      # Node 22.12+, 24, or 26+. The cache skips re-downloading packages
+      # when package-lock.json has not changed.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Install the exact versions saved in package-lock.json.
+      - name: Install dependencies
+        run: npm ci
+
+      # "npm test" is "vitest run": one pass, then the process exits.
+      - name: Run tests
+        run: npm test
