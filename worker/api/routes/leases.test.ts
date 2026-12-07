@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
+import { expectOtherOwner } from '../../test/other-owner.ts'
 
 const { api, d1 } = await setupApi()
 
@@ -57,18 +58,15 @@ describe('POST /api/leases', () => {
 
   it("returns 404 for a tenant in another user's group", async () => {
     const tenant = await createTenant()
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(tenant.groupId)
-      .run()
-
-    const res = await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms },
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.leases.$post({
+          json: { tenantId: tenant.id, ...terms },
+        }),
+      stored: () => d1.prepare('SELECT COUNT(*) AS n FROM leases').first(),
     })
-
-    expect(res.status).toBe(404)
-    const row = await d1.prepare('SELECT COUNT(*) AS n FROM leases').first()
-    expect(row).toEqual({ n: 0 })
   })
 
   it('closes the newest open lease the day before the new lease starts', async () => {
@@ -148,21 +146,19 @@ describe('POST /api/leases', () => {
     const newest = await (
       await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
     ).json()
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(tenant.groupId)
-      .run()
-
-    const res = await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.leases.$post({
+          json: { tenantId: tenant.id, ...terms, firstDay: '2027-01-01' },
+        }),
+      stored: () =>
+        d1
+          .prepare('SELECT lastDay FROM leases WHERE id = ?')
+          .bind(newest.id)
+          .first(),
     })
-
-    expect(res.status).toBe(404)
-    const row = await d1
-      .prepare('SELECT lastDay FROM leases WHERE id = ?')
-      .bind(newest.id)
-      .first()
-    expect(row).toEqual({ lastDay: null })
   })
 
   it('returns 409 and keeps the newest lease open when the new lease overlaps an older one', async () => {
@@ -296,16 +292,11 @@ describe('GET /api/leases', () => {
   it("returns 404 for a tenant in another user's group", async () => {
     const tenant = await createTenant()
     await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
-    await d1
-      .prepare(
-        "UPDATE groups SET ownerId = 'OTHER' WHERE id = (SELECT groupId FROM tenants WHERE id = ?)",
-      )
-      .bind(tenant.id)
-      .run()
-
-    const res = await api.leases.$get({ query: { tenantId: tenant.id } })
-
-    expect(res.status).toBe(404)
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.leases.$get({ query: { tenantId: tenant.id } }),
+    })
   })
 
   it('rejects a malformed tenantId', async () => {
@@ -330,14 +321,6 @@ const storedLease = (id: string) =>
     .prepare('SELECT lastDay, closedByLeaseId FROM leases WHERE id = ?')
     .bind(id)
     .first()
-
-const giveTenantToOtherUser = (tenantId: string) =>
-  d1
-    .prepare(
-      "UPDATE groups SET ownerId = 'OTHER' WHERE id = (SELECT groupId FROM tenants WHERE id = ?)",
-    )
-    .bind(tenantId)
-    .run()
 
 describe('PATCH /api/leases/:id', () => {
   it('updates the dates', async () => {
@@ -441,14 +424,16 @@ describe('PATCH /api/leases/:id', () => {
   it("returns 404 for a lease in another user's group", async () => {
     const tenant = await createTenant()
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
-    await giveTenantToOtherUser(tenant.id)
-
-    const res = await api.leases[':id'].$patch({
-      param: { id: lease.id },
-      json: { lastDay: '2026-12-31' },
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.leases[':id'].$patch({
+          param: { id: lease.id },
+          json: { lastDay: '2026-12-31' },
+        }),
+      stored: () => storedLease(lease.id),
     })
-
-    expect(res.status).toBe(404)
   })
 })
 
@@ -540,14 +525,12 @@ describe('DELETE /api/leases/:id', () => {
     const tenant = await createTenant()
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
-    await giveTenantToOtherUser(tenant.id)
-
-    const res = await api.leases[':id'].$delete({ param: { id: second.id } })
-
-    expect(res.status).toBe(404)
-    expect(await storedLease(first.id)).toEqual({
-      lastDay: '2026-06-30',
-      closedByLeaseId: second.id,
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.leases[':id'].$delete({ param: { id: second.id } }),
+      stored: () =>
+        Promise.all([storedLease(first.id), storedLease(second.id)]),
     })
   })
 })

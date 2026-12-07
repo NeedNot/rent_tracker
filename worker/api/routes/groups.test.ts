@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
+import { expectOtherOwner } from '../../test/other-owner.ts'
 
-const { api } = await setupApi()
+const { api, d1 } = await setupApi()
 
 const createGroup = async (name = 'Maple St') => {
   const res = await api.groups.$post({ json: { name } })
@@ -36,6 +37,16 @@ describe('GET /api/groups', () => {
 
     expect(await res.json()).toEqual([first, second])
   })
+
+  it("leaves out another user's group", async () => {
+    const group = await createGroup()
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.groups.$get(),
+      listOmits: group.id,
+    })
+  })
 })
 
 describe('GET /api/groups/:id', () => {
@@ -54,6 +65,15 @@ describe('GET /api/groups/:id', () => {
     })
 
     expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for another user's group", async () => {
+    const group = await createGroup()
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.groups[':id'].$get({ param: { id: group.id } }),
+    })
   })
 })
 
@@ -79,6 +99,24 @@ describe('PATCH /api/groups/:id', () => {
 
     expect(res.status).toBe(400)
   })
+
+  it("returns 404 for another user's group", async () => {
+    const group = await createGroup()
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () =>
+        api.groups[':id'].$patch({
+          param: { id: group.id },
+          json: { name: 'Oak Ave' },
+        }),
+      stored: () =>
+        d1
+          .prepare('SELECT name FROM groups WHERE id = ?')
+          .bind(group.id)
+          .first(),
+    })
+  })
 })
 
 describe('DELETE /api/groups/:id', () => {
@@ -101,5 +139,16 @@ describe('DELETE /api/groups/:id', () => {
     expect(res.status).toBe(409)
     const after = await api.groups[':id'].$get({ param: { id: group.id } })
     expect(after.status).toBe(200)
+  })
+
+  it("returns 404 for another user's group", async () => {
+    const group = await createGroup()
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.groups[':id'].$delete({ param: { id: group.id } }),
+      stored: () =>
+        d1.prepare('SELECT id FROM groups WHERE id = ?').bind(group.id).first(),
+    })
   })
 })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
+import { expectOtherOwner } from '../../test/other-owner.ts'
 
 const { api, d1 } = await setupApi()
 
@@ -102,14 +103,11 @@ describe('GET /api/tenants', () => {
   it("returns 404 for another user's group", async () => {
     const group = await createGroup()
     await createTenant(group.id)
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(group.id)
-      .run()
-
-    const res = await api.tenants.$get({ query: { groupId: group.id } })
-
-    expect(res.status).toBe(404)
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.tenants.$get({ query: { groupId: group.id } }),
+    })
   })
 
   it('rejects a malformed groupId', async () => {
@@ -194,14 +192,11 @@ describe('GET /api/tenants/:id', () => {
   it("returns 404 for a tenant in another user's group", async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(group.id)
-      .run()
-
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
-
-    expect(res.status).toBe(404)
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.tenants[':id'].$get({ param: { id: tenant.id } }),
+    })
   })
 
   it('rejects a malformed id', async () => {
@@ -267,22 +262,20 @@ describe('PATCH /api/tenants/:id', () => {
   it("returns 404 for a tenant in another user's group", async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(group.id)
-      .run()
-
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
-      json: { name: 'Bea' },
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () =>
+        api.tenants[':id'].$patch({
+          param: { id: tenant.id },
+          json: { name: 'Bea' },
+        }),
+      stored: () =>
+        d1
+          .prepare('SELECT name FROM tenants WHERE id = ?')
+          .bind(tenant.id)
+          .first(),
     })
-
-    expect(res.status).toBe(404)
-    const row = await d1
-      .prepare('SELECT name FROM tenants WHERE id = ?')
-      .bind(tenant.id)
-      .first()
-    expect(row).toEqual({ name: 'Ann' })
   })
 })
 
@@ -309,19 +302,16 @@ describe('DELETE /api/tenants/:id', () => {
   it("returns 404 for a tenant in another user's group", async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
-    await d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(group.id)
-      .run()
-
-    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
-
-    expect(res.status).toBe(404)
-    const row = await d1
-      .prepare('SELECT id FROM tenants WHERE id = ?')
-      .bind(tenant.id)
-      .first()
-    expect(row).toEqual({ id: tenant.id })
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () => api.tenants[':id'].$delete({ param: { id: tenant.id } }),
+      stored: () =>
+        d1
+          .prepare('SELECT id FROM tenants WHERE id = ?')
+          .bind(tenant.id)
+          .first(),
+    })
   })
 
   it('refuses to delete a tenant that has leases', async () => {
