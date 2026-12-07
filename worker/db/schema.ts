@@ -124,3 +124,31 @@ export const leasesPublic = {
   closedByLeaseId: leases.closedByLeaseId,
   createdAt: leases.createdAt,
 }
+
+export const payments = sqliteTable(
+  'payments',
+  {
+    id: text().primaryKey().$defaultFn(prefixedId('pay')),
+    tenantId: text()
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    amountCents: integer().notNull(),
+    paidOn: text().notNull(),
+    note: text(),
+    createdAt: text().notNull().default(nowIso),
+  },
+  (t) => [
+    index('payments_tenant_id_paid_on_idx').on(t.tenantId, t.paidOn),
+    check('payments_amount_cents_check', sql`${t.amountCents} > 0`),
+    check('payments_paid_on_check', isCalendarDate(t.paidOn)),
+  ],
+)
+
+export const paymentsPublic = {
+  id: payments.id,
+  tenantId: payments.tenantId,
+  amountCents: payments.amountCents,
+  paidOn: payments.paidOn,
+  note: payments.note,
+  createdAt: payments.createdAt,
+}
