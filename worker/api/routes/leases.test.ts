@@ -55,6 +55,14 @@ describe('POST /api/leases', () => {
     expect(res.status).toBe(404)
   })
 
+  it('rejects a malformed tenantId', async () => {
+    const res = await api.leases.$post({
+      json: { tenantId: 'grp_000000000000', ...terms },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it("returns 404 for a tenant in another user's group", async () => {
     const tenant = await createTenant()
     await d1

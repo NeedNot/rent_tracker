@@ -50,6 +50,14 @@ describe('POST /api/tenants', () => {
     expect(res.status).toBe(404)
   })
 
+  it('rejects a malformed groupId', async () => {
+    const res = await api.tenants.$post({
+      json: { groupId: 'ten_000000000000', name: 'Ann' },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it('rejects a name over 32 characters', async () => {
     const group = await createGroup()
 
