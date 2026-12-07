@@ -1,6 +1,7 @@
 name: Test
 
-# Run the suite on every pull request, and again when commits land on master.
+# Run lint, formatting, typecheck, and tests on every pull request,
+# and again when commits land on master.
 on:
   pull_request:
   push:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    name: Run tests
+    name: Lint, format, typecheck, and test
     runs-on: ubuntu-latest
     steps:
       # Download the commit that started this run.
@@ -32,6 +33,20 @@ jobs:
       # Install the exact versions saved in package-lock.json.
       - name: Install dependencies
         run: npm ci
+
+      # Same command as "npm run lint": oxlint.
+      - name: Lint
+        run: npm run lint
+
+      # Same command as "npm run format:check": prettier --check.
+      # This reports files that differ. It does not rewrite them.
+      - name: Check formatting
+        run: npm run format:check
+
+      # Same command as "npm run typecheck": tsc -b.
+      # That is the typecheck half of "npm run build", without bundling.
+      - name: Typecheck
+        run: npm run typecheck
 
       # "npm test" is "vitest run": one pass, then the process exits.
       - name: Run tests
