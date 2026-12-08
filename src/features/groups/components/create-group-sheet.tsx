@@ -6,7 +6,7 @@ import { formatCount } from '../../../lib/format-count'
 import { toHundredths } from '../../../lib/hundredths'
 import { useCreateGroup } from '../api/create-group'
 
-type PaymentOrder = 'rent-first' | 'oldest-first'
+type PaymentOrder = 'rentFirst' | 'oldestFirst'
 type LateFeeUnit = 'cents' | 'basisPoints'
 
 type CreateGroupSheetProps = {
@@ -15,8 +15,8 @@ type CreateGroupSheetProps = {
 }
 
 const paymentOrderHints: Record<PaymentOrder, string> = {
-  'rent-first': 'Rent is paid before late fees and other charges.',
-  'oldest-first': 'The oldest unpaid charge is paid first.',
+  rentFirst: 'Rent is paid before late fees and other charges.',
+  oldestFirst: 'The oldest unpaid charge is paid first.',
 }
 
 const sanitizeLateFee = (input: string) => {
@@ -72,7 +72,7 @@ export default function CreateGroupSheet({
   const createGroup = useCreateGroup()
   const [name, setName] = useState('')
   const [timeZone, setTimeZone] = useState(deviceTimeZone)
-  const [paymentOrder, setPaymentOrder] = useState<PaymentOrder>('rent-first')
+  const [paymentOrder, setPaymentOrder] = useState<PaymentOrder>('rentFirst')
   const [graceDays, setGraceDays] = useState(5)
   const [lateFee, setLateFee] = useState('')
   const [lateFeeUnit, setLateFeeUnit] = useState<LateFeeUnit>('basisPoints')
@@ -80,7 +80,7 @@ export default function CreateGroupSheet({
   const reset = () => {
     setName('')
     setTimeZone(deviceTimeZone)
-    setPaymentOrder('rent-first')
+    setPaymentOrder('rentFirst')
     setGraceDays(5)
     setLateFee('')
     setLateFeeUnit('basisPoints')
@@ -94,7 +94,7 @@ export default function CreateGroupSheet({
         name: name.trim(),
         settings: { timeZone },
         defaultRules: {
-          rentFirstPayments: paymentOrder === 'rent-first',
+          paymentOrder,
           gracePeriodDays: graceDays,
           lateFeeAmount: toHundredths(lateFee),
           lateFeeUnit,
@@ -189,8 +189,8 @@ export default function CreateGroupSheet({
               value={paymentOrder}
               onChange={setPaymentOrder}
               options={[
-                { value: 'rent-first', label: 'Rent first' },
-                { value: 'oldest-first', label: 'Oldest first' },
+                { value: 'rentFirst', label: 'Rent first' },
+                { value: 'oldestFirst', label: 'Oldest first' },
               ]}
             />
             <span className="text-ink-muted text-[13px]">

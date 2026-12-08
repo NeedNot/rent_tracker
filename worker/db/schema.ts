@@ -16,7 +16,7 @@ export type GroupSettings = {
 }
 
 export type TenantRules = {
-  rentFirstPayments: boolean
+  paymentOrder: 'rentFirst' | 'oldestFirst'
   gracePeriodDays: number
   // integer: cents, or basis points (1/100 of a percent)
   lateFeeAmount: number
@@ -63,7 +63,7 @@ export const tenants = sqliteTable(
       .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
-    rules: text({ mode: 'json' }).$type<TenantRules>(),
+    rules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('tenants_group_id_idx').on(t.groupId)],
