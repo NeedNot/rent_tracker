@@ -18,8 +18,9 @@ export type GroupSettings = {
 export type TenantRules = {
   rentFirstPayments: boolean
   gracePeriodDays: number
+  // integer: cents, or basis points (1/100 of a percent)
   lateFeeAmount: number
-  lateFeeUnit: 'percent' | 'cents'
+  lateFeeUnit: 'cents' | 'basisPoints'
 }
 
 export const groups = sqliteTable(

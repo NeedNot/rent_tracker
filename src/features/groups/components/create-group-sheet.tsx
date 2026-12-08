@@ -3,10 +3,11 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import SegmentedControl from '../../../components/ui/segmented-control'
 import Stepper from '../../../components/ui/stepper'
 import { formatCount } from '../../../lib/format-count'
+import { toHundredths } from '../../../lib/hundredths'
 import { useCreateGroup } from '../api/create-group'
 
 type PaymentOrder = 'rent-first' | 'oldest-first'
-type LateFeeUnit = 'cents' | 'percent'
+type LateFeeUnit = 'cents' | 'basisPoints'
 
 type CreateGroupSheetProps = {
   open: boolean
@@ -18,15 +19,10 @@ const paymentOrderHints: Record<PaymentOrder, string> = {
   'oldest-first': 'The oldest unpaid charge is paid first.',
 }
 
-const sanitizeLateFee = (input: string, unit: LateFeeUnit) => {
+const sanitizeLateFee = (input: string) => {
   const [whole = '', ...rest] = input.replace(/[^\d.]/g, '').split('.')
-  const amount =
-    rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
-  return unit === 'percent' && Number(amount) > 100 ? '100' : amount
+  return rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
 }
-
-const toLateFeeAmount = (lateFee: string, unit: LateFeeUnit) =>
-  unit === 'cents' ? Math.round(Number(lateFee) * 100) : Number(lateFee)
 
 const timeZones = Intl.supportedValuesOf('timeZone')
 const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -77,7 +73,7 @@ export default function CreateGroupSheet({
   const [paymentOrder, setPaymentOrder] = useState<PaymentOrder>('rent-first')
   const [graceDays, setGraceDays] = useState(5)
   const [lateFee, setLateFee] = useState('')
-  const [lateFeeUnit, setLateFeeUnit] = useState<LateFeeUnit>('percent')
+  const [lateFeeUnit, setLateFeeUnit] = useState<LateFeeUnit>('basisPoints')
 
   const reset = () => {
     setName('')
@@ -85,7 +81,7 @@ export default function CreateGroupSheet({
     setPaymentOrder('rent-first')
     setGraceDays(5)
     setLateFee('')
-    setLateFeeUnit('percent')
+    setLateFeeUnit('basisPoints')
     createGroup.reset()
   }
 
@@ -98,7 +94,7 @@ export default function CreateGroupSheet({
         defaultRules: {
           rentFirstPayments: paymentOrder === 'rent-first',
           gracePeriodDays: graceDays,
-          lateFeeAmount: toLateFeeAmount(lateFee, lateFeeUnit),
+          lateFeeAmount: toHundredths(lateFee),
           lateFeeUnit,
         },
       },
@@ -238,7 +234,7 @@ export default function CreateGroupSheet({
                 }}
                 options={[
                   { value: 'cents', label: '$' },
-                  { value: 'percent', label: '%' },
+                  { value: 'basisPoints', label: '%' },
                 ]}
               />
               <input
@@ -248,7 +244,7 @@ export default function CreateGroupSheet({
                 placeholder="0"
                 value={lateFee}
                 onChange={(event) =>
-                  setLateFee(sanitizeLateFee(event.target.value, lateFeeUnit))
+                  setLateFee(sanitizeLateFee(event.target.value))
                 }
                 className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
               />

@@ -52,6 +52,33 @@ describe('POST /api/groups', () => {
 
     expect(res.status).toBe(400)
   })
+
+  it('rejects a late fee that is not a whole number', async () => {
+    const res = await api.groups.$post({
+      json: {
+        name: 'Maple St',
+        settings,
+        defaultRules: { ...defaultRules, lateFeeAmount: 5000.5 },
+      },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('accepts a late fee over 100%', async () => {
+    const rules = {
+      ...defaultRules,
+      lateFeeAmount: 25000,
+      lateFeeUnit: 'basisPoints' as const,
+    }
+
+    const res = await api.groups.$post({
+      json: { name: 'Maple St', settings, defaultRules: rules },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ defaultRules: rules })
+  })
 })
 
 describe('GET /api/groups', () => {
@@ -134,7 +161,11 @@ describe('PATCH /api/groups/:id', () => {
 
   it('replaces the default rules', async () => {
     const group = await createGroup()
-    const rules = { ...defaultRules, lateFeeUnit: 'percent' as const }
+    const rules = {
+      ...defaultRules,
+      lateFeeAmount: 525,
+      lateFeeUnit: 'basisPoints' as const,
+    }
 
     const res = await api.groups[':id'].$patch({
       param: { id: group.id },

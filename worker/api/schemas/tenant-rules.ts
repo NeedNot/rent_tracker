@@ -4,6 +4,6 @@ import type { TenantRules } from '../../db/schema.ts'
 export const tenantRulesSchema = z.object({
   rentFirstPayments: z.boolean(),
   gracePeriodDays: z.int().nonnegative(),
-  lateFeeAmount: z.number().nonnegative(),
-  lateFeeUnit: z.enum(['percent', 'cents']),
+  lateFeeAmount: z.int().nonnegative(),
+  lateFeeUnit: z.enum(['cents', 'basisPoints']),
 }) satisfies z.ZodType<TenantRules>
