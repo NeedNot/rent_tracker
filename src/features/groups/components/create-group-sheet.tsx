@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import SegmentedControl from '../../../components/ui/segmented-control'
 import Stepper from '../../../components/ui/stepper'
@@ -40,6 +40,28 @@ const formatTimeZone = (timeZone: string) => {
 }
 
 const rowClassName = 'border-line-subtle border-t px-4 py-4 first:border-t-0'
+
+type FormSectionProps = {
+  id: string
+  title: string
+  hint: string
+  children: ReactNode
+}
+
+const FormSection = ({ id, title, hint, children }: FormSectionProps) => (
+  <section aria-labelledby={id} className="flex flex-col gap-2">
+    <div className="flex items-baseline justify-between px-1">
+      <h3
+        id={id}
+        className="text-ink-muted text-xs font-semibold tracking-[0.8px] uppercase"
+      >
+        {title}
+      </h3>
+      <span className="text-ink-muted text-[13px]">{hint}</span>
+    </div>
+    <div className="rounded-card border-line bg-surface border">{children}</div>
+  </section>
+)
 
 export default function CreateGroupSheet({
   open,
@@ -101,131 +123,121 @@ export default function CreateGroupSheet({
           />
         </div>
 
-        <section
-          aria-labelledby={`${ids}-rules`}
-          className="flex flex-col gap-2"
+        <FormSection
+          id={`${ids}-settings`}
+          title="Settings"
+          hint="Change anytime in settings"
         >
-          <div className="flex items-baseline justify-between px-1">
-            <h3
-              id={`${ids}-rules`}
-              className="text-ink-muted text-xs font-semibold tracking-[0.8px] uppercase"
+          <label className={`${rowClassName} relative flex items-center gap-3`}>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-ink-muted text-sm">Time zone</span>
+              <span className="truncate font-semibold">
+                {formatTimeZone(timeZone)}
+              </span>
+            </span>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="text-ink-muted size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              Rules
-            </h3>
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+            <select
+              aria-label="Time zone"
+              value={timeZone}
+              onChange={(event) => setTimeZone(event.target.value)}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {timeZones.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone.replaceAll('_', ' ')}
+                </option>
+              ))}
+            </select>
+          </label>
+        </FormSection>
+
+        <FormSection
+          id={`${ids}-default-rules`}
+          title="Default rules"
+          hint="Prefilled for new tenants"
+        >
+          <div className={`${rowClassName} flex flex-col gap-3`}>
+            <span className="text-ink-muted text-sm">Payments go to</span>
+            <SegmentedControl
+              label="Payments go to"
+              value={paymentOrder}
+              onChange={setPaymentOrder}
+              options={[
+                { value: 'rent-first', label: 'Rent first' },
+                { value: 'oldest-first', label: 'Oldest first' },
+              ]}
+            />
             <span className="text-ink-muted text-[13px]">
-              Change anytime in settings
+              {paymentOrderHints[paymentOrder]}
             </span>
           </div>
-          <div className="rounded-card border-line bg-surface border">
-            <label
-              className={`${rowClassName} relative flex items-center gap-3`}
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-ink-muted text-sm">Time zone</span>
-                <span className="truncate font-semibold">
-                  {formatTimeZone(timeZone)}
-                </span>
-              </span>
-              <svg
-                aria-hidden
-                viewBox="0 0 24 24"
-                className="text-ink-muted size-5 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M9 6l6 6-6 6" />
-              </svg>
-              <select
-                aria-label="Time zone"
-                value={timeZone}
-                onChange={(event) => setTimeZone(event.target.value)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-              >
-                {timeZones.map((zone) => (
-                  <option key={zone} value={zone}>
-                    {zone.replaceAll('_', ' ')}
-                  </option>
-                ))}
-              </select>
-            </label>
 
-            <div className={`${rowClassName} flex flex-col gap-3`}>
-              <span className="text-ink-muted text-sm">Payments go to</span>
+          <div className={`${rowClassName} flex items-center gap-3`}>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-ink-muted text-sm">Grace period</span>
+              <span className="text-ink-muted text-[13px]">
+                Days after the due date
+              </span>
+            </span>
+            <Stepper
+              value={graceDays}
+              onChange={setGraceDays}
+              min={0}
+              format={(days) => formatCount(days, 'day')}
+              decrementLabel="Fewer grace days"
+              incrementLabel="More grace days"
+            />
+          </div>
+
+          <div className={`${rowClassName} flex items-center gap-3`}>
+            <label
+              htmlFor={`${ids}-late-fee`}
+              className="flex min-w-0 flex-1 flex-col gap-0.5"
+            >
+              <span className="text-ink-muted text-sm">Suggested late fee</span>
+              <span className="text-ink-muted text-[13px]">
+                Offered on tenants after the grace period
+              </span>
+            </label>
+            <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border pr-3 pl-1.5">
               <SegmentedControl
-                label="Payments go to"
-                value={paymentOrder}
-                onChange={setPaymentOrder}
+                label="Late fee unit"
+                size="sm"
+                value={lateFeeUnit}
+                onChange={(unit) => {
+                  setLateFeeUnit(unit)
+                  setLateFee('')
+                }}
                 options={[
-                  { value: 'rent-first', label: 'Rent first' },
-                  { value: 'oldest-first', label: 'Oldest first' },
+                  { value: 'fixed', label: '$' },
+                  { value: 'percent', label: '%' },
                 ]}
               />
-              <span className="text-ink-muted text-[13px]">
-                {paymentOrderHints[paymentOrder]}
-              </span>
-            </div>
-
-            <div className={`${rowClassName} flex items-center gap-3`}>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-ink-muted text-sm">Grace period</span>
-                <span className="text-ink-muted text-[13px]">
-                  Days after the due date
-                </span>
-              </span>
-              <Stepper
-                value={graceDays}
-                onChange={setGraceDays}
-                min={0}
-                format={(days) => formatCount(days, 'day')}
-                decrementLabel="Fewer grace days"
-                incrementLabel="More grace days"
+              <input
+                id={`${ids}-late-fee`}
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                value={lateFee}
+                onChange={(event) =>
+                  setLateFee(sanitizeLateFee(event.target.value, lateFeeUnit))
+                }
+                className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
               />
             </div>
-
-            <div className={`${rowClassName} flex items-center gap-3`}>
-              <label
-                htmlFor={`${ids}-late-fee`}
-                className="flex min-w-0 flex-1 flex-col gap-0.5"
-              >
-                <span className="text-ink-muted text-sm">
-                  Suggested late fee
-                </span>
-                <span className="text-ink-muted text-[13px]">
-                  Empty suggests 5% of that month's rent
-                </span>
-              </label>
-              <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border pr-3 pl-1.5">
-                <SegmentedControl
-                  label="Late fee unit"
-                  size="sm"
-                  value={lateFeeUnit}
-                  onChange={(unit) => {
-                    setLateFeeUnit(unit)
-                    setLateFee('')
-                  }}
-                  options={[
-                    { value: 'fixed', label: '$' },
-                    { value: 'percent', label: '%' },
-                  ]}
-                />
-                <input
-                  id={`${ids}-late-fee`}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="5%"
-                  value={lateFee}
-                  onChange={(event) =>
-                    setLateFee(sanitizeLateFee(event.target.value, lateFeeUnit))
-                  }
-                  className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
-                />
-              </div>
-            </div>
           </div>
-        </section>
+        </FormSection>
 
         <div className="flex flex-col gap-3">
           {createGroup.isError ? (
