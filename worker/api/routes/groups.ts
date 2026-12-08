@@ -29,7 +29,10 @@ const app = new Hono<AppEnv>()
   .get('/', async (c) => {
     const { db, userId } = c.var
     const result = await db
-      .select(groupsPublic)
+      .select({
+        id: groups.id,
+        name: groups.name,
+      })
       .from(groups)
       .where(eq(groups.ownerId, userId))
       .orderBy(asc(groups.createdAt), asc(groups.id))

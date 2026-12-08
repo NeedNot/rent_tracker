@@ -61,7 +61,10 @@ describe('GET /api/groups', () => {
 
     const res = await api.groups.$get()
 
-    expect(await res.json()).toEqual([first, second])
+    expect(await res.json()).toEqual([
+      { id: first.id, name: first.name },
+      { id: second.id, name: second.name },
+    ])
   })
 
   it("leaves out another user's group", async () => {
