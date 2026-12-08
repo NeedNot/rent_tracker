@@ -14,11 +14,11 @@ import { and, asc, eq } from 'drizzle-orm'
 const app = new Hono<AppEnv>()
   // create group
   .post('/', zValidator('json', createGroupSchema), async (c) => {
-    const { name } = c.req.valid('json')
+    const { name, settings, defaultRules } = c.req.valid('json')
     const { db, userId } = c.var
     const [result] = await db
       .insert(groups)
-      .values({ ownerId: userId, name })
+      .values({ ownerId: userId, name, settings, defaultRules })
       .returning(groupsPublic)
 
     if (!result)
@@ -29,7 +29,10 @@ const app = new Hono<AppEnv>()
   .get('/', async (c) => {
     const { db, userId } = c.var
     const result = await db
-      .select(groupsPublic)
+      .select({
+        id: groups.id,
+        name: groups.name,
+      })
       .from(groups)
       .where(eq(groups.ownerId, userId))
       .orderBy(asc(groups.createdAt), asc(groups.id))

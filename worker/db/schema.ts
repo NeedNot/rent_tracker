@@ -11,12 +11,26 @@ import { prefixedId } from '../lib/id.ts'
 
 export const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`
 
+export type GroupSettings = {
+  timeZone: string
+}
+
+export type TenantRules = {
+  rentFirstPayments: boolean
+  gracePeriodDays: number
+  // integer: cents, or basis points (1/100 of a percent)
+  lateFeeAmount: number
+  lateFeeUnit: 'cents' | 'basisPoints'
+}
+
 export const groups = sqliteTable(
   'groups',
   {
     id: text().primaryKey().$defaultFn(prefixedId('grp')),
     ownerId: text().notNull(),
     name: text().notNull(),
+    settings: text({ mode: 'json' }).$type<GroupSettings>().notNull(),
+    defaultRules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('groups_owner_id_idx').on(t.ownerId)],
@@ -25,6 +39,8 @@ export const groups = sqliteTable(
 export const groupsPublic = {
   id: groups.id,
   name: groups.name,
+  settings: groups.settings,
+  defaultRules: groups.defaultRules,
   createdAt: groups.createdAt,
 }
 
@@ -47,6 +63,7 @@ export const tenants = sqliteTable(
       .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
+    rules: text({ mode: 'json' }).$type<TenantRules>(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('tenants_group_id_idx').on(t.groupId)],
@@ -57,6 +74,7 @@ export const tenantsPublic = {
   groupId: tenants.groupId,
   name: tenants.name,
   contact: tenants.contact,
+  rules: tenants.rules,
   createdAt: tenants.createdAt,
 }
 
