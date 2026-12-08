@@ -1,4 +1,4 @@
-import z from 'zod'
+import * as z from 'zod'
 import type { TenantRules } from '../../db/schema.ts'
 
 export const tenantRulesSchema = z.object({
