@@ -3,7 +3,8 @@ import { prefixedIdSchema, schemaWithIds } from './id.ts'
 
 export const groupSchema = schemaWithIds({
   id: prefixedIdSchema('grp'),
-  name: z.string().trim().min(1).max(46), //USPS address length limit. Unlikely to be hit
+  // USPS address line length limit; unlikely to be hit.
+  name: z.string().trim().min(1).max(46),
   createdAt: z.string(),
 })
 
