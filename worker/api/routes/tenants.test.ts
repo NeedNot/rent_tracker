@@ -1,15 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
-
-const defaultRules = {
-  rentFirstPayments: true,
-  gracePeriodDays: 5,
-  lateFeeAmount: 5000,
-  lateFeeUnit: 'cents' as const,
-}
 
 const createGroup = async () => {
   const res = await api.groups.$post({
