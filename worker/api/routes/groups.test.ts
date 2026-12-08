@@ -4,25 +4,38 @@ import { expectOtherOwner } from '../../test/other-owner.ts'
 
 const { api, d1 } = await setupApi()
 
+const settings = { timeZone: 'America/Chicago' }
+
 const createGroup = async (name = 'Maple St') => {
-  const res = await api.groups.$post({ json: { name } })
+  const res = await api.groups.$post({ json: { name, settings } })
   return res.json()
 }
 
 describe('POST /api/groups', () => {
   it('creates a group', async () => {
-    const res = await api.groups.$post({ json: { name: '  Maple St  ' } })
+    const res = await api.groups.$post({
+      json: { name: '  Maple St  ', settings },
+    })
 
     expect(res.status).toBe(201)
     expect(await res.json()).toEqual({
       id: expect.stringMatching(/^grp_/),
       name: 'Maple St',
+      settings,
       createdAt: expect.any(String),
     })
   })
 
   it('rejects an empty name', async () => {
-    const res = await api.groups.$post({ json: { name: ' ' } })
+    const res = await api.groups.$post({ json: { name: ' ', settings } })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('rejects an unknown time zone', async () => {
+    const res = await api.groups.$post({
+      json: { name: 'Maple St', settings: { timeZone: 'Mars/Olympus' } },
+    })
 
     expect(res.status).toBe(400)
   })
@@ -87,6 +100,20 @@ describe('PATCH /api/groups/:id', () => {
     })
 
     expect(await res.json()).toEqual({ ...group, name: 'Oak Ave' })
+  })
+
+  it('replaces the settings', async () => {
+    const group = await createGroup()
+
+    const res = await api.groups[':id'].$patch({
+      param: { id: group.id },
+      json: { settings: { timeZone: 'Europe/London' } },
+    })
+
+    expect(await res.json()).toEqual({
+      ...group,
+      settings: { timeZone: 'Europe/London' },
+    })
   })
 
   it('rejects an empty body', async () => {

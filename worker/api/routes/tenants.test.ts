@@ -5,7 +5,9 @@ import { expectOtherOwner } from '../../test/other-owner.ts'
 const { api, d1 } = await setupApi()
 
 const createGroup = async () => {
-  const res = await api.groups.$post({ json: { name: 'Maple St' } })
+  const res = await api.groups.$post({
+    json: { name: 'Maple St', settings: { timeZone: 'UTC' } },
+  })
   return res.json()
 }
 

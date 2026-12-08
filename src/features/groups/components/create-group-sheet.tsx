@@ -89,7 +89,7 @@ export default function CreateGroupSheet({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     createGroup.mutate(
-      { name: name.trim() },
+      { name: name.trim(), settings: { timeZone } },
       { onSuccess: () => onOpenChange(false) },
     )
   }

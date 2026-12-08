@@ -11,12 +11,17 @@ import { prefixedId } from '../lib/id.ts'
 
 export const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`
 
+export type GroupSettings = {
+  timeZone: string
+}
+
 export const groups = sqliteTable(
   'groups',
   {
     id: text().primaryKey().$defaultFn(prefixedId('grp')),
     ownerId: text().notNull(),
     name: text().notNull(),
+    settings: text({ mode: 'json' }).$type<GroupSettings>().notNull(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('groups_owner_id_idx').on(t.ownerId)],
@@ -25,6 +30,7 @@ export const groups = sqliteTable(
 export const groupsPublic = {
   id: groups.id,
   name: groups.name,
+  settings: groups.settings,
   createdAt: groups.createdAt,
 }
 

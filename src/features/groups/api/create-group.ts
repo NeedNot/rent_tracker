@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
 
-type CreateGroupInput = {
-  name: string
-}
+type CreateGroupInput = InferRequestType<typeof client.api.groups.$post>['json']
 
 const createGroup = async (input: CreateGroupInput) => {
   const response = await client.api.groups.$post({ json: input })
