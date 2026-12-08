@@ -24,8 +24,10 @@ const sanitizeLateFee = (input: string) => {
   return rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
 }
 
-const timeZones = Intl.supportedValuesOf('timeZone')
 const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+const timeZones = [
+  ...new Set([deviceTimeZone, ...Intl.supportedValuesOf('timeZone')]),
+]
 
 const formatTimeZone = (timeZone: string) => {
   const name = new Intl.DateTimeFormat('en-US', {
