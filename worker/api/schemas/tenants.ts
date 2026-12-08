@@ -1,4 +1,4 @@
-import z from 'zod'
+import * as z from 'zod'
 import type { TenantContact } from '../../db/schema.ts'
 import { groupSchema } from './groups.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'

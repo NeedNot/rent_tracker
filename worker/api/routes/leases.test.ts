@@ -230,6 +230,30 @@ describe('POST /api/leases', () => {
     expect(row).toEqual({ lastDay: null })
   })
 
+  it('treats a null lastDay like a missing one', async () => {
+    const tenant = await createTenant()
+    const next = await (
+      await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
+    ).json()
+
+    const res = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2025-01-01',
+        lastDay: null,
+      },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ lastDay: '2025-12-31' })
+    const row = await d1
+      .prepare('SELECT closedByLeaseId FROM leases WHERE firstDay = ?')
+      .bind('2025-01-01')
+      .first()
+    expect(row).toEqual({ closedByLeaseId: next.id })
+  })
+
   it('ends at the earliest later lease when several follow', async () => {
     const tenant = await createTenant()
     await api.leases.$post({
