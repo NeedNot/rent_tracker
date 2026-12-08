@@ -15,6 +15,13 @@ export type GroupSettings = {
   timeZone: string
 }
 
+export type TenantRules = {
+  rentFirstPayments: boolean
+  gracePeriodDays: number
+  lateFeeAmount: number
+  lateFeeAmountType: 'percent' | 'cents'
+}
+
 export const groups = sqliteTable(
   'groups',
   {
@@ -22,6 +29,7 @@ export const groups = sqliteTable(
     ownerId: text().notNull(),
     name: text().notNull(),
     settings: text({ mode: 'json' }).$type<GroupSettings>().notNull(),
+    defaultRules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('groups_owner_id_idx').on(t.ownerId)],
@@ -31,6 +39,7 @@ export const groupsPublic = {
   id: groups.id,
   name: groups.name,
   settings: groups.settings,
+  defaultRules: groups.defaultRules,
   createdAt: groups.createdAt,
 }
 
@@ -53,6 +62,7 @@ export const tenants = sqliteTable(
       .references(() => groups.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
+    rules: text({ mode: 'json' }).$type<TenantRules>(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('tenants_group_id_idx').on(t.groupId)],
@@ -63,6 +73,7 @@ export const tenantsPublic = {
   groupId: tenants.groupId,
   name: tenants.name,
   contact: tenants.contact,
+  rules: tenants.rules,
   createdAt: tenants.createdAt,
 }
 

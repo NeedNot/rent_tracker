@@ -4,9 +4,16 @@ import { expectOtherOwner } from '../../test/other-owner.ts'
 
 const { api, d1 } = await setupApi()
 
+const defaultRules = {
+  rentFirstPayments: true,
+  gracePeriodDays: 5,
+  lateFeeAmount: 5000,
+  lateFeeAmountType: 'cents' as const,
+}
+
 const createGroup = async () => {
   const res = await api.groups.$post({
-    json: { name: 'Maple St', settings: { timeZone: 'UTC' } },
+    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
   })
   return res.json()
 }
@@ -31,8 +38,20 @@ describe('POST /api/tenants', () => {
       groupId: group.id,
       name: 'Ann',
       contact,
+      rules: defaultRules,
       createdAt: expect.any(String),
     })
+  })
+
+  it('uses the given rules over the group defaults', async () => {
+    const group = await createGroup()
+    const rules = { ...defaultRules, gracePeriodDays: 0 }
+
+    const res = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', rules },
+    })
+
+    expect(await res.json()).toMatchObject({ rules })
   })
 
   it('stores a missing contact as null', async () => {

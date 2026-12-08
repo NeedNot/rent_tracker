@@ -14,11 +14,11 @@ import { and, asc, eq } from 'drizzle-orm'
 const app = new Hono<AppEnv>()
   // create group
   .post('/', zValidator('json', createGroupSchema), async (c) => {
-    const { name, settings } = c.req.valid('json')
+    const { name, settings, defaultRules } = c.req.valid('json')
     const { db, userId } = c.var
     const [result] = await db
       .insert(groups)
-      .values({ ownerId: userId, name, settings })
+      .values({ ownerId: userId, name, settings, defaultRules })
       .returning(groupsPublic)
 
     if (!result)

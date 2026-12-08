@@ -5,16 +5,22 @@ import { expectOtherOwner } from '../../test/other-owner.ts'
 const { api, d1 } = await setupApi()
 
 const settings = { timeZone: 'America/Chicago' }
+const defaultRules = {
+  rentFirstPayments: true,
+  gracePeriodDays: 5,
+  lateFeeAmount: 5000,
+  lateFeeAmountType: 'cents' as const,
+}
 
 const createGroup = async (name = 'Maple St') => {
-  const res = await api.groups.$post({ json: { name, settings } })
+  const res = await api.groups.$post({ json: { name, settings, defaultRules } })
   return res.json()
 }
 
 describe('POST /api/groups', () => {
   it('creates a group', async () => {
     const res = await api.groups.$post({
-      json: { name: '  Maple St  ', settings },
+      json: { name: '  Maple St  ', settings, defaultRules },
     })
 
     expect(res.status).toBe(201)
@@ -22,19 +28,26 @@ describe('POST /api/groups', () => {
       id: expect.stringMatching(/^grp_/),
       name: 'Maple St',
       settings,
+      defaultRules,
       createdAt: expect.any(String),
     })
   })
 
   it('rejects an empty name', async () => {
-    const res = await api.groups.$post({ json: { name: ' ', settings } })
+    const res = await api.groups.$post({
+      json: { name: ' ', settings, defaultRules },
+    })
 
     expect(res.status).toBe(400)
   })
 
   it('rejects an unknown time zone', async () => {
     const res = await api.groups.$post({
-      json: { name: 'Maple St', settings: { timeZone: 'Mars/Olympus' } },
+      json: {
+        name: 'Maple St',
+        settings: { timeZone: 'Mars/Olympus' },
+        defaultRules,
+      },
     })
 
     expect(res.status).toBe(400)
@@ -114,6 +127,18 @@ describe('PATCH /api/groups/:id', () => {
       ...group,
       settings: { timeZone: 'Europe/London' },
     })
+  })
+
+  it('replaces the default rules', async () => {
+    const group = await createGroup()
+    const rules = { ...defaultRules, lateFeeAmountType: 'percent' as const }
+
+    const res = await api.groups[':id'].$patch({
+      param: { id: group.id },
+      json: { defaultRules: rules },
+    })
+
+    expect(await res.json()).toEqual({ ...group, defaultRules: rules })
   })
 
   it('rejects an empty body', async () => {

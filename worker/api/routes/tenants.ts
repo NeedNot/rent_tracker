@@ -15,6 +15,7 @@ import {
   tenants,
   tenantsPublic,
   type TenantContact,
+  type TenantRules,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
 import { HTTPException } from 'hono/http-exception'
@@ -51,7 +52,7 @@ const app = new Hono<AppEnv>()
   })
   // create tenant in a group owned by user
   .post('/', zValidator('json', createTenantSchema), async (c) => {
-    const { groupId, name, contact } = c.req.valid('json')
+    const { groupId, name, contact, rules } = c.req.valid('json')
     const { db, userId } = c.var
     const [result] = await db
       .insert(tenants)
@@ -64,6 +65,10 @@ const app = new Hono<AppEnv>()
             contact:
               sql<TenantContact | null>`${contact ? JSON.stringify(contact) : null}`.as(
                 'contact',
+              ),
+            rules:
+              sql<TenantRules>`coalesce(${rules ? JSON.stringify(rules) : null}, ${groups.defaultRules})`.as(
+                'rules',
               ),
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
