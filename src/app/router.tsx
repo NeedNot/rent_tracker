@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, redirect } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import MainLayout from '../components/layouts/main-layout'
 
@@ -11,6 +11,10 @@ const router = createBrowserRouter([
         lazy: async () => ({
           Component: (await import('./routes/index')).default,
         }),
+      },
+      {
+        path: 'groups',
+        loader: () => redirect('/'),
       },
       {
         path: 'groups/:groupId',

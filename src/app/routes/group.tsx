@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import Fab from '../../components/ui/fab'
 import SearchField from '../../components/ui/search-field'
 import { useGroup } from '../../features/groups/api/get-group'
@@ -12,7 +12,12 @@ import { tenantStatusOrder } from '../../features/tenants/types/tenant-status'
 import type { TenantSummary } from '../../features/tenants/types/tenant-summary'
 
 export default function GroupRoute() {
-  const { groupId = '' } = useParams()
+  const { groupId } = useParams()
+  if (!groupId) return <Navigate to="/" replace />
+  return <GroupPage groupId={groupId} />
+}
+
+function GroupPage({ groupId }: { groupId: string }) {
   const group = useGroup(groupId)
   const tenants = useTenants(groupId)
   const [search, setSearch] = useState('')
