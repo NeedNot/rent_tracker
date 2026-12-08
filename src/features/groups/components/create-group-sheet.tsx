@@ -102,7 +102,12 @@ export default function CreateGroupSheet({
           lateFeeUnit,
         },
       },
-      { onSuccess: () => onOpenChange(false) },
+      {
+        onSuccess: () => {
+          onOpenChange(false)
+          reset()
+        },
+      },
     )
   }
 
