@@ -9,7 +9,7 @@ const defaultRules = {
   rentFirstPayments: true,
   gracePeriodDays: 5,
   lateFeeAmount: 5000,
-  lateFeeAmountType: 'cents' as const,
+  lateFeeUnit: 'cents' as const,
 }
 
 const createGroup = async (name = 'Maple St') => {
@@ -131,7 +131,7 @@ describe('PATCH /api/groups/:id', () => {
 
   it('replaces the default rules', async () => {
     const group = await createGroup()
-    const rules = { ...defaultRules, lateFeeAmountType: 'percent' as const }
+    const rules = { ...defaultRules, lateFeeUnit: 'percent' as const }
 
     const res = await api.groups[':id'].$patch({
       param: { id: group.id },

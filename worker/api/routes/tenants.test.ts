@@ -8,7 +8,7 @@ const defaultRules = {
   rentFirstPayments: true,
   gracePeriodDays: 5,
   lateFeeAmount: 5000,
-  lateFeeAmountType: 'cents' as const,
+  lateFeeUnit: 'cents' as const,
 }
 
 const createGroup = async () => {

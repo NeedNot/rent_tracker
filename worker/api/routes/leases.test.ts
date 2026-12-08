@@ -13,7 +13,7 @@ const createTenant = async () => {
         rentFirstPayments: true,
         gracePeriodDays: 5,
         lateFeeAmount: 5000,
-        lateFeeAmountType: 'cents',
+        lateFeeUnit: 'cents',
       },
     },
   })

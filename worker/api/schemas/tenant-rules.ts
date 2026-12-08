@@ -5,5 +5,5 @@ export const tenantRulesSchema = z.object({
   rentFirstPayments: z.boolean(),
   gracePeriodDays: z.int().nonnegative(),
   lateFeeAmount: z.number().nonnegative(),
-  lateFeeAmountType: z.enum(['percent', 'cents']),
+  lateFeeUnit: z.enum(['percent', 'cents']),
 }) satisfies z.ZodType<TenantRules>

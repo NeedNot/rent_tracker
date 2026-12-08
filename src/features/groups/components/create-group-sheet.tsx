@@ -6,7 +6,7 @@ import { formatCount } from '../../../lib/format-count'
 import { useCreateGroup } from '../api/create-group'
 
 type PaymentOrder = 'rent-first' | 'oldest-first'
-type LateFeeUnit = 'fixed' | 'percent'
+type LateFeeUnit = 'cents' | 'percent'
 
 type CreateGroupSheetProps = {
   open: boolean
@@ -24,6 +24,9 @@ const sanitizeLateFee = (input: string, unit: LateFeeUnit) => {
     rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
   return unit === 'percent' && Number(amount) > 100 ? '100' : amount
 }
+
+const toLateFeeAmount = (lateFee: string, unit: LateFeeUnit) =>
+  unit === 'cents' ? Math.round(Number(lateFee) * 100) : Number(lateFee)
 
 const timeZones = Intl.supportedValuesOf('timeZone')
 const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -89,7 +92,16 @@ export default function CreateGroupSheet({
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     createGroup.mutate(
-      { name: name.trim(), settings: { timeZone } },
+      {
+        name: name.trim(),
+        settings: { timeZone },
+        defaultRules: {
+          rentFirstPayments: paymentOrder === 'rent-first',
+          gracePeriodDays: graceDays,
+          lateFeeAmount: toLateFeeAmount(lateFee, lateFeeUnit),
+          lateFeeUnit,
+        },
+      },
       { onSuccess: () => onOpenChange(false) },
     )
   }
@@ -220,7 +232,7 @@ export default function CreateGroupSheet({
                   setLateFee('')
                 }}
                 options={[
-                  { value: 'fixed', label: '$' },
+                  { value: 'cents', label: '$' },
                   { value: 'percent', label: '%' },
                 ]}
               />
