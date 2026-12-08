@@ -1,4 +1,4 @@
-import z from 'zod'
+import * as z from 'zod'
 import { tenantSchema } from './tenants.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
 
