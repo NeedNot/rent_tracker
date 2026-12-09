@@ -331,6 +331,41 @@ describe('PATCH /api/tenants/:id', () => {
     expect(await res.json()).toEqual({ ...tenant, contact: null })
   })
 
+  it('drops blank contact fields', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { contact: { name: ' ', email: '', phone: ' 555-0100 ' } },
+    })
+
+    expect(await res.json()).toEqual({
+      ...tenant,
+      contact: { phone: '555-0100' },
+    })
+  })
+
+  it('stores an empty contact as null', async () => {
+    const group = await createGroup()
+    const created = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', contact: { email: 'a@b.c' } },
+    })
+    const tenant = await created.json()
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { contact: { name: '' } },
+    })
+    const cleared = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { contact: {} },
+    })
+
+    expect(await res.json()).toEqual({ ...tenant, contact: null })
+    expect(await cleared.json()).toEqual({ ...tenant, contact: null })
+  })
+
   it('updates the deposit', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)

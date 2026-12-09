@@ -4,11 +4,22 @@ import { groupSchema } from './groups.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
 import { tenantRulesSchema } from './tenant-rules.ts'
 
-export const tenantContactSchema = z.object({
-  name: z.string().trim().optional(),
-  email: z.string().trim().optional(),
-  phone: z.string().trim().optional(),
-}) satisfies z.ZodType<TenantContact>
+const contactField = z
+  .string()
+  .trim()
+  .transform((value) => value || undefined)
+  .optional()
+
+// blank fields are dropped and a contact with no fields is stored as null
+export const tenantContactSchema = z
+  .object({
+    name: contactField,
+    email: contactField,
+    phone: contactField,
+  })
+  .transform((contact) =>
+    Object.values(contact).some(Boolean) ? contact : null,
+  ) satisfies z.ZodType<TenantContact | null>
 
 export const tenantSchema = schemaWithIds({
   id: prefixedIdSchema('ten'),
