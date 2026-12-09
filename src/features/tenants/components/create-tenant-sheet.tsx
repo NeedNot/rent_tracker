@@ -7,6 +7,7 @@ import { useCreateTenant } from '../api/create-tenant'
 import { emptyContactDraft, toTenantContact } from '../types/contact-draft'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import ContactSection from './contact-section'
+import NotesSection from './notes-section'
 import RulesSection from './rules-section'
 
 type CreateTenantSheetProps = {
@@ -27,11 +28,13 @@ export default function CreateTenantSheet({
   const [name, setName] = useState('')
   const [rules, setRules] = useState(() => toRulesDraft(defaultRules))
   const [contact, setContact] = useState(emptyContactDraft)
+  const [notes, setNotes] = useState('')
 
   const reset = () => {
     setName('')
     setRules(toRulesDraft(defaultRules))
     setContact(emptyContactDraft)
+    setNotes('')
     createTenant.reset()
   }
 
@@ -43,6 +46,7 @@ export default function CreateTenantSheet({
         name: name.trim(),
         rules: toTenantRules(rules),
         contact: toTenantContact(contact),
+        notes: notes.trim() || undefined,
       },
       {
         onSuccess: () => {
@@ -84,6 +88,8 @@ export default function CreateTenantSheet({
           value={contact}
           onChange={setContact}
         />
+
+        <NotesSection id={`${ids}-notes`} value={notes} onChange={setNotes} />
 
         <SubmitFooter
           label="Create tenant"

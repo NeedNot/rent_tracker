@@ -33,8 +33,19 @@ describe('POST /api/tenants', () => {
       name: 'Ann',
       contact,
       rules: defaultRules,
+      notes: null,
       createdAt: expect.any(String),
     })
+  })
+
+  it('stores the notes', async () => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', notes: '  Has a dog  ' },
+    })
+
+    expect(await res.json()).toMatchObject({ notes: 'Has a dog' })
   })
 
   it('uses the given rules over the group defaults', async () => {

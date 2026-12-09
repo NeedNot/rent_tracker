@@ -64,6 +64,7 @@ export const tenants = sqliteTable(
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
     rules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
+    notes: text(),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [index('tenants_group_id_idx').on(t.groupId)],
@@ -75,6 +76,7 @@ export const tenantsPublic = {
   name: tenants.name,
   contact: tenants.contact,
   rules: tenants.rules,
+  notes: tenants.notes,
   createdAt: tenants.createdAt,
 }
 
