@@ -1,14 +1,20 @@
 import { useId, useState, type FormEvent } from 'react'
+import type { TenantRules } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
+import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import { useUpdateTenant } from '../api/update-tenant'
+import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import DepositSection from './deposit-section'
 import NotesSection from './notes-section'
+import RulesSection from './rules-section'
 
 type EditDetailsSheetProps = {
   tenantId: string
+  name: string
   depositCents: number | null
+  rules: TenantRules
   notes: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -19,21 +25,27 @@ const toDepositDraft = (depositCents: number | null) =>
 
 export default function EditDetailsSheet({
   tenantId,
+  name,
   depositCents,
+  rules,
   notes,
   open,
   onOpenChange,
 }: EditDetailsSheetProps) {
   const ids = useId()
   const updateTenant = useUpdateTenant(tenantId)
+  const [nameDraft, setNameDraft] = useState(name)
   const [deposit, setDeposit] = useState(() => toDepositDraft(depositCents))
+  const [rulesDraft, setRulesDraft] = useState(() => toRulesDraft(rules))
   const [notesDraft, setNotesDraft] = useState(notes ?? '')
   const [wasOpen, setWasOpen] = useState(open)
 
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
+      setNameDraft(name)
       setDeposit(toDepositDraft(depositCents))
+      setRulesDraft(toRulesDraft(rules))
       setNotesDraft(notes ?? '')
     }
   }
@@ -42,7 +54,9 @@ export default function EditDetailsSheet({
     event.preventDefault()
     updateTenant.mutate(
       {
+        name: nameDraft.trim(),
         depositCents: deposit ? toHundredths(deposit) : null,
+        rules: toTenantRules(rulesDraft),
         notes: notesDraft.trim() || null,
       },
       { onSuccess: () => onOpenChange(false) },
@@ -59,10 +73,24 @@ export default function EditDetailsSheet({
       title="Edit details"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <NameField
+          id={`${ids}-name`}
+          maxLength={32}
+          placeholder="e.g. Unit 4"
+          value={nameDraft}
+          onChange={setNameDraft}
+        />
         <DepositSection
           id={`${ids}-deposit`}
           value={deposit}
           onChange={setDeposit}
+        />
+        <RulesSection
+          id={`${ids}-rules`}
+          title="Rules"
+          hint="Only affects this tenant"
+          value={rulesDraft}
+          onChange={setRulesDraft}
         />
         <NotesSection
           id={`${ids}-notes`}
@@ -72,7 +100,7 @@ export default function EditDetailsSheet({
         <SubmitFooter
           label="Save details"
           pendingLabel="Saving…"
-          hint="Clear a field to remove it."
+          hint="Clear deposit or notes to remove them."
           error={
             updateTenant.isError
               ? "Couldn't save the details. Try again."

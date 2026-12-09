@@ -65,7 +65,9 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       />
       <EditDetailsSheet
         tenantId={tenantId}
+        name={name}
         depositCents={depositCents}
+        rules={rules}
         notes={notes}
         open={isEditingDetails}
         onOpenChange={setIsEditingDetails}
