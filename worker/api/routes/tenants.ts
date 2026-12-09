@@ -18,6 +18,7 @@ import {
   type TenantRules,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
+import { today } from '../../lib/today.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, asc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../lib/errors.ts'
@@ -81,28 +82,32 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
   })
-  // get tenant by id with the lease covering today (UTC), if any
+  // get tenant by id with the lease covering today in the group's time zone, if any
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
-    const today = sql`date('now')`
-    // the overlap triggers allow at most one lease per tenant to cover a day
-    const [result] = await db
-      .select({ ...tenantsPublic, currentLease: leasesPublic })
+    const [row] = await db
+      .select({ tenant: tenantsPublic, settings: groups.settings })
       .from(tenants)
-      .leftJoin(
-        leases,
+      .innerJoin(groups, eq(groups.id, tenants.groupId))
+      .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
+
+    if (!row)
+      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+
+    const date = today(row.settings.timeZone)
+    // the overlap triggers allow at most one lease per tenant to cover a day
+    const [currentLease = null] = await db
+      .select(leasesPublic)
+      .from(leases)
+      .where(
         and(
-          eq(leases.tenantId, tenants.id),
-          lte(leases.firstDay, today),
-          or(isNull(leases.lastDay), gte(leases.lastDay, today)),
+          eq(leases.tenantId, id),
+          lte(leases.firstDay, date),
+          or(isNull(leases.lastDay), gte(leases.lastDay, date)),
         ),
       )
-      .where(and(eq(tenants.id, id), ownedByUser(userId)))
-
-    if (!result)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
-    return c.json(result)
+    return c.json({ ...row.tenant, currentLease })
   })
   // update tenant by id
   .patch(

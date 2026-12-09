@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
 import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
 
-const createGroup = async () => {
+const createGroup = async (timeZone = 'UTC') => {
   const res = await api.groups.$post({
-    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
+    json: { name: 'Maple St', settings: { timeZone }, defaultRules },
   })
   return res.json()
 }
@@ -202,6 +202,35 @@ describe('GET /api/tenants/:id', () => {
     const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
 
     expect(await res.json()).toEqual({ ...tenant, currentLease: null })
+  })
+
+  it("picks the current lease by the date in the group's time zone", async () => {
+    const group = await createGroup('America/Los_Angeles')
+    const tenant = await createTenant(group.id)
+    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+    const endingRes = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2020-01-01',
+        lastDay: '2020-12-31',
+      },
+    })
+    const ending = await endingRes.json()
+    await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2021-01-01' },
+    })
+    // Dec 31 at 5pm in Los Angeles, already Jan 1 in UTC
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2021-01-01T01:00:00Z'),
+    })
+
+    const res = await api.tenants[':id']
+      .$get({ param: { id: tenant.id } })
+      .finally(() => vi.useRealTimers())
+
+    expect(await res.json()).toEqual({ ...tenant, currentLease: ending })
   })
 
   it('returns 404 for an unknown id', async () => {
