@@ -21,6 +21,11 @@ export const useUpdateTenant = (id: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: UpdateTenantInput) => updateTenant(id, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tenants'] }),
+    onSuccess: (tenant) => {
+      queryClient.setQueryData(['tenants', id], tenant)
+      return queryClient.invalidateQueries({
+        queryKey: ['tenants', { groupId: tenant.groupId }],
+      })
+    },
   })
 }
