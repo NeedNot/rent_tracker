@@ -18,6 +18,7 @@ import {
   type TenantRules,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../lib/id.ts'
+import { today } from '../../lib/today.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, asc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../lib/errors.ts'
@@ -81,28 +82,46 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
   })
-  // get tenant by id with the lease covering today (UTC), if any
+  // get tenant by id with the lease covering today in the group's time zone, if any
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
-    const today = sql`date('now')`
-    // the overlap triggers allow at most one lease per tenant to cover a day
-    const [result] = await db
-      .select({ ...tenantsPublic, currentLease: leasesPublic })
+    // every time zone's date is between these, so one query fetches the few
+    // leases that could be current and the group's zone picks among them
+    const earliest = today('Etc/GMT+12')
+    const latest = today('Etc/GMT-14')
+    const rows = await db
+      .select({
+        tenant: tenantsPublic,
+        settings: groups.settings,
+        lease: leasesPublic,
+      })
       .from(tenants)
+      .innerJoin(groups, eq(groups.id, tenants.groupId))
       .leftJoin(
         leases,
         and(
           eq(leases.tenantId, tenants.id),
-          lte(leases.firstDay, today),
-          or(isNull(leases.lastDay), gte(leases.lastDay, today)),
+          lte(leases.firstDay, latest),
+          or(isNull(leases.lastDay), gte(leases.lastDay, earliest)),
         ),
       )
-      .where(and(eq(tenants.id, id), ownedByUser(userId)))
+      .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
 
-    if (!result)
+    const [row] = rows
+    if (!row)
       throw new HTTPException(404, { message: 'Tenant with that id not found' })
-    return c.json(result)
+
+    const date = today(row.settings.timeZone)
+    // the overlap triggers allow at most one lease per tenant to cover a day
+    const currentLease =
+      rows.find(
+        ({ lease }) =>
+          lease &&
+          lease.firstDay <= date &&
+          (lease.lastDay === null || lease.lastDay >= date),
+      )?.lease ?? null
+    return c.json({ ...row.tenant, currentLease })
   })
   // update tenant by id
   .patch(
