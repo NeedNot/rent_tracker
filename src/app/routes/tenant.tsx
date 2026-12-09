@@ -7,7 +7,7 @@ import BalanceCard from '../../features/tenants/components/balance-card'
 import ContactCard from '../../features/tenants/components/contact-card'
 import DetailsCard from '../../features/tenants/components/details-card'
 import EditContactSheet from '../../features/tenants/components/edit-contact-sheet'
-import EditNotesSheet from '../../features/tenants/components/edit-notes-sheet'
+import EditDetailsSheet from '../../features/tenants/components/edit-details-sheet'
 import LateFeePrompt from '../../features/tenants/components/late-fee-prompt'
 import LeaseCard from '../../features/tenants/components/lease-card'
 import type { TenantStatus } from '../../features/tenants/types/tenant-status'
@@ -23,7 +23,7 @@ export default function TenantRoute() {
 function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const [isEditingContact, setIsEditingContact] = useState(false)
-  const [isEditingNotes, setIsEditingNotes] = useState(false)
+  const [isEditingDetails, setIsEditingDetails] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -55,7 +55,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         depositCents={depositCents}
         rules={rules}
         notes={notes}
-        onEdit={() => setIsEditingNotes(true)}
+        onEdit={() => setIsEditingDetails(true)}
       />
       <EditContactSheet
         tenantId={tenantId}
@@ -63,11 +63,12 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         open={isEditingContact}
         onOpenChange={setIsEditingContact}
       />
-      <EditNotesSheet
+      <EditDetailsSheet
         tenantId={tenantId}
+        depositCents={depositCents}
         notes={notes}
-        open={isEditingNotes}
-        onOpenChange={setIsEditingNotes}
+        open={isEditingDetails}
+        onOpenChange={setIsEditingDetails}
       />
     </div>
   )

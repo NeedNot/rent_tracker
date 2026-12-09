@@ -4,6 +4,7 @@ import FormSection, {
 import SegmentedControl from '../../../components/ui/segmented-control'
 import Stepper from '../../../components/ui/stepper'
 import { formatCount } from '../../../utils/format-count'
+import { sanitizeHundredths } from '../../../utils/hundredths'
 import type { RulesDraft } from '../types/rules-draft'
 
 type RulesSectionProps = {
@@ -17,11 +18,6 @@ type RulesSectionProps = {
 const paymentOrderHints: Record<RulesDraft['paymentOrder'], string> = {
   rentFirst: 'Rent is paid before late fees and other charges.',
   oldestFirst: 'The oldest unpaid charge is paid first.',
-}
-
-const sanitizeLateFee = (input: string) => {
-  const [whole = '', ...rest] = input.replace(/[^\d.]/g, '').split('.')
-  return rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
 }
 
 export default function RulesSection({
@@ -97,7 +93,7 @@ export default function RulesSection({
             placeholder="0"
             value={value.lateFee}
             onChange={(event) =>
-              update({ lateFee: sanitizeLateFee(event.target.value) })
+              update({ lateFee: sanitizeHundredths(event.target.value) })
             }
             className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
           />

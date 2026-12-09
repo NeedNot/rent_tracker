@@ -1,36 +1,50 @@
 import { useId, useState, type FormEvent } from 'react'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import SubmitFooter from '../../../components/ui/submit-footer'
+import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import { useUpdateTenant } from '../api/update-tenant'
+import DepositSection from './deposit-section'
 import NotesSection from './notes-section'
 
-type EditNotesSheetProps = {
+type EditDetailsSheetProps = {
   tenantId: string
+  depositCents: number | null
   notes: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export default function EditNotesSheet({
+const toDepositDraft = (depositCents: number | null) =>
+  depositCents === null ? '' : fromHundredths(depositCents)
+
+export default function EditDetailsSheet({
   tenantId,
+  depositCents,
   notes,
   open,
   onOpenChange,
-}: EditNotesSheetProps) {
+}: EditDetailsSheetProps) {
   const ids = useId()
   const updateTenant = useUpdateTenant(tenantId)
-  const [draft, setDraft] = useState(notes ?? '')
+  const [deposit, setDeposit] = useState(() => toDepositDraft(depositCents))
+  const [notesDraft, setNotesDraft] = useState(notes ?? '')
   const [wasOpen, setWasOpen] = useState(open)
 
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) setDraft(notes ?? '')
+    if (open) {
+      setDeposit(toDepositDraft(depositCents))
+      setNotesDraft(notes ?? '')
+    }
   }
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     updateTenant.mutate(
-      { notes: draft.trim() || null },
+      {
+        depositCents: deposit ? toHundredths(deposit) : null,
+        notes: notesDraft.trim() || null,
+      },
       { onSuccess: () => onOpenChange(false) },
     )
   }
@@ -42,17 +56,26 @@ export default function EditNotesSheet({
         onOpenChange(next)
         if (!next) updateTenant.reset()
       }}
-      title="Edit notes"
+      title="Edit details"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <NotesSection id={`${ids}-notes`} value={draft} onChange={setDraft} />
+        <DepositSection
+          id={`${ids}-deposit`}
+          value={deposit}
+          onChange={setDeposit}
+        />
+        <NotesSection
+          id={`${ids}-notes`}
+          value={notesDraft}
+          onChange={setNotesDraft}
+        />
         <SubmitFooter
-          label="Save notes"
+          label="Save details"
           pendingLabel="Saving…"
-          hint="Clear the field to remove the notes."
+          hint="Clear a field to remove it."
           error={
             updateTenant.isError
-              ? "Couldn't save the notes. Try again."
+              ? "Couldn't save the details. Try again."
               : undefined
           }
           pending={updateTenant.isPending}

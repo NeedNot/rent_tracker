@@ -4,9 +4,11 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { useCreateTenant } from '../api/create-tenant'
+import { toHundredths } from '../../../utils/hundredths'
 import { emptyContactDraft, toTenantContact } from '../types/contact-draft'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import ContactSection from './contact-section'
+import DepositSection from './deposit-section'
 import NotesSection from './notes-section'
 import RulesSection from './rules-section'
 
@@ -29,12 +31,14 @@ export default function CreateTenantSheet({
   const [rules, setRules] = useState(() => toRulesDraft(defaultRules))
   const [contact, setContact] = useState(emptyContactDraft)
   const [notes, setNotes] = useState('')
+  const [deposit, setDeposit] = useState('')
 
   const reset = () => {
     setName('')
     setRules(toRulesDraft(defaultRules))
     setContact(emptyContactDraft)
     setNotes('')
+    setDeposit('')
     createTenant.reset()
   }
 
@@ -47,6 +51,7 @@ export default function CreateTenantSheet({
         rules: toTenantRules(rules),
         contact: toTenantContact(contact),
         notes: notes.trim() || undefined,
+        depositCents: deposit ? toHundredths(deposit) : undefined,
       },
       {
         onSuccess: () => {
@@ -73,6 +78,12 @@ export default function CreateTenantSheet({
           placeholder="e.g. Unit 4"
           value={name}
           onChange={setName}
+        />
+
+        <DepositSection
+          id={`${ids}-deposit`}
+          value={deposit}
+          onChange={setDeposit}
         />
 
         <RulesSection
