@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
+import { X } from 'lucide-react'
 
 type BottomSheetProps = {
   open: boolean
@@ -34,17 +35,7 @@ export default function BottomSheet({
                     aria-label="Close"
                     className="focus-visible:outline-brand -mr-2 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
                   >
-                    <svg
-                      aria-hidden
-                      viewBox="0 0 24 24"
-                      className="size-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    >
-                      <path d="M6 6l12 12M18 6L6 18" />
-                    </svg>
+                    <X aria-hidden className="size-6" />
                   </Drawer.Close>
                 </div>
                 <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">

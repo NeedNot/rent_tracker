@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { formatCents } from '../../../utils/currency'
 import { tenantStatusStyles, type TenantStatus } from '../types/tenant-status'
 
@@ -57,17 +58,7 @@ export default function BalanceCard({
           onClick={onLogPayment}
           className="bg-brand-on-ink text-ink flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className="size-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          <Plus aria-hidden className="size-5" strokeWidth={2.4} />
           Log payment
         </button>
         <button

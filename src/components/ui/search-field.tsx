@@ -1,3 +1,5 @@
+import { Search } from 'lucide-react'
+
 type SearchFieldProps = {
   label: string
   value: string
@@ -11,18 +13,11 @@ export default function SearchField({
 }: SearchFieldProps) {
   return (
     <label className="border-line bg-surface focus-within:outline-brand flex h-12 items-center gap-3 rounded-full border px-4 focus-within:outline-2 focus-within:outline-offset-2">
-      <svg
+      <Search
         aria-hidden
-        viewBox="0 0 24 24"
         className="text-ink-muted size-5 shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      >
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="M20 20l-4.2-4.2" />
-      </svg>
+        strokeWidth={2.2}
+      />
       <input
         type="search"
         aria-label={label}

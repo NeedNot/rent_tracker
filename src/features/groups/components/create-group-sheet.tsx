@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import type { TenantRules } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
@@ -104,18 +105,10 @@ export default function CreateGroupSheet({
                 {formatTimeZone(timeZone)}
               </span>
             </span>
-            <svg
+            <ChevronRight
               aria-hidden
-              viewBox="0 0 24 24"
               className="text-ink-muted size-5 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M9 6l6 6-6 6" />
-            </svg>
+            />
             <select
               aria-label="Time zone"
               value={timeZone}

@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react'
 import { formatCents } from '../../../utils/currency'
 
 type LateFeePromptProps = {
@@ -21,18 +22,7 @@ export default function LateFeePrompt({
       className="rounded-card bg-danger-soft border-danger/15 text-danger flex flex-col gap-3 border p-4"
     >
       <div className="flex gap-2.5">
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="mt-0.5 size-5 shrink-0"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7.5v5.5M12 16.5v.01" />
-        </svg>
+        <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
         <p>
           <strong className="font-semibold">{month} rent is late.</strong> Add{' '}
           {isGroupFee ? "the group's" : 'a'} {formatCents(feeCents)} late fee?

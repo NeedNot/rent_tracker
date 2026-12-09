@@ -1,3 +1,4 @@
+import { ArrowLeft, EllipsisVertical } from 'lucide-react'
 import { Link } from 'react-router'
 
 type AppBarProps = {
@@ -22,18 +23,7 @@ export default function AppBar({
         aria-label={backLabel}
         className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="size-6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M19 12H5M11 18l-6-6 6-6" />
-        </svg>
+        <ArrowLeft aria-hidden className="size-6" strokeWidth={2.2} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="font-display truncate text-2xl leading-tight font-semibold">
@@ -50,16 +40,7 @@ export default function AppBar({
         aria-label={menuLabel}
         className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          className="size-6"
-          fill="currentColor"
-        >
-          <circle cx="12" cy="5" r="1.8" />
-          <circle cx="12" cy="12" r="1.8" />
-          <circle cx="12" cy="19" r="1.8" />
-        </svg>
+        <EllipsisVertical aria-hidden className="size-6" strokeWidth={2.4} />
       </button>
     </header>
   )
