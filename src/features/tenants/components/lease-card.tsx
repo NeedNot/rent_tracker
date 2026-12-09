@@ -8,12 +8,14 @@ import { ordinal } from '../../../utils/ordinal'
 
 type LeaseCardProps = {
   lease: Lease | null
+  nextLease: Lease | null
   historyTo: string
   onChange: () => void
 }
 
 export default function LeaseCard({
   lease,
+  nextLease,
   historyTo,
   onChange,
 }: LeaseCardProps) {
@@ -49,9 +51,9 @@ export default function LeaseCard({
           {lease ? 'Change' : 'Add'}
         </button>
       </div>
-      <div className="rounded-card border-line bg-surface border p-4 tabular-nums">
+      <div className="rounded-card border-line bg-surface flex flex-col gap-3 border p-4 tabular-nums">
         {lease ? (
-          <div className="flex flex-col gap-3">
+          <>
             <div className="flex flex-col gap-1">
               <span className="text-ink-muted text-[13px] font-medium">
                 Current rent
@@ -62,21 +64,37 @@ export default function LeaseCard({
                 </span>
                 <span className="text-ink-muted text-sm">/ month</span>
               </div>
+              {nextLease && <UpcomingLease lease={nextLease} />}
             </div>
             <dl className="border-line-subtle flex justify-between gap-3 border-t pt-3">
               <LeaseStat label="Due" value={`The ${ordinal(lease.dueDay)}`} />
-              <LeaseStat label="Start" value={formatDate(lease.firstDay)} />
+              <LeaseStat label="Since" value={formatDate(lease.firstDay)} />
               <LeaseStat
-                label="End"
+                label="Until"
                 value={lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}
               />
             </dl>
-          </div>
+          </>
         ) : (
-          <p className="text-ink-muted">No current lease.</p>
+          <>
+            <p className="text-ink-muted">No current lease.</p>
+            {nextLease && <UpcomingLease lease={nextLease} />}
+          </>
         )}
       </div>
     </section>
+  )
+}
+
+function UpcomingLease({ lease }: { lease: Lease }) {
+  return (
+    <p className="text-ink-muted text-sm">
+      New rent{' '}
+      <span className="text-ink font-semibold">
+        {formatCents(lease.rentCents)}
+      </span>{' '}
+      from {formatDate(lease.firstDay)}
+    </p>
   )
 }
 

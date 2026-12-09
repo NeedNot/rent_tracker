@@ -20,7 +20,7 @@ import {
 import { prefixedId } from '../../db/id.ts'
 import { today } from '../../utils/today.ts'
 import { HTTPException } from 'hono/http-exception'
-import { and, asc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
+import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../../db/errors.ts'
 
 const ownedByUser = (userId: string) =>
@@ -87,14 +87,13 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
   })
-  // get tenant by id with the lease covering today in the group's time zone, if any
+  // get tenant by id with the lease covering today in the group's time zone and the next one to start, if any
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
-    // every time zone's date is between these, so one query fetches the few
-    // leases that could be current and the group's zone picks among them
+    // no time zone's date is before this, so one query fetches every lease
+    // that could be current or upcoming and the group's zone picks among them
     const earliest = today('Etc/GMT+12')
-    const latest = today('Etc/GMT-14')
     const rows = await db
       .select({
         tenant: tenantsPublic,
@@ -107,26 +106,28 @@ const app = new Hono<AppEnv>()
         leases,
         and(
           eq(leases.tenantId, tenants.id),
-          lte(leases.firstDay, latest),
           or(isNull(leases.lastDay), gte(leases.lastDay, earliest)),
         ),
       )
       .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
+      .orderBy(asc(leases.firstDay))
 
     const [row] = rows
     if (!row)
       throw new HTTPException(404, { message: 'Tenant with that id not found' })
 
     const date = today(row.settings.timeZone)
+    const tenantLeases = rows.flatMap(({ lease }) => (lease ? [lease] : []))
     // the overlap triggers allow at most one lease per tenant to cover a day
     const currentLease =
-      rows.find(
-        ({ lease }) =>
-          lease &&
+      tenantLeases.find(
+        (lease) =>
           lease.firstDay <= date &&
           (lease.lastDay === null || lease.lastDay >= date),
-      )?.lease ?? null
-    return c.json({ ...row.tenant, currentLease })
+      ) ?? null
+    const nextLease =
+      tenantLeases.find((lease) => lease.firstDay > date) ?? null
+    return c.json({ ...row.tenant, currentLease, nextLease })
   })
   // update tenant by id
   .patch(

@@ -31,8 +31,16 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
-  const { groupId, name, contact, rules, notes, depositCents, currentLease } =
-    tenant.data
+  const {
+    groupId,
+    name,
+    contact,
+    rules,
+    notes,
+    depositCents,
+    currentLease,
+    nextLease,
+  } = tenant.data
 
   // placeholders until payments and charges exist
   const status: TenantStatus = 'paid'
@@ -49,6 +57,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       />
       <LeaseCard
         lease={currentLease}
+        nextLease={nextLease}
         historyTo={`/tenants/${tenantId}/leases`}
         onChange={() => setIsEditingLease(true)}
       />
