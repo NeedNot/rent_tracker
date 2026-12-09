@@ -86,27 +86,41 @@ const app = new Hono<AppEnv>()
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
-    const [row] = await db
-      .select({ tenant: tenantsPublic, settings: groups.settings })
+    // every time zone's date is between these, so one query fetches the few
+    // leases that could be current and the group's zone picks among them
+    const earliest = today('Etc/GMT+12')
+    const latest = today('Etc/GMT-14')
+    const rows = await db
+      .select({
+        tenant: tenantsPublic,
+        settings: groups.settings,
+        lease: leasesPublic,
+      })
       .from(tenants)
       .innerJoin(groups, eq(groups.id, tenants.groupId))
+      .leftJoin(
+        leases,
+        and(
+          eq(leases.tenantId, tenants.id),
+          lte(leases.firstDay, latest),
+          or(isNull(leases.lastDay), gte(leases.lastDay, earliest)),
+        ),
+      )
       .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
 
+    const [row] = rows
     if (!row)
       throw new HTTPException(404, { message: 'Tenant with that id not found' })
 
     const date = today(row.settings.timeZone)
     // the overlap triggers allow at most one lease per tenant to cover a day
-    const [currentLease = null] = await db
-      .select(leasesPublic)
-      .from(leases)
-      .where(
-        and(
-          eq(leases.tenantId, id),
-          lte(leases.firstDay, date),
-          or(isNull(leases.lastDay), gte(leases.lastDay, date)),
-        ),
-      )
+    const currentLease =
+      rows.find(
+        ({ lease }) =>
+          lease &&
+          lease.firstDay <= date &&
+          (lease.lastDay === null || lease.lastDay >= date),
+      )?.lease ?? null
     return c.json({ ...row.tenant, currentLease })
   })
   // update tenant by id

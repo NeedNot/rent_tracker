@@ -204,34 +204,43 @@ describe('GET /api/tenants/:id', () => {
     expect(await res.json()).toEqual({ ...tenant, currentLease: null })
   })
 
-  it("picks the current lease by the date in the group's time zone", async () => {
-    const group = await createGroup('America/Los_Angeles')
-    const tenant = await createTenant(group.id)
-    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
-    const endingRes = await api.leases.$post({
-      json: {
-        tenantId: tenant.id,
-        ...terms,
-        firstDay: '2020-01-01',
-        lastDay: '2020-12-31',
-      },
-    })
-    const ending = await endingRes.json()
-    await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms, firstDay: '2021-01-01' },
-    })
-    // Dec 31 at 5pm in Los Angeles, already Jan 1 in UTC
-    vi.useFakeTimers({
-      toFake: ['Date'],
-      now: new Date('2021-01-01T01:00:00Z'),
-    })
+  // Dec 31 at 5pm in Los Angeles is Jan 1 in UTC; Jan 1 at 5am in Tokyo is Dec 31 in UTC
+  it.each([
+    ['America/Los_Angeles', '2021-01-01T01:00:00Z', 'ending'],
+    ['Asia/Tokyo', '2020-12-31T20:00:00Z', 'starting'],
+  ] as const)(
+    'picks the current lease by the date in %s',
+    async (timeZone, now, expected) => {
+      const group = await createGroup(timeZone)
+      const tenant = await createTenant(group.id)
+      const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+      const endingRes = await api.leases.$post({
+        json: {
+          tenantId: tenant.id,
+          ...terms,
+          firstDay: '2020-01-01',
+          lastDay: '2020-12-31',
+        },
+      })
+      const startingRes = await api.leases.$post({
+        json: { tenantId: tenant.id, ...terms, firstDay: '2021-01-01' },
+      })
+      const leases = {
+        ending: await endingRes.json(),
+        starting: await startingRes.json(),
+      }
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) })
 
-    const res = await api.tenants[':id']
-      .$get({ param: { id: tenant.id } })
-      .finally(() => vi.useRealTimers())
+      const res = await api.tenants[':id']
+        .$get({ param: { id: tenant.id } })
+        .finally(() => vi.useRealTimers())
 
-    expect(await res.json()).toEqual({ ...tenant, currentLease: ending })
-  })
+      expect(await res.json()).toEqual({
+        ...tenant,
+        currentLease: leases[expected],
+      })
+    },
+  )
 
   it('returns 404 for an unknown id', async () => {
     const res = await api.tenants[':id'].$get({
