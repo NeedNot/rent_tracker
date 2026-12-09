@@ -6,7 +6,7 @@ import {
 } from '../schemas/groups.ts'
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
-import { isForeignKeyError } from '../lib/errors.ts'
+import { isForeignKeyError } from '../../db/errors.ts'
 import { HTTPException } from 'hono/http-exception'
 import { groups, groupsPublic } from '../../db/schema.ts'
 import { and, asc, eq } from 'drizzle-orm'

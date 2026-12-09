@@ -14,11 +14,11 @@ import {
   nowIso,
   tenants,
 } from '../../db/schema.ts'
-import { prefixedId } from '../../lib/id.ts'
+import { prefixedId } from '../../db/id.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, desc, eq, isNull, lt, ne, notExists, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
-import { isCheckError, isLeaseOverlapError } from '../lib/errors.ts'
+import { isCheckError, isLeaseOverlapError } from '../../db/errors.ts'
 
 const ownedByUser = (userId: string) =>
   sql`EXISTS (SELECT 1 FROM ${tenants} JOIN ${groups} ON ${groups.id} = ${tenants.groupId} WHERE ${tenants.id} = ${leases.tenantId} AND ${groups.ownerId} = ${userId})`

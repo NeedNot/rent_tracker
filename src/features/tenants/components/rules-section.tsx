@@ -3,7 +3,7 @@ import FormSection, {
 } from '../../../components/ui/form-section'
 import SegmentedControl from '../../../components/ui/segmented-control'
 import Stepper from '../../../components/ui/stepper'
-import { formatCount } from '../../../lib/format-count'
+import { formatCount } from '../../../utils/format-count'
 import type { RulesDraft } from '../types/rules-draft'
 
 type RulesSectionProps = {

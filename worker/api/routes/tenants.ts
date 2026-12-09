@@ -17,11 +17,11 @@ import {
   type TenantContact,
   type TenantRules,
 } from '../../db/schema.ts'
-import { prefixedId } from '../../lib/id.ts'
-import { today } from '../../lib/today.ts'
+import { prefixedId } from '../../db/id.ts'
+import { today } from '../../utils/today.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, asc, eq, gte, isNull, lte, or, sql } from 'drizzle-orm'
-import { isForeignKeyError } from '../lib/errors.ts'
+import { isForeignKeyError } from '../../db/errors.ts'
 
 const ownedByUser = (userId: string) =>
   sql`EXISTS (SELECT 1 FROM ${groups} WHERE ${groups.id} = ${tenants.groupId} AND ${groups.ownerId} = ${userId})`

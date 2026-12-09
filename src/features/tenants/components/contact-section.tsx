@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
-import { formatPhone } from '../../../lib/phone'
+import { formatPhone } from '../../../utils/phone'
 import type { ContactDraft } from '../types/contact-draft'
 
 type ContactSectionProps = {

@@ -1,5 +1,5 @@
 import type { TenantRules } from '../../../../worker/db/schema'
-import { fromHundredths, toHundredths } from '../../../lib/hundredths'
+import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 
 export type RulesDraft = Omit<TenantRules, 'lateFeeAmount'> & {
   lateFee: string

@@ -1,4 +1,4 @@
-import { formatCents } from '../../../lib/currency'
+import { formatCents } from '../../../utils/currency'
 import type { TenantSummary } from '../types/tenant-summary'
 
 const shortDate = new Intl.DateTimeFormat('en-US', {

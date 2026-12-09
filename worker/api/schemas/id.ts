@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { prefixedIdLength, type IdPrefix } from '../../lib/id.ts'
+import { prefixedIdLength, type IdPrefix } from '../../db/id.ts'
 
 const brand: unique symbol = Symbol('prefixedId')
 

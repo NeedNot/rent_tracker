@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { formatCents } from '../../../lib/currency'
-import { formatCount } from '../../../lib/format-count'
+import { formatCents } from '../../../utils/currency'
+import { formatCount } from '../../../utils/format-count'
 
 type GroupListItemProps = {
   id: string

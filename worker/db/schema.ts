@@ -7,7 +7,7 @@ import {
   check,
   type SQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
-import { prefixedId } from '../lib/id.ts'
+import { prefixedId } from './id.ts'
 
 export const nowIso = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`
 
