@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { useGroup } from '../../features/groups/api/get-group'
+import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import BalanceCard from '../../features/tenants/components/balance-card'
 import ContactCard from '../../features/tenants/components/contact-card'
@@ -24,6 +25,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDetails, setIsEditingDetails] = useState(false)
+  const [isEditingLease, setIsEditingLease] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -48,6 +50,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       <LeaseCard
         lease={currentLease}
         historyTo={`/tenants/${tenantId}/leases`}
+        onChange={() => setIsEditingLease(true)}
       />
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
@@ -71,6 +74,14 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         notes={notes}
         open={isEditingDetails}
         onOpenChange={setIsEditingDetails}
+      />
+      <CreateLeaseSheet
+        tenantId={tenantId}
+        tenantName={name}
+        contactName={contact?.name}
+        currentLease={currentLease}
+        open={isEditingLease}
+        onOpenChange={setIsEditingLease}
       />
     </div>
   )

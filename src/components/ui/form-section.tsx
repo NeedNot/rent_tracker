@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 type FormSectionProps = {
   id: string
   title: string
-  hint: string
+  hint?: string
   children: ReactNode
 }
 
@@ -25,7 +25,7 @@ export default function FormSection({
         >
           {title}
         </h3>
-        <span className="text-ink-muted text-[13px]">{hint}</span>
+        {hint && <span className="text-ink-muted text-[13px]">{hint}</span>}
       </div>
       <div className="rounded-card border-line bg-surface border">
         {children}

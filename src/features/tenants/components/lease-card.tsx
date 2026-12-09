@@ -9,7 +9,7 @@ import { ordinal } from '../../../utils/ordinal'
 type LeaseCardProps = {
   lease: Lease | null
   historyTo: string
-  onChange?: () => void
+  onChange: () => void
 }
 
 export default function LeaseCard({

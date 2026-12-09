@@ -6,6 +6,7 @@ type BottomSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
+  subtitle?: string
   children: ReactNode
 }
 
@@ -13,6 +14,7 @@ export default function BottomSheet({
   open,
   onOpenChange,
   title,
+  subtitle,
   children,
 }: BottomSheetProps) {
   return (
@@ -28,9 +30,16 @@ export default function BottomSheet({
               />
               <Drawer.Content className="flex min-h-0 flex-col">
                 <div className="mb-4 flex shrink-0 items-center justify-between px-5">
-                  <Drawer.Title className="font-display text-[22px] leading-8 font-semibold">
-                    {title}
-                  </Drawer.Title>
+                  <div className="flex min-w-0 flex-col">
+                    <Drawer.Title className="font-display truncate text-[22px] leading-8 font-semibold">
+                      {title}
+                    </Drawer.Title>
+                    {subtitle && (
+                      <Drawer.Description className="text-ink-muted truncate text-[13px]">
+                        {subtitle}
+                      </Drawer.Description>
+                    )}
+                  </div>
                   <Drawer.Close
                     aria-label="Close"
                     className="focus-visible:outline-brand -mr-2 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
