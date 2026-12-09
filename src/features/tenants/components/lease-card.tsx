@@ -1,4 +1,4 @@
-import { History, Plus, RefreshCw } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { Lease } from '../../../../worker/api/schemas/leases'
@@ -9,17 +9,18 @@ import { ordinal } from '../../../utils/ordinal'
 type LeaseCardProps = {
   lease: Lease | null
   nextLease: Lease | null
-  historyTo: string
-  onChange: () => void
+  manageTo: string
+  onAdd: () => void
 }
 
 export default function LeaseCard({
   lease,
   nextLease,
-  historyTo,
-  onChange,
+  manageTo,
+  onAdd,
 }: LeaseCardProps) {
   const titleId = useId()
+  const hasLease = Boolean(lease || nextLease)
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
@@ -31,25 +32,28 @@ export default function LeaseCard({
           Lease
         </h2>
         <Link
-          to={historyTo}
-          className="text-brand focus-visible:outline-brand -my-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
+          to={manageTo}
+          aria-label="Manage leases"
+          className={`text-brand focus-visible:outline-brand -my-2 flex h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5 ${hasLease ? '-mr-2' : ''}`}
         >
-          <History aria-hidden className="size-4" strokeWidth={2.2} />
-          History
+          Manage
+          <ChevronRight
+            aria-hidden
+            className="-mx-0.5 size-4"
+            strokeWidth={2.4}
+          />
         </Link>
-        <button
-          type="button"
-          onClick={onChange}
-          aria-label={lease ? 'Change lease' : 'Add lease'}
-          className="text-brand focus-visible:outline-brand -my-2 -mr-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-        >
-          {lease ? (
-            <RefreshCw aria-hidden className="size-4" strokeWidth={2.2} />
-          ) : (
+        {!hasLease && (
+          <button
+            type="button"
+            onClick={onAdd}
+            aria-label="Add lease"
+            className="text-brand focus-visible:outline-brand -my-2 -mr-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
+          >
             <Plus aria-hidden className="size-4" strokeWidth={2.2} />
-          )}
-          {lease ? 'Change' : 'Add'}
-        </button>
+            Add
+          </button>
+        )}
       </div>
       <div className="rounded-card border-line bg-surface flex flex-col gap-3 border p-4 tabular-nums">
         {lease ? (

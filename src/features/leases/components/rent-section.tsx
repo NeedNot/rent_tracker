@@ -13,14 +13,14 @@ type RentSectionProps = {
   id: string
   value: LeaseDraft
   onChange: (value: LeaseDraft) => void
-  current: Lease | null
+  lease: Lease | null
 }
 
 export default function RentSection({
   id,
   value,
   onChange,
-  current,
+  lease,
 }: RentSectionProps) {
   const update = (changes: Partial<LeaseDraft>) =>
     onChange({ ...value, ...changes })
@@ -32,10 +32,8 @@ export default function RentSection({
           htmlFor={`${id}-amount`}
           label="Monthly rent"
           previous={
-            current &&
-            value.rent &&
-            toHundredths(value.rent) !== current.rentCents
-              ? formatCents(current.rentCents)
+            lease && value.rent && toHundredths(value.rent) !== lease.rentCents
+              ? formatCents(lease.rentCents)
               : undefined
           }
         />
@@ -63,8 +61,8 @@ export default function RentSection({
           label="Due day"
           note="Day of the month"
           previous={
-            current && value.dueDay !== current.dueDay
-              ? `the ${ordinal(current.dueDay)}`
+            lease && value.dueDay !== lease.dueDay
+              ? `the ${ordinal(lease.dueDay)}`
               : undefined
           }
         />

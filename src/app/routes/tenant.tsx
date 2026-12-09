@@ -25,7 +25,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDetails, setIsEditingDetails] = useState(false)
-  const [isEditingLease, setIsEditingLease] = useState(false)
+  const [isAddingLease, setIsAddingLease] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -58,8 +58,8 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       <LeaseCard
         lease={currentLease}
         nextLease={nextLease}
-        historyTo={`/tenants/${tenantId}/leases`}
-        onChange={() => setIsEditingLease(true)}
+        manageTo={`/tenants/${tenantId}/leases`}
+        onAdd={() => setIsAddingLease(true)}
       />
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
@@ -88,9 +88,9 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         tenantId={tenantId}
         tenantName={name}
         contactName={contact?.name}
-        currentLease={currentLease}
-        open={isEditingLease}
-        onOpenChange={setIsEditingLease}
+        lease={null}
+        open={isAddingLease}
+        onOpenChange={setIsAddingLease}
       />
     </div>
   )

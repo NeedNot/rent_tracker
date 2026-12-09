@@ -12,8 +12,8 @@ type CreateLeaseSheetProps = {
   tenantId: string
   tenantName: string
   contactName?: string
-  // with a current lease the sheet changes it by starting a new lease from the chosen day
-  currentLease: Lease | null
+  // the newest terms, current or scheduled; changing them starts a new lease from the chosen day
+  lease: Lease | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -22,18 +22,18 @@ export default function CreateLeaseSheet({
   tenantId,
   tenantName,
   contactName,
-  currentLease,
+  lease,
   open,
   onOpenChange,
 }: CreateLeaseSheetProps) {
   const ids = useId()
   const createLease = useCreateLease(tenantId)
-  const [draft, setDraft] = useState(() => toLeaseDraft(currentLease))
+  const [draft, setDraft] = useState(() => toLeaseDraft(lease))
   const [wasOpen, setWasOpen] = useState(open)
 
   if (open !== wasOpen) {
     setWasOpen(open)
-    if (open) setDraft(toLeaseDraft(currentLease))
+    if (open) setDraft(toLeaseDraft(lease))
   }
 
   const close = () => {
@@ -45,10 +45,10 @@ export default function CreateLeaseSheet({
     event.preventDefault()
     const terms = toLeaseTerms(draft)
     const unchanged =
-      currentLease &&
-      terms.rentCents === currentLease.rentCents &&
-      terms.dueDay === currentLease.dueDay &&
-      terms.lastDay === currentLease.lastDay
+      lease &&
+      terms.rentCents === lease.rentCents &&
+      terms.dueDay === lease.dueDay &&
+      terms.lastDay === lease.lastDay
     if (unchanged) return close()
     createLease.mutate({ tenantId, ...terms }, { onSuccess: close })
   }
@@ -60,7 +60,7 @@ export default function CreateLeaseSheet({
         onOpenChange(next)
         if (!next) createLease.reset()
       }}
-      title={currentLease ? 'Change lease' : 'New lease'}
+      title={lease ? 'Change lease' : 'New lease'}
       subtitle={[tenantName, contactName].filter(Boolean).join(' · ')}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -68,19 +68,19 @@ export default function CreateLeaseSheet({
           id={`${ids}-rent`}
           value={draft}
           onChange={setDraft}
-          current={currentLease}
+          lease={lease}
         />
         <DatesSection
           id={`${ids}-dates`}
           value={draft}
           onChange={setDraft}
-          current={currentLease}
+          lease={lease}
         />
         <SubmitFooter
-          label={currentLease ? 'Save changes' : 'Add lease'}
-          pendingLabel={currentLease ? 'Saving…' : 'Adding…'}
+          label={lease ? 'Save changes' : 'Add lease'}
+          pendingLabel={lease ? 'Saving…' : 'Adding…'}
           hint={
-            currentLease && draft.firstDay
+            lease && draft.firstDay
               ? `Changes apply from ${formatDate(draft.firstDay)}.`
               : 'You can change the terms later.'
           }

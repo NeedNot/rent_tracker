@@ -12,31 +12,31 @@ type DatesSectionProps = {
   id: string
   value: LeaseDraft
   onChange: (value: LeaseDraft) => void
-  current: Lease | null
+  lease: Lease | null
 }
 
 export default function DatesSection({
   id,
   value,
   onChange,
-  current,
+  lease,
 }: DatesSectionProps) {
   const update = (changes: Partial<LeaseDraft>) =>
     onChange({ ...value, ...changes })
-  const lastDayChanged = current && (value.lastDay || null) !== current.lastDay
+  const lastDayChanged = lease && (value.lastDay || null) !== lease.lastDay
 
   return (
     <FormSection id={id} title="Dates">
       <div className={`${formRowClassName} flex items-center gap-3`}>
         <FieldLabel
           htmlFor={`${id}-first-day`}
-          label={current ? 'Takes effect' : 'Start'}
-          note={current ? 'Earlier months keep the old terms' : undefined}
+          label={lease ? 'Takes effect' : 'Start'}
+          note={lease ? 'Earlier months keep the old terms' : undefined}
         />
         <DateInput
           id={`${id}-first-day`}
           required
-          min={current ? earliestChangeDay(current) : undefined}
+          min={lease ? earliestChangeDay(lease) : undefined}
           value={value.firstDay}
           onChange={(event) => update({ firstDay: event.target.value })}
         />
@@ -49,8 +49,8 @@ export default function DatesSection({
           note="Leave empty if ongoing"
           previous={
             lastDayChanged
-              ? current.lastDay
-                ? formatDate(current.lastDay)
+              ? lease.lastDay
+                ? formatDate(lease.lastDay)
                 : 'ongoing'
               : undefined
           }
