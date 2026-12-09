@@ -1,13 +1,15 @@
+import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { useGroup } from '../../features/groups/api/get-group'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import BalanceCard from '../../features/tenants/components/balance-card'
+import ContactCard from '../../features/tenants/components/contact-card'
+import EditContactSheet from '../../features/tenants/components/edit-contact-sheet'
 import LateFeePrompt from '../../features/tenants/components/late-fee-prompt'
 import type { TenantStatus } from '../../features/tenants/types/tenant-status'
 import { formatCents } from '../../utils/currency'
 import { fromHundredths } from '../../utils/hundredths'
-import { formatPhone } from '../../utils/phone'
 
 type LateFeeDue = { month: string; feeCents: number; isGroupFee: boolean }
 
@@ -19,6 +21,7 @@ export default function TenantRoute() {
 
 function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
+  const [isEditingContact, setIsEditingContact] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -44,13 +47,8 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         lateFeeCents={0}
       />
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
+      <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="text-ink-muted">Contact</dt>
-        <dd>{contact?.name ?? '—'}</dd>
-        <dt className="text-ink-muted">Email</dt>
-        <dd>{contact?.email ?? '—'}</dd>
-        <dt className="text-ink-muted">Phone</dt>
-        <dd>{contact?.phone ? formatPhone(contact.phone) : '—'}</dd>
         <dt className="text-ink-muted">Payment order</dt>
         <dd>
           {rules.paymentOrder === 'rentFirst' ? 'Rent first' : 'Oldest first'}
@@ -76,6 +74,12 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       ) : (
         <p className="text-ink-muted">No current lease.</p>
       )}
+      <EditContactSheet
+        tenantId={tenantId}
+        contact={contact}
+        open={isEditingContact}
+        onOpenChange={setIsEditingContact}
+      />
     </div>
   )
 }
