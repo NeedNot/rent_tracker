@@ -5,78 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1795992819696,
+      "when": 1796774599892,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1796065120352,
-      "tag": "0001_faulty_gladiator",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1796186528851,
-      "tag": "0002_moaning_ultragirl",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1796497687078,
-      "tag": "0003_rename_tenant_cents",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1796499921947,
-      "tag": "0004_pink_daredevil",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1796500145075,
-      "tag": "0005_tenant_calendar_days",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "6",
-      "when": 1796501244756,
-      "tag": "0006_leases",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "6",
-      "when": 1796512208623,
-      "tag": "0007_lease_closed_by",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "6",
-      "when": 1796701190768,
-      "tag": "0008_absurd_susan_delgado",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "6",
-      "when": 1796707677504,
-      "tag": "0009_silky_shiver_man",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "6",
-      "when": 1796754190346,
-      "tag": "0010_tenant_rules_payment_order",
       "breakpoints": true
     }
   ]

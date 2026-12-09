@@ -78,7 +78,7 @@ export const tenantsPublic = {
   createdAt: tenants.createdAt,
 }
 
-// overlap is blocked by the leases_no_overlap triggers in migrations/0006
+// overlap is blocked by the leases_no_overlap triggers in migrations/0000
 export const leases = sqliteTable(
   'leases',
   {
