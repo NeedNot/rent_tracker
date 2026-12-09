@@ -1,8 +1,15 @@
-import { Link, Navigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import AppBar from '../../components/ui/app-bar'
+import { useGroup } from '../../features/groups/api/get-group'
 import { useTenant } from '../../features/tenants/api/get-tenant'
+import BalanceCard from '../../features/tenants/components/balance-card'
+import LateFeePrompt from '../../features/tenants/components/late-fee-prompt'
+import type { TenantStatus } from '../../features/tenants/types/tenant-status'
 import { formatCents } from '../../utils/currency'
 import { fromHundredths } from '../../utils/hundredths'
 import { formatPhone } from '../../utils/phone'
+
+type LateFeeDue = { month: string; feeCents: number; isGroupFee: boolean }
 
 export default function TenantRoute() {
   const { tenantId } = useParams()
@@ -23,12 +30,20 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       ? formatCents(rules.lateFeeAmount)
       : `${fromHundredths(rules.lateFeeAmount)}%`
 
+  // placeholders until payments and charges exist
+  const status: TenantStatus = 'paid'
+  const lateFeeDue = null as LateFeeDue | null
+
   return (
-    <div className="flex flex-col gap-4 py-4">
-      <Link to={`/groups/${groupId}`} className="text-ink-muted">
-        Back to group
-      </Link>
-      <h1 className="font-display text-2xl font-semibold">{name}</h1>
+    <div className="flex flex-col gap-4 pb-6">
+      <TenantAppBar groupId={groupId} name={name} contactName={contact?.name} />
+      <BalanceCard
+        status={status}
+        balanceCents={0}
+        rentCents={0}
+        lateFeeCents={0}
+      />
+      {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         <dt className="text-ink-muted">Contact</dt>
         <dd>{contact?.name ?? '—'}</dd>
@@ -62,5 +77,28 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         <p className="text-ink-muted">No current lease.</p>
       )}
     </div>
+  )
+}
+
+function TenantAppBar({
+  groupId,
+  name,
+  contactName,
+}: {
+  groupId: string
+  name: string
+  contactName?: string
+}) {
+  const group = useGroup(groupId)
+  const subtitle = [contactName, group.data?.name].filter(Boolean).join(' · ')
+
+  return (
+    <AppBar
+      title={name}
+      subtitle={subtitle}
+      backTo={`/groups/${groupId}`}
+      backLabel="Back to group"
+      menuLabel="Tenant options"
+    />
   )
 }

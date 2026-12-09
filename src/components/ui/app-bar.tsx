@@ -1,15 +1,25 @@
 import { Link } from 'react-router'
 
-type GroupHeaderProps = {
-  name: string
+type AppBarProps = {
+  title: string
+  subtitle?: string
+  backTo: string
+  backLabel: string
+  menuLabel: string
 }
 
-export default function GroupHeader({ name }: GroupHeaderProps) {
+export default function AppBar({
+  title,
+  subtitle,
+  backTo,
+  backLabel,
+  menuLabel,
+}: AppBarProps) {
   return (
     <header className="-mx-2 flex min-h-14 items-center gap-2">
       <Link
-        to="/"
-        aria-label="Back to groups"
+        to={backTo}
+        aria-label={backLabel}
         className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
       >
         <svg
@@ -25,12 +35,19 @@ export default function GroupHeader({ name }: GroupHeaderProps) {
           <path d="M19 12H5M11 18l-6-6 6-6" />
         </svg>
       </Link>
-      <h1 className="font-display min-w-0 flex-1 truncate text-2xl font-semibold">
-        {name}
-      </h1>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h1 className="font-display truncate text-2xl leading-tight font-semibold">
+          {title}
+        </h1>
+        {subtitle && (
+          <span className="text-ink-muted truncate text-[13px]">
+            {subtitle}
+          </span>
+        )}
+      </div>
       <button
         type="button"
-        aria-label="Group options"
+        aria-label={menuLabel}
         className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
       >
         <svg

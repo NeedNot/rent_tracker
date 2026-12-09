@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
+import AppBar from '../../components/ui/app-bar'
 import Fab from '../../components/ui/fab'
 import SearchField from '../../components/ui/search-field'
 import { useGroup } from '../../features/groups/api/get-group'
-import GroupHeader from '../../features/groups/components/group-header'
 import GroupSummary from '../../features/groups/components/group-summary'
 import { useTenants } from '../../features/tenants/api/get-tenants'
 import CreateTenantSheet from '../../features/tenants/components/create-tenant-sheet'
@@ -46,7 +46,12 @@ function GroupPage({ groupId }: { groupId: string }) {
 
   return (
     <div className="flex flex-col gap-6 pb-24">
-      <GroupHeader name={group.data.name} />
+      <AppBar
+        title={group.data.name}
+        backTo="/"
+        backLabel="Back to groups"
+        menuLabel="Group options"
+      />
       <GroupSummary
         tenantCount={summaries.length}
         outstandingCents={summaries.reduce(
