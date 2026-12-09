@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { formatCents } from '../../../utils/currency'
@@ -12,6 +13,7 @@ import { ordinal } from '../../../utils/ordinal'
 type LeaseTimelineProps = {
   // newest first
   leases: Lease[]
+  onAddEarlier: () => void
 }
 
 type Stop = {
@@ -21,7 +23,10 @@ type Stop = {
   content: ReactNode
 }
 
-export default function LeaseTimeline({ leases }: LeaseTimelineProps) {
+export default function LeaseTimeline({
+  leases,
+  onAddEarlier,
+}: LeaseTimelineProps) {
   const titleId = useId()
   const date = today()
   const [newest] = leases
@@ -67,15 +72,28 @@ export default function LeaseTimeline({ leases }: LeaseTimelineProps) {
                   <Rail
                     reached={stop.day <= date}
                     progress={
-                      older
-                        ? progressBetween(older.day, stop.day, date)
-                        : undefined
+                      older ? progressBetween(older.day, stop.day, date) : null
                     }
                   />
-                  <div className={older ? 'pb-5' : ''}>{stop.content}</div>
+                  <div className="pb-5">{stop.content}</div>
                 </li>
               )
             })}
+            <li>
+              <button
+                type="button"
+                onClick={onAddEarlier}
+                className="text-brand focus-visible:outline-brand -m-2 grid grid-cols-[12px_1fr] items-center gap-x-3 rounded-xl p-2 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
+              >
+                <span
+                  aria-hidden
+                  className="border-brand -mx-1.5 flex size-6 items-center justify-center rounded-full border-2 border-dashed"
+                >
+                  <Plus className="size-3.5" strokeWidth={2.6} />
+                </span>
+                Add earlier lease
+              </button>
+            </li>
           </ol>
         )}
       </div>
@@ -83,21 +101,23 @@ export default function LeaseTimeline({ leases }: LeaseTimelineProps) {
   )
 }
 
-// time runs upward, so the line below a stop fills from the older stop up toward it
+// time runs upward, so the line below a stop fills from the older stop up toward it; the oldest stop gets a dashed line to the add button
 function Rail({
   reached,
   progress,
 }: {
   reached: boolean
-  progress: number | undefined
+  progress: number | null
 }) {
   return (
     <div aria-hidden className="flex flex-col items-center">
       <span
         className={`mt-1.5 size-3 shrink-0 rounded-full border-2 ${reached ? 'border-brand bg-brand' : 'border-line bg-surface'}`}
       />
-      {progress !== undefined && (
-        <span className="bg-line relative my-1.5 w-0.5 flex-1 overflow-hidden rounded-full">
+      {progress === null ? (
+        <span className="border-line my-1.5 flex-1 border-l-2 border-dashed" />
+      ) : (
+        <span className="bg-line relative mt-1.5 w-0.5 flex-1 overflow-hidden rounded-full">
           <span
             className="bg-brand absolute inset-x-0 bottom-0"
             style={{ height: `${progress * 100}%` }}

@@ -33,6 +33,14 @@ export const toLeaseDraft = (
   }
 }
 
+// an earlier lease keeps the following lease's due day and leaves its dates to be picked
+export const toEarlierLeaseDraft = (followingLease: Lease): LeaseDraft => ({
+  rent: '',
+  dueDay: followingLease.dueDay,
+  firstDay: '',
+  lastDay: '',
+})
+
 export const toLeaseTerms = (draft: LeaseDraft): LeaseTerms => ({
   rentCents: toHundredths(draft.rent),
   dueDay: draft.dueDay,

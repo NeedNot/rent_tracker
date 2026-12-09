@@ -17,12 +17,14 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const leases = useLeases(tenantId)
   const [isEditing, setIsEditing] = useState(false)
+  const [isAddingEarlier, setIsAddingEarlier] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
   const { name, contact, currentLease, nextLease } = tenant.data
+  const oldest = leases.data?.at(-1)
 
   return (
     <div className="flex flex-col gap-4 pb-6">
@@ -41,7 +43,12 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
       />
       {leases.isPending && <p className="text-ink-muted">Loading…</p>}
       {leases.isError && <p className="text-danger">{leases.error.message}</p>}
-      {leases.data && <LeaseTimeline leases={leases.data} />}
+      {leases.data && (
+        <LeaseTimeline
+          leases={leases.data}
+          onAddEarlier={() => setIsAddingEarlier(true)}
+        />
+      )}
       <CreateLeaseSheet
         tenantId={tenantId}
         tenantName={name}
@@ -50,6 +57,17 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         open={isEditing}
         onOpenChange={setIsEditing}
       />
+      {oldest && (
+        <CreateLeaseSheet
+          tenantId={tenantId}
+          tenantName={name}
+          contactName={contact?.name}
+          lease={null}
+          followingLease={oldest}
+          open={isAddingEarlier}
+          onOpenChange={setIsAddingEarlier}
+        />
+      )}
     </div>
   )
 }

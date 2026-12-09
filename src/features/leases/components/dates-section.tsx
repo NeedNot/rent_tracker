@@ -4,7 +4,7 @@ import type { Lease } from '../../../../worker/api/schemas/leases'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
-import { formatDate } from '../../../utils/date'
+import { addDays, formatDate } from '../../../utils/date'
 import { earliestChangeDay, type LeaseDraft } from '../types/lease-draft'
 import FieldLabel from './field-label'
 
@@ -13,6 +13,8 @@ type DatesSectionProps = {
   value: LeaseDraft
   onChange: (value: LeaseDraft) => void
   lease: Lease | null
+  // set when adding an earlier lease, which must end before this one starts
+  followingLease?: Lease
 }
 
 export default function DatesSection({
@@ -20,10 +22,12 @@ export default function DatesSection({
   value,
   onChange,
   lease,
+  followingLease,
 }: DatesSectionProps) {
   const update = (changes: Partial<LeaseDraft>) =>
     onChange({ ...value, ...changes })
   const lastDayChanged = lease && (value.lastDay || null) !== lease.lastDay
+  const latestDay = followingLease && addDays(followingLease.firstDay, -1)
 
   return (
     <FormSection id={id} title="Dates">
@@ -37,6 +41,7 @@ export default function DatesSection({
           id={`${id}-first-day`}
           required
           min={lease ? earliestChangeDay(lease) : undefined}
+          max={latestDay}
           value={value.firstDay}
           onChange={(event) => update({ firstDay: event.target.value })}
         />
@@ -46,7 +51,11 @@ export default function DatesSection({
         <FieldLabel
           htmlFor={`${id}-last-day`}
           label="Until"
-          note="Leave empty if ongoing"
+          note={
+            latestDay
+              ? `Leave empty to end ${formatDate(latestDay)}`
+              : 'Leave empty if ongoing'
+          }
           previous={
             lastDayChanged
               ? lease.lastDay
@@ -68,6 +77,7 @@ export default function DatesSection({
         <DateInput
           id={`${id}-last-day`}
           min={value.firstDay || undefined}
+          max={latestDay}
           value={value.lastDay}
           onChange={(event) => update({ lastDay: event.target.value })}
         />

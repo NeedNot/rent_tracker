@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Lease } from '../../../../worker/api/schemas/leases'
-import { earliestChangeDay, toLeaseDraft, toLeaseTerms } from './lease-draft'
+import {
+  earliestChangeDay,
+  toEarlierLeaseDraft,
+  toLeaseDraft,
+  toLeaseTerms,
+} from './lease-draft'
 
 const lease: Lease = {
   id: 'lse_1',
@@ -51,6 +56,17 @@ describe('toLeaseDraft', () => {
     expect(
       toLeaseDraft({ ...lease, lastDay: '2027-06-30' }, '2026-12-09'),
     ).toMatchObject({ firstDay: '2027-07-01', lastDay: '' })
+  })
+})
+
+describe('toEarlierLeaseDraft', () => {
+  it('keeps the following lease due day and leaves the rest empty', () => {
+    expect(toEarlierLeaseDraft(lease)).toEqual({
+      rent: '',
+      dueDay: 5,
+      firstDay: '',
+      lastDay: '',
+    })
   })
 })
 
