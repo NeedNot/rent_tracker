@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatDate } from './date'
+import { addDays, formatDate, progressBetween } from './date'
 
 describe('formatDate', () => {
   it('formats the calendar day without shifting time zones', () => {
@@ -15,5 +15,21 @@ describe('addDays', () => {
 
   it('handles leap days', () => {
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+  })
+})
+
+describe('progressBetween', () => {
+  it('measures elapsed days between start and end', () => {
+    expect(progressBetween('2027-01-01', '2027-01-11', '2027-01-06')).toBe(0.5)
+  })
+
+  it('clamps dates outside the range', () => {
+    expect(progressBetween('2027-01-01', '2027-01-11', '2026-12-01')).toBe(0)
+    expect(progressBetween('2027-01-01', '2027-01-11', '2027-02-01')).toBe(1)
+  })
+
+  it('treats an empty range as reached once its day comes', () => {
+    expect(progressBetween('2027-01-01', '2027-01-01', '2026-12-31')).toBe(0)
+    expect(progressBetween('2027-01-01', '2027-01-01', '2027-01-01')).toBe(1)
   })
 })
