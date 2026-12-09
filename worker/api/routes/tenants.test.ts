@@ -34,6 +34,7 @@ describe('POST /api/tenants', () => {
       contact,
       rules: defaultRules,
       notes: null,
+      depositCents: null,
       createdAt: expect.any(String),
     })
   })
@@ -46,6 +47,26 @@ describe('POST /api/tenants', () => {
     })
 
     expect(await res.json()).toMatchObject({ notes: 'Has a dog' })
+  })
+
+  it('stores the deposit', async () => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', depositCents: 50000 },
+    })
+
+    expect(await res.json()).toMatchObject({ depositCents: 50000 })
+  })
+
+  it('rejects a negative deposit', async () => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', depositCents: -1 },
+    })
+
+    expect(res.status).toBe(400)
   })
 
   it('uses the given rules over the group defaults', async () => {
@@ -167,7 +188,7 @@ describe('GET /api/tenants/:id', () => {
   it('includes the lease covering today', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
-    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+    const terms = { rentCents: 120000, dueDay: 1 }
     await api.leases.$post({
       json: {
         tenantId: tenant.id,
@@ -197,7 +218,7 @@ describe('GET /api/tenants/:id', () => {
   it('returns a null currentLease when no lease covers today', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
-    const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+    const terms = { rentCents: 120000, dueDay: 1 }
     await api.leases.$post({
       json: {
         tenantId: tenant.id,
@@ -224,7 +245,7 @@ describe('GET /api/tenants/:id', () => {
     async (timeZone, now, expected) => {
       const group = await createGroup(timeZone)
       const tenant = await createTenant(group.id)
-      const terms = { rentCents: 120000, dueDay: 1, depositCents: 0 }
+      const terms = { rentCents: 120000, dueDay: 1 }
       const endingRes = await api.leases.$post({
         json: {
           tenantId: tenant.id,
@@ -310,6 +331,18 @@ describe('PATCH /api/tenants/:id', () => {
     expect(await res.json()).toEqual({ ...tenant, contact: null })
   })
 
+  it('updates the deposit', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { depositCents: 75000 },
+    })
+
+    expect(await res.json()).toEqual({ ...tenant, depositCents: 75000 })
+  })
+
   it('rejects an empty body', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
@@ -391,7 +424,7 @@ describe('DELETE /api/tenants/:id', () => {
     const tenant = await createTenant(group.id)
     await d1
       .prepare(
-        "INSERT INTO leases (id, tenantId, rentCents, dueDay, depositCents, firstDay) VALUES ('lse_000000000000', ?, 100000, 1, 0, '2026-01-01')",
+        "INSERT INTO leases (id, tenantId, rentCents, dueDay, firstDay) VALUES ('lse_000000000000', ?, 100000, 1, '2026-01-01')",
       )
       .bind(tenant.id)
       .run()

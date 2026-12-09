@@ -23,7 +23,6 @@ const createTenant = async () => {
 const terms = {
   rentCents: 120000,
   dueDay: 1,
-  depositCents: 50000,
   firstDay: '2026-01-01',
 }
 

@@ -49,7 +49,7 @@ const app = new Hono<AppEnv>()
   })
   // create lease for a tenant in a group owned by user, closing the tenant's open-ended newest lease the day before
   .post('/', zValidator('json', createLeaseSchema), async (c) => {
-    const { tenantId, rentCents, dueDay, depositCents, firstDay, lastDay } =
+    const { tenantId, rentCents, dueDay, firstDay, lastDay } =
       c.req.valid('json')
     const { db, userId } = c.var
     const id = prefixedId('lse')()
@@ -79,7 +79,6 @@ const app = new Hono<AppEnv>()
             tenantId: tenants.id,
             rentCents: sql<number>`${rentCents}`.as('rentCents'),
             dueDay: sql<number>`${dueDay}`.as('dueDay'),
-            depositCents: sql<number>`${depositCents}`.as('depositCents'),
             firstDay: sql<string>`${firstDay}`.as('firstDay'),
             lastDay: (untilNextLease
               ? sql<

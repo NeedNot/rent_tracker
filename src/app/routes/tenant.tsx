@@ -29,7 +29,8 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
-  const { groupId, name, contact, rules, notes, currentLease } = tenant.data
+  const { groupId, name, contact, rules, notes, depositCents, currentLease } =
+    tenant.data
 
   // placeholders until payments and charges exist
   const status: TenantStatus = 'paid'
@@ -51,7 +52,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
       <DetailsCard
-        depositCents={currentLease?.depositCents ?? null}
+        depositCents={depositCents}
         rules={rules}
         notes={notes}
         onEdit={() => setIsEditingNotes(true)}
