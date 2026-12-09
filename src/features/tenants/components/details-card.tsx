@@ -2,13 +2,10 @@ import { Pencil } from 'lucide-react'
 import { useId } from 'react'
 import type { TenantRules } from '../../../../worker/db/schema'
 import { formatCents } from '../../../utils/currency'
-import { formatDate } from '../../../utils/date'
 import { formatCount } from '../../../utils/format-count'
 import { fromHundredths } from '../../../utils/hundredths'
 
 type DetailsCardProps = {
-  movedIn: string | null
-  moveOut: string | null
   depositCents: number | null
   rules: TenantRules
   notes: string | null
@@ -26,8 +23,6 @@ const formatLateFee = ({ lateFeeUnit, lateFeeAmount }: TenantRules) =>
     : `${fromHundredths(lateFeeAmount)}%`
 
 export default function DetailsCard({
-  movedIn,
-  moveOut,
   depositCents,
   rules,
   notes,
@@ -55,8 +50,6 @@ export default function DetailsCard({
         </button>
       </div>
       <dl className="rounded-card border-line bg-surface divide-line-subtle divide-y overflow-hidden border tabular-nums">
-        <DetailRow label="Moved in" value={movedIn && formatDate(movedIn)} />
-        <DetailRow label="Move-out" value={moveOut && formatDate(moveOut)} />
         <DetailRow
           label="Deposit"
           value={depositCents === null ? null : formatCents(depositCents)}

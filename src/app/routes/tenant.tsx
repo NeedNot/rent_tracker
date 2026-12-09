@@ -51,8 +51,6 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
       <DetailsCard
-        movedIn={currentLease?.firstDay ?? null}
-        moveOut={currentLease?.lastDay ?? null}
         depositCents={currentLease?.depositCents ?? null}
         rules={rules}
         notes={notes}
