@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react'
 import type { TenantContact } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import SubmitFooter from '../../../components/ui/submit-footer'
+import { changedFields } from '../../../utils/changed-fields'
 import { useUpdateTenant } from '../api/update-tenant'
 import { toContactDraft, toTenantContact } from '../types/contact-draft'
 import ContactSection from './contact-section'
@@ -31,10 +32,16 @@ export default function EditContactSheet({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    updateTenant.mutate(
+    const changes = changedFields(
+      { contact },
       { contact: toTenantContact(draft) ?? null },
-      { onSuccess: () => onOpenChange(false) },
     )
+    if (Object.keys(changes).length === 0) {
+      onOpenChange(false)
+      updateTenant.reset()
+      return
+    }
+    updateTenant.mutate(changes, { onSuccess: () => onOpenChange(false) })
   }
 
   return (

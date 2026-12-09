@@ -3,6 +3,7 @@ import type { TenantRules } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
+import { changedFields } from '../../../utils/changed-fields'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import { useUpdateTenant } from '../api/update-tenant'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
@@ -52,15 +53,21 @@ export default function EditDetailsSheet({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    updateTenant.mutate(
+    const changes = changedFields(
+      { name, depositCents, rules, notes },
       {
         name: nameDraft.trim(),
         depositCents: deposit ? toHundredths(deposit) : null,
         rules: toTenantRules(rulesDraft),
         notes: notesDraft.trim() || null,
       },
-      { onSuccess: () => onOpenChange(false) },
     )
+    if (Object.keys(changes).length === 0) {
+      onOpenChange(false)
+      updateTenant.reset()
+      return
+    }
+    updateTenant.mutate(changes, { onSuccess: () => onOpenChange(false) })
   }
 
   return (
