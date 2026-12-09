@@ -4,12 +4,7 @@ import { Link } from 'react-router'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { formatCents } from '../../../utils/currency'
 import { formatDate } from '../../../utils/date'
-
-const ordinalRules = new Intl.PluralRules('en-US', { type: 'ordinal' })
-const ordinalSuffixes = { one: 'st', two: 'nd', few: 'rd', other: 'th' }
-
-const formatDay = (day: number) =>
-  `${day}${ordinalSuffixes[ordinalRules.select(day) as keyof typeof ordinalSuffixes]}`
+import { ordinal } from '../../../utils/ordinal'
 
 type LeaseCardProps = {
   lease: Lease | null
@@ -69,7 +64,7 @@ export default function LeaseCard({
               </div>
             </div>
             <dl className="border-line-subtle flex justify-between gap-3 border-t pt-3">
-              <LeaseStat label="Due" value={`The ${formatDay(lease.dueDay)}`} />
+              <LeaseStat label="Due" value={`The ${ordinal(lease.dueDay)}`} />
               <LeaseStat label="Start" value={formatDate(lease.firstDay)} />
               <LeaseStat
                 label="End"
