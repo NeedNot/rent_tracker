@@ -1,6 +1,7 @@
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { addDays, today } from '../../../utils/date'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
+import type { LeaseSlot } from './lease-slot'
 
 export type LeaseTerms = Pick<
   Lease,
@@ -33,11 +34,15 @@ export const toLeaseDraft = (
   }
 }
 
-// an earlier lease keeps the following lease's due day and leaves its dates to be picked
-export const toEarlierLeaseDraft = (followingLease: Lease): LeaseDraft => ({
-  rent: '',
-  dueDay: followingLease.dueDay,
-  firstDay: '',
+// a gap continues the terms of the lease before it; a lease before the oldest only keeps its due day
+export const toSlotDraft = ({
+  firstDay,
+  previous,
+  next,
+}: LeaseSlot): LeaseDraft => ({
+  rent: previous ? fromHundredths(previous.rentCents) : '',
+  dueDay: (previous ?? next).dueDay,
+  firstDay: firstDay ?? '',
   lastDay: '',
 })
 

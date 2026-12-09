@@ -4,11 +4,8 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { formatDate } from '../../../utils/date'
 import { useCreateLease } from '../api/create-lease'
-import {
-  toEarlierLeaseDraft,
-  toLeaseDraft,
-  toLeaseTerms,
-} from '../types/lease-draft'
+import { toLeaseDraft, toLeaseTerms, toSlotDraft } from '../types/lease-draft'
+import type { LeaseSlot } from '../types/lease-slot'
 import DatesSection from './dates-section'
 import RentSection from './rent-section'
 
@@ -18,8 +15,8 @@ type CreateLeaseSheetProps = {
   contactName?: string
   // the newest terms, current or scheduled; changing them starts a new lease from the chosen day
   lease: Lease | null
-  // set instead of lease to add a lease before this one, the tenant's oldest
-  followingLease?: Lease
+  // set instead of lease to add a lease into the history: before the oldest lease or into a gap
+  slot?: LeaseSlot
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -29,14 +26,13 @@ export default function CreateLeaseSheet({
   tenantName,
   contactName,
   lease,
-  followingLease,
+  slot,
   open,
   onOpenChange,
 }: CreateLeaseSheetProps) {
   const ids = useId()
   const createLease = useCreateLease(tenantId)
-  const initialDraft = () =>
-    followingLease ? toEarlierLeaseDraft(followingLease) : toLeaseDraft(lease)
+  const initialDraft = () => (slot ? toSlotDraft(slot) : toLeaseDraft(lease))
   const [draft, setDraft] = useState(initialDraft)
   const [wasOpen, setWasOpen] = useState(open)
 
@@ -69,9 +65,7 @@ export default function CreateLeaseSheet({
         onOpenChange(next)
         if (!next) createLease.reset()
       }}
-      title={
-        lease ? 'Change lease' : followingLease ? 'Earlier lease' : 'New lease'
-      }
+      title={title(lease, slot)}
       subtitle={[tenantName, contactName].filter(Boolean).join(' · ')}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -86,7 +80,7 @@ export default function CreateLeaseSheet({
           value={draft}
           onChange={setDraft}
           lease={lease}
-          followingLease={followingLease}
+          slot={slot}
         />
         <SubmitFooter
           label={lease ? 'Save changes' : 'Add lease'}
@@ -94,8 +88,8 @@ export default function CreateLeaseSheet({
           hint={
             lease && draft.firstDay
               ? `Changes apply from ${formatDate(draft.firstDay)}.`
-              : followingLease
-                ? `For a lease that ended before ${formatDate(followingLease.firstDay)}.`
+              : slot
+                ? slotHint(slot)
                 : 'You can change the terms later.'
           }
           error={
@@ -109,3 +103,14 @@ export default function CreateLeaseSheet({
     </BottomSheet>
   )
 }
+
+const title = (lease: Lease | null, slot: LeaseSlot | undefined) => {
+  if (lease) return 'Change lease'
+  if (!slot) return 'New lease'
+  return slot.firstDay ? 'Fill gap' : 'Earlier lease'
+}
+
+const slotHint = ({ firstDay, lastDay, next }: LeaseSlot) =>
+  firstDay
+    ? `No lease covers ${formatDate(firstDay)} – ${formatDate(lastDay)}.`
+    : `For a lease that ended before ${formatDate(next.firstDay)}.`

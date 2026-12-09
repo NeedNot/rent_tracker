@@ -4,6 +4,7 @@ import AppBar from '../../components/ui/app-bar'
 import { useLeases } from '../../features/leases/api/get-leases'
 import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
 import LeaseTimeline from '../../features/leases/components/lease-timeline'
+import type { LeaseSlot } from '../../features/leases/types/lease-slot'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import LeaseCard from '../../features/tenants/components/lease-card'
 
@@ -17,14 +18,15 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const leases = useLeases(tenantId)
   const [isEditing, setIsEditing] = useState(false)
-  const [isAddingEarlier, setIsAddingEarlier] = useState(false)
+  // kept after closing so the sheet doesn't change while it animates out
+  const [slot, setSlot] = useState<LeaseSlot | null>(null)
+  const [isFillingSlot, setIsFillingSlot] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
   const { name, contact, currentLease, nextLease } = tenant.data
-  const oldest = leases.data?.at(-1)
 
   return (
     <div className="flex flex-col gap-4 pb-6">
@@ -46,7 +48,10 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
       {leases.data && (
         <LeaseTimeline
           leases={leases.data}
-          onAddEarlier={() => setIsAddingEarlier(true)}
+          onFill={(next) => {
+            setSlot(next)
+            setIsFillingSlot(true)
+          }}
         />
       )}
       <CreateLeaseSheet
@@ -57,15 +62,15 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         open={isEditing}
         onOpenChange={setIsEditing}
       />
-      {oldest && (
+      {slot && (
         <CreateLeaseSheet
           tenantId={tenantId}
           tenantName={name}
           contactName={contact?.name}
           lease={null}
-          followingLease={oldest}
-          open={isAddingEarlier}
-          onOpenChange={setIsAddingEarlier}
+          slot={slot}
+          open={isFillingSlot}
+          onOpenChange={setIsFillingSlot}
         />
       )}
     </div>

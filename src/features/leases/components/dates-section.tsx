@@ -4,8 +4,9 @@ import type { Lease } from '../../../../worker/api/schemas/leases'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
-import { addDays, formatDate } from '../../../utils/date'
+import { formatDate } from '../../../utils/date'
 import { earliestChangeDay, type LeaseDraft } from '../types/lease-draft'
+import type { LeaseSlot } from '../types/lease-slot'
 import FieldLabel from './field-label'
 
 type DatesSectionProps = {
@@ -13,8 +14,7 @@ type DatesSectionProps = {
   value: LeaseDraft
   onChange: (value: LeaseDraft) => void
   lease: Lease | null
-  // set when adding an earlier lease, which must end before this one starts
-  followingLease?: Lease
+  slot?: LeaseSlot
 }
 
 export default function DatesSection({
@@ -22,12 +22,15 @@ export default function DatesSection({
   value,
   onChange,
   lease,
-  followingLease,
+  slot,
 }: DatesSectionProps) {
   const update = (changes: Partial<LeaseDraft>) =>
     onChange({ ...value, ...changes })
   const lastDayChanged = lease && (value.lastDay || null) !== lease.lastDay
-  const latestDay = followingLease && addDays(followingLease.firstDay, -1)
+  const earliestDay = lease
+    ? earliestChangeDay(lease)
+    : (slot?.firstDay ?? undefined)
+  const latestDay = slot?.lastDay
 
   return (
     <FormSection id={id} title="Dates">
@@ -40,7 +43,7 @@ export default function DatesSection({
         <DateInput
           id={`${id}-first-day`}
           required
-          min={lease ? earliestChangeDay(lease) : undefined}
+          min={earliestDay}
           max={latestDay}
           value={value.firstDay}
           onChange={(event) => update({ firstDay: event.target.value })}
@@ -76,7 +79,7 @@ export default function DatesSection({
         )}
         <DateInput
           id={`${id}-last-day`}
-          min={value.firstDay || undefined}
+          min={value.firstDay || earliestDay}
           max={latestDay}
           value={value.lastDay}
           onChange={(event) => update({ lastDay: event.target.value })}

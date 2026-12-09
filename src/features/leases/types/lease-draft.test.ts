@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import {
   earliestChangeDay,
-  toEarlierLeaseDraft,
   toLeaseDraft,
   toLeaseTerms,
+  toSlotDraft,
 } from './lease-draft'
+import { gapBetween, slotBefore } from './lease-slot'
 
 const lease: Lease = {
   id: 'lse_1',
@@ -59,12 +60,23 @@ describe('toLeaseDraft', () => {
   })
 })
 
-describe('toEarlierLeaseDraft', () => {
-  it('keeps the following lease due day and leaves the rest empty', () => {
-    expect(toEarlierLeaseDraft(lease)).toEqual({
+describe('toSlotDraft', () => {
+  it('keeps only the due day before the oldest lease', () => {
+    expect(toSlotDraft(slotBefore(lease))).toEqual({
       rent: '',
       dueDay: 5,
       firstDay: '',
+      lastDay: '',
+    })
+  })
+
+  it('continues the previous terms from the start of a gap', () => {
+    const previous = { ...lease, lastDay: '2026-03-31' }
+    const next = { ...lease, id: 'lse_2', dueDay: 1, firstDay: '2026-05-01' }
+    expect(toSlotDraft(gapBetween(previous, next)!)).toEqual({
+      rent: '1000',
+      dueDay: 5,
+      firstDay: '2026-04-01',
       lastDay: '',
     })
   })

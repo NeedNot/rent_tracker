@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus, TriangleAlert } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { formatCents } from '../../../utils/currency'
@@ -9,33 +9,56 @@ import {
   today,
 } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
+import { gapBetween, slotBefore, type LeaseSlot } from '../types/lease-slot'
 
 type LeaseTimelineProps = {
   // newest first
   leases: Lease[]
-  onAddEarlier: () => void
+  onFill: (slot: LeaseSlot) => void
 }
+
+type Marker = 'reached' | 'pending' | 'gap'
 
 type Stop = {
   key: string
   // the day the stop is reached
   day: string
+  marker?: Marker
   content: ReactNode
 }
 
-export default function LeaseTimeline({
-  leases,
-  onAddEarlier,
-}: LeaseTimelineProps) {
+export default function LeaseTimeline({ leases, onFill }: LeaseTimelineProps) {
   const titleId = useId()
   const date = today()
   const [newest] = leases
 
-  const stops: Stop[] = leases.map((lease) => ({
-    key: lease.id,
-    day: lease.firstDay,
-    content: <LeaseStop lease={lease} date={date} />,
-  }))
+  const oldest = leases.at(-1)
+
+  const stops: Stop[] = leases.flatMap((lease, index) => {
+    const leaseStop = {
+      key: lease.id,
+      day: lease.firstDay,
+      content: <LeaseStop lease={lease} date={date} />,
+    }
+    const older = leases[index + 1]
+    const gap = older && gapBetween(older, lease)
+    if (!gap?.firstDay) return [leaseStop]
+    return [
+      leaseStop,
+      {
+        key: `gap-${lease.id}`,
+        day: gap.firstDay,
+        marker: 'gap' as const,
+        content: (
+          <GapStop
+            firstDay={gap.firstDay}
+            lastDay={gap.lastDay}
+            onFill={() => onFill(gap)}
+          />
+        ),
+      },
+    ]
+  })
   if (newest?.lastDay) {
     const ended = newest.lastDay < date
     stops.unshift({
@@ -58,7 +81,7 @@ export default function LeaseTimeline({
         History
       </h2>
       <div className="rounded-card border-line bg-surface border p-4 tabular-nums">
-        {stops.length === 0 ? (
+        {!oldest ? (
           <p className="text-ink-muted">No leases yet.</p>
         ) : (
           <ol>
@@ -70,7 +93,9 @@ export default function LeaseTimeline({
                   className="grid grid-cols-[12px_1fr] gap-x-3"
                 >
                   <Rail
-                    reached={stop.day <= date}
+                    marker={
+                      stop.marker ?? (stop.day <= date ? 'reached' : 'pending')
+                    }
                     progress={
                       older ? progressBetween(older.day, stop.day, date) : null
                     }
@@ -82,7 +107,7 @@ export default function LeaseTimeline({
             <li>
               <button
                 type="button"
-                onClick={onAddEarlier}
+                onClick={() => onFill(slotBefore(oldest))}
                 className="text-brand focus-visible:outline-brand -m-2 grid grid-cols-[12px_1fr] items-center gap-x-3 rounded-xl p-2 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
               >
                 <span
@@ -102,17 +127,23 @@ export default function LeaseTimeline({
 }
 
 // time runs upward, so the line below a stop fills from the older stop up toward it; the oldest stop gets a dashed line to the add button
+const markerClassNames: Record<Marker, string> = {
+  reached: 'border-brand bg-brand',
+  pending: 'border-line bg-surface',
+  gap: 'border-warning-dot bg-surface',
+}
+
 function Rail({
-  reached,
+  marker,
   progress,
 }: {
-  reached: boolean
+  marker: Marker
   progress: number | null
 }) {
   return (
     <div aria-hidden className="flex flex-col items-center">
       <span
-        className={`mt-1.5 size-3 shrink-0 rounded-full border-2 ${reached ? 'border-brand bg-brand' : 'border-line bg-surface'}`}
+        className={`mt-1.5 size-3 shrink-0 rounded-full border-2 ${markerClassNames[marker]}`}
       />
       {progress === null ? (
         <span className="border-line my-1.5 flex-1 border-l-2 border-dashed" />
@@ -157,6 +188,32 @@ function LeaseStop({ lease, date }: { lease: Lease; date: string }) {
       <span className="text-ink-muted text-sm">
         Due the {ordinal(lease.dueDay)}
       </span>
+    </div>
+  )
+}
+
+function GapStop({
+  firstDay,
+  lastDay,
+  onFill,
+}: {
+  firstDay: string
+  lastDay: string
+  onFill: () => void
+}) {
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <span className="text-warning text-sm leading-6 font-medium">
+        No lease {formatDate(firstDay)} – {formatDate(lastDay)}
+      </span>
+      <button
+        type="button"
+        onClick={onFill}
+        className="bg-warning-soft text-warning focus-visible:outline-warning flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:brightness-95"
+      >
+        <TriangleAlert aria-hidden className="size-4" strokeWidth={2.2} />
+        Fill gap?
+      </button>
     </div>
   )
 }
