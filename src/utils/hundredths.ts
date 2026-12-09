@@ -4,9 +4,12 @@ export const toHundredths = (input: string) => {
   return Number(whole || 0) * 100 + Number(fraction.padEnd(2, '0').slice(0, 2))
 }
 
-// keeps digits and one dot with at most two decimals: "$1,2.345" -> "12.34"
+const MAX_WHOLE_DIGITS = 7
+
+// keeps digits and one dot with at most seven whole digits and two decimals: "$1,2.345" -> "12.34"
 export const sanitizeHundredths = (input: string) => {
-  const [whole = '', ...rest] = input.replace(/[^\d.]/g, '').split('.')
+  const [rawWhole = '', ...rest] = input.replace(/[^\d.]/g, '').split('.')
+  const whole = rawWhole.slice(0, MAX_WHOLE_DIGITS)
   return rest.length > 0 ? `${whole}.${rest.join('').slice(0, 2)}` : whole
 }
 

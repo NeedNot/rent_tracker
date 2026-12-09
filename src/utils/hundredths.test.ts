@@ -54,4 +54,9 @@ describe('sanitizeHundredths', () => {
     expect(sanitizeHundredths('5.129')).toBe('5.12')
     expect(sanitizeHundredths('5.')).toBe('5.')
   })
+
+  it('keeps at most seven whole digits', () => {
+    expect(sanitizeHundredths('123456789')).toBe('1234567')
+    expect(sanitizeHundredths('123456789.99')).toBe('1234567.99')
+  })
 })
