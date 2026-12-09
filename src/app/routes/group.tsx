@@ -6,6 +6,7 @@ import { useGroup } from '../../features/groups/api/get-group'
 import GroupHeader from '../../features/groups/components/group-header'
 import GroupSummary from '../../features/groups/components/group-summary'
 import { useTenants } from '../../features/tenants/api/get-tenants'
+import CreateTenantSheet from '../../features/tenants/components/create-tenant-sheet'
 import TenantListItem from '../../features/tenants/components/tenant-list-item'
 import TenantSection from '../../features/tenants/components/tenant-section'
 import { tenantStatusOrder } from '../../features/tenants/types/tenant-status'
@@ -21,6 +22,7 @@ function GroupPage({ groupId }: { groupId: string }) {
   const group = useGroup(groupId)
   const tenants = useTenants(groupId)
   const [search, setSearch] = useState('')
+  const [isCreating, setIsCreating] = useState(false)
 
   if (group.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (group.isError)
@@ -78,7 +80,13 @@ function GroupPage({ groupId }: { groupId: string }) {
           </TenantSection>
         )
       })}
-      <Fab label="Add tenant" />
+      <Fab label="Add tenant" onClick={() => setIsCreating(true)} />
+      <CreateTenantSheet
+        groupId={groupId}
+        defaultRules={group.data.defaultRules}
+        open={isCreating}
+        onOpenChange={setIsCreating}
+      />
     </div>
   )
 }

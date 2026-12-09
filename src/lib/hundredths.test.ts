@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toHundredths } from './hundredths'
+import { fromHundredths, toHundredths } from './hundredths'
 
 describe('toHundredths', () => {
   it('converts whole numbers', () => {
@@ -22,5 +22,24 @@ describe('toHundredths', () => {
     expect(toHundredths('')).toBe(0)
     expect(toHundredths('.')).toBe(0)
     expect(toHundredths('5.')).toBe(500)
+  })
+})
+
+describe('fromHundredths', () => {
+  it('drops the fraction when it is zero', () => {
+    expect(fromHundredths(0)).toBe('0')
+    expect(fromHundredths(5000)).toBe('50')
+  })
+
+  it('pads the fraction to two digits', () => {
+    expect(fromHundredths(525)).toBe('5.25')
+    expect(fromHundredths(7)).toBe('0.07')
+    expect(fromHundredths(110)).toBe('1.10')
+  })
+
+  it('round-trips with toHundredths', () => {
+    for (const value of [0, 7, 50, 110, 525, 25000]) {
+      expect(toHundredths(fromHundredths(value))).toBe(value)
+    }
   })
 })
