@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
-import type { ComponentProps } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
+import DateInput from '../../../components/ui/date-input'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
@@ -86,17 +86,5 @@ export default function DatesSection({
         />
       </div>
     </FormSection>
-  )
-}
-
-function DateInput(props: Omit<ComponentProps<'input'>, 'type' | 'className'>) {
-  return (
-    <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center rounded-xl border px-3">
-      <input
-        type="date"
-        className="user-invalid:text-danger w-full min-w-0 bg-transparent font-semibold tabular-nums outline-none"
-        {...props}
-      />
-    </div>
   )
 }

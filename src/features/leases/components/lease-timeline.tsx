@@ -1,4 +1,4 @@
-import { Plus, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Plus, TriangleAlert } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { formatCents } from '../../../utils/currency'
@@ -15,6 +15,7 @@ type LeaseTimelineProps = {
   // newest first
   leases: Lease[]
   onFill: (slot: LeaseSlot) => void
+  onEdit: (lease: Lease) => void
 }
 
 type Marker = 'reached' | 'pending' | 'gap'
@@ -27,18 +28,23 @@ type Stop = {
   content: ReactNode
 }
 
-export default function LeaseTimeline({ leases, onFill }: LeaseTimelineProps) {
+export default function LeaseTimeline({
+  leases,
+  onFill,
+  onEdit,
+}: LeaseTimelineProps) {
   const titleId = useId()
   const date = today()
   const [newest] = leases
-
   const oldest = leases.at(-1)
 
   const stops: Stop[] = leases.flatMap((lease, index) => {
     const leaseStop = {
       key: lease.id,
       day: lease.firstDay,
-      content: <LeaseStop lease={lease} date={date} />,
+      content: (
+        <LeaseStop lease={lease} date={date} onEdit={() => onEdit(lease)} />
+      ),
     }
     const older = leases[index + 1]
     const gap = older && gapBetween(older, lease)
@@ -159,36 +165,56 @@ function Rail({
   )
 }
 
-function LeaseStop({ lease, date }: { lease: Lease; date: string }) {
+function LeaseStop({
+  lease,
+  date,
+  onEdit,
+}: {
+  lease: Lease
+  date: string
+  onEdit: () => void
+}) {
   const upcoming = lease.firstDay > date
   const current = !upcoming && (lease.lastDay === null || lease.lastDay >= date)
   const range = `${formatDate(lease.firstDay)} – ${lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}`
 
   return (
-    <div className="flex flex-col">
-      <span className="text-ink-muted text-sm leading-6">{range}</span>
-      <div className="flex items-center gap-2">
-        <span
-          className={`leading-6 font-semibold ${current || upcoming ? '' : 'text-ink-muted'}`}
-        >
-          {formatCents(lease.rentCents)}
-          <span className="text-ink-muted font-normal"> / month</span>
+    <button
+      type="button"
+      onClick={onEdit}
+      aria-label={`Edit lease ${range}`}
+      className="focus-visible:outline-brand -m-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-xl p-2 text-left focus-visible:outline-2 active:bg-black/5"
+    >
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="text-ink-muted text-sm leading-6">{range}</span>
+        <div className="flex items-center gap-2">
+          <span
+            className={`leading-6 font-semibold ${current || upcoming ? '' : 'text-ink-muted'}`}
+          >
+            {formatCents(lease.rentCents)}
+            <span className="text-ink-muted font-normal"> / month</span>
+          </span>
+          {current && (
+            <span className="bg-success-soft text-success rounded-full px-2 py-0.5 text-xs font-semibold">
+              Current
+            </span>
+          )}
+          {upcoming && (
+            <span className="bg-line-subtle text-ink-muted rounded-full px-2 py-0.5 text-xs font-semibold">
+              Upcoming
+            </span>
+          )}
+        </div>
+        <span className="text-ink-muted text-sm">
+          Due the {ordinal(lease.dueDay)}
         </span>
-        {current && (
-          <span className="bg-success-soft text-success rounded-full px-2 py-0.5 text-xs font-semibold">
-            Current
-          </span>
-        )}
-        {upcoming && (
-          <span className="bg-line-subtle text-ink-muted rounded-full px-2 py-0.5 text-xs font-semibold">
-            Upcoming
-          </span>
-        )}
       </div>
-      <span className="text-ink-muted text-sm">
-        Due the {ordinal(lease.dueDay)}
-      </span>
-    </div>
+      <ChevronRight
+        aria-hidden
+        className="text-ink-muted size-5 shrink-0"
+        strokeWidth={2.2}
+      />
+    </button>
   )
 }
 

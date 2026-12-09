@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
+import type { Lease } from '../../../worker/api/schemas/leases'
 import { useLeases } from '../../features/leases/api/get-leases'
 import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
+import EditLeaseSheet from '../../features/leases/components/edit-lease-sheet'
 import LeaseTimeline from '../../features/leases/components/lease-timeline'
 import type { LeaseSlot } from '../../features/leases/types/lease-slot'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import LeaseCard from '../../features/tenants/components/lease-card'
+
+type EditedLease = { lease: Lease; previous: Lease | null; next: Lease | null }
 
 export default function LeasesRoute() {
   const { tenantId } = useParams()
@@ -21,6 +25,8 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
   // kept after closing so the sheet doesn't change while it animates out
   const [slot, setSlot] = useState<LeaseSlot | null>(null)
   const [isFillingSlot, setIsFillingSlot] = useState(false)
+  const [edited, setEdited] = useState<EditedLease | null>(null)
+  const [isEditingLease, setIsEditingLease] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -52,6 +58,16 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
             setSlot(next)
             setIsFillingSlot(true)
           }}
+          onEdit={(lease) => {
+            // newest first, so the next lease is the one above
+            const index = leases.data.indexOf(lease)
+            setEdited({
+              lease,
+              previous: leases.data[index + 1] ?? null,
+              next: leases.data[index - 1] ?? null,
+            })
+            setIsEditingLease(true)
+          }}
         />
       )}
       <CreateLeaseSheet
@@ -71,6 +87,14 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
           slot={slot}
           open={isFillingSlot}
           onOpenChange={setIsFillingSlot}
+        />
+      )}
+      {edited && (
+        <EditLeaseSheet
+          tenantId={tenantId}
+          {...edited}
+          open={isEditingLease}
+          onOpenChange={setIsEditingLease}
         />
       )}
     </div>
