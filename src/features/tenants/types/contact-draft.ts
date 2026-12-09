@@ -8,11 +8,19 @@ export const emptyContactDraft: ContactDraft = {
   phone: '',
 }
 
+export const toContactDraft = (
+  contact: TenantContact | null,
+): ContactDraft => ({
+  name: contact?.name ?? '',
+  email: contact?.email ?? '',
+  phone: contact?.phone ?? '',
+})
+
 export const toTenantContact = (draft: ContactDraft) => {
   const contact: TenantContact = {
     name: draft.name.trim() || undefined,
     email: draft.email.trim() || undefined,
-    phone: draft.phone || undefined,
+    phone: draft.phone.trim() || undefined,
   }
   return Object.values(contact).some(Boolean) ? contact : undefined
 }

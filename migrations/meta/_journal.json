@@ -8,6 +8,20 @@
       "when": 1796774599892,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796784997915,
+      "tag": "0001_tenant_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796839225409,
+      "tag": "0002_tenant_deposit",
+      "breakpoints": true
     }
   ]
 }

@@ -17,7 +17,6 @@ export const leaseSchema = schemaWithIds({
   tenantId: prefixedIdSchema('ten'),
   rentCents: z.int().nonnegative(),
   dueDay: z.int().min(1).max(31),
-  depositCents: z.int().nonnegative(),
   firstDay: z.iso.date(),
   lastDay: z.iso.date().nullable(),
   createdAt: z.string(),
@@ -30,7 +29,6 @@ export const createLeaseSchema = leaseSchema
     tenantId: true,
     rentCents: true,
     dueDay: true,
-    depositCents: true,
     firstDay: true,
     lastDay: true,
   })

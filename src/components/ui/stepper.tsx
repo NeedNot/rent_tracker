@@ -1,3 +1,4 @@
+import { Minus, Plus, type LucideIcon } from 'lucide-react'
 import {
   useEffect,
   useLayoutEffect,
@@ -5,7 +6,6 @@ import {
   type ComponentProps,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
 } from 'react'
 
 type StepperProps = {
@@ -81,10 +81,9 @@ export default function Stepper({
       <StepButton
         label={decrementLabel}
         disabled={value <= min}
+        icon={Minus}
         {...holdProps(-1)}
-      >
-        <path d="M5 12h14" />
-      </StepButton>
+      />
       <output
         aria-live="polite"
         className="font-display min-w-15 text-center text-lg font-semibold tabular-nums"
@@ -94,10 +93,9 @@ export default function Stepper({
       <StepButton
         label={incrementLabel}
         disabled={value >= max}
+        icon={Plus}
         {...holdProps(1)}
-      >
-        <path d="M12 5v14M5 12h14" />
-      </StepButton>
+      />
     </div>
   )
 }
@@ -107,10 +105,10 @@ type StepButtonProps = Omit<
   'aria-label' | 'children'
 > & {
   label: string
-  children: ReactNode
+  icon: LucideIcon
 }
 
-function StepButton({ label, children, ...props }: StepButtonProps) {
+function StepButton({ label, icon: Icon, ...props }: StepButtonProps) {
   return (
     <button
       type="button"
@@ -118,17 +116,7 @@ function StepButton({ label, children, ...props }: StepButtonProps) {
       className="border-line focus-visible:outline-brand flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-colors select-none focus-visible:outline-2 active:bg-black/5 disabled:opacity-40"
       {...props}
     >
-      <svg
-        aria-hidden
-        viewBox="0 0 24 24"
-        className="size-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      >
-        {children}
-      </svg>
+      <Icon aria-hidden className="size-5" />
     </button>
   )
 }

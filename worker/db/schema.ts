@@ -64,9 +64,14 @@ export const tenants = sqliteTable(
     name: text().notNull(),
     contact: text({ mode: 'json' }).$type<TenantContact>(),
     rules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
+    notes: text(),
+    depositCents: integer(),
     createdAt: text().notNull().default(nowIso),
   },
-  (t) => [index('tenants_group_id_idx').on(t.groupId)],
+  (t) => [
+    index('tenants_group_id_idx').on(t.groupId),
+    check('tenants_deposit_cents_check', sql`${t.depositCents} >= 0`),
+  ],
 )
 
 export const tenantsPublic = {
@@ -75,6 +80,8 @@ export const tenantsPublic = {
   name: tenants.name,
   contact: tenants.contact,
   rules: tenants.rules,
+  notes: tenants.notes,
+  depositCents: tenants.depositCents,
   createdAt: tenants.createdAt,
 }
 
@@ -88,7 +95,6 @@ export const leases = sqliteTable(
       .references(() => tenants.id, { onDelete: 'restrict' }),
     rentCents: integer().notNull(),
     dueDay: integer().notNull(),
-    depositCents: integer().notNull(),
     firstDay: text().notNull(),
     lastDay: text(),
     // the lease whose creation set this lastDay; no FK so a delete can reopen this lease after the closer is gone
@@ -99,7 +105,6 @@ export const leases = sqliteTable(
     index('leases_closed_by_lease_id_idx').on(t.closedByLeaseId),
     index('leases_tenant_id_first_day_idx').on(t.tenantId, t.firstDay),
     check('leases_rent_cents_check', sql`${t.rentCents} >= 0`),
-    check('leases_deposit_cents_check', sql`${t.depositCents} >= 0`),
     check('leases_due_day_check', sql`${t.dueDay} BETWEEN 1 AND 31`),
     check('leases_first_day_check', isCalendarDate(t.firstDay)),
     check(
@@ -114,7 +119,6 @@ export const leasesPublic = {
   tenantId: leases.tenantId,
   rentCents: leases.rentCents,
   dueDay: leases.dueDay,
-  depositCents: leases.depositCents,
   firstDay: leases.firstDay,
   lastDay: leases.lastDay,
   createdAt: leases.createdAt,
