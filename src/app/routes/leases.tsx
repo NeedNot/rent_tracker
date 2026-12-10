@@ -33,6 +33,11 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
   const { name, contact, today, currentLease, nextLease } = tenant.data
+  // a change follows the newest lease, which may start after the next one
+  const newestLease =
+    currentLease || nextLease
+      ? (leases.data?.[0] ?? nextLease ?? currentLease)
+      : null
 
   return (
     <div className="flex flex-col gap-4 pb-6">
@@ -75,7 +80,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         tenantId={tenantId}
         tenantName={name}
         contactName={contact?.name}
-        lease={nextLease ?? currentLease}
+        lease={newestLease}
         today={today}
         open={isChangingLease}
         onOpenChange={setIsChangingLease}
