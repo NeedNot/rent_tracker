@@ -21,7 +21,7 @@ export default function LeasesRoute() {
 function LeasesPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const leases = useLeases(tenantId)
-  const [isEditing, setIsEditing] = useState(false)
+  const [isChangingLease, setIsChangingLease] = useState(false)
   // kept after closing so the sheet doesn't change while it animates out
   const [slot, setSlot] = useState<LeaseSlot | null>(null)
   const [isFillingSlot, setIsFillingSlot] = useState(false)
@@ -46,8 +46,8 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
       <LeaseCard
         lease={currentLease}
         nextLease={nextLease}
-        onAdd={() => setIsEditing(true)}
-        onChange={() => setIsEditing(true)}
+        onAdd={() => setIsChangingLease(true)}
+        onChange={() => setIsChangingLease(true)}
       />
       {leases.isPending && <p className="text-ink-muted">Loading…</p>}
       {leases.isError && <p className="text-danger">{leases.error.message}</p>}
@@ -77,8 +77,8 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         contactName={contact?.name}
         lease={nextLease ?? currentLease}
         today={today}
-        open={isEditing}
-        onOpenChange={setIsEditing}
+        open={isChangingLease}
+        onOpenChange={setIsChangingLease}
       />
       {slot && (
         <CreateLeaseSheet
