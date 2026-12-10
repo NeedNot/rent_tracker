@@ -55,8 +55,10 @@ export default function EditLeaseSheet({
   const earliestDay =
     previous?.closedByLeaseId === lease.id
       ? addDays(previous.firstDay, 1)
-      : previous?.lastDay && addDays(previous.lastDay, 1)
-  const latestDay = next && addDays(next.firstDay, -1)
+      : previous?.lastDay
+        ? addDays(previous.lastDay, 1)
+        : undefined
+  const latestDay = next ? addDays(next.firstDay, -1) : undefined
 
   const reset = () => {
     updateLease.reset()
@@ -102,8 +104,8 @@ export default function EditLeaseSheet({
             <DateInput
               id={`${ids}-first-day`}
               required
-              min={earliestDay || undefined}
-              max={lastDay || latestDay || undefined}
+              min={earliestDay}
+              max={lastDay || latestDay}
               value={firstDay}
               onChange={(event) => setFirstDay(event.target.value)}
             />
@@ -131,8 +133,8 @@ export default function EditLeaseSheet({
             <DateInput
               id={`${ids}-last-day`}
               required={Boolean(next)}
-              min={firstDay || earliestDay || undefined}
-              max={latestDay || undefined}
+              min={firstDay || earliestDay}
+              max={latestDay}
               value={lastDay}
               onChange={(event) => setLastDay(event.target.value)}
             />

@@ -87,7 +87,7 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Group with that id not found' })
     return c.json(result, 201)
   })
-  // get tenant by id with the lease covering today in the group's time zone and the next one to start, if any
+  // get tenant by id with today's date in the group's time zone, the lease covering it and the next one to start, if any
   .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
     const { db, userId } = c.var
     const { id } = c.req.valid('param')
@@ -127,7 +127,7 @@ const app = new Hono<AppEnv>()
       ) ?? null
     const nextLease =
       tenantLeases.find((lease) => lease.firstDay > date) ?? null
-    return c.json({ ...row.tenant, currentLease, nextLease })
+    return c.json({ ...row.tenant, today: date, currentLease, nextLease })
   })
   // update tenant by id
   .patch(

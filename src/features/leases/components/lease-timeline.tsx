@@ -2,18 +2,15 @@ import { ChevronRight, Plus, TriangleAlert } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import { formatCents } from '../../../utils/currency'
-import {
-  addDays,
-  formatDate,
-  progressBetween,
-  today,
-} from '../../../utils/date'
+import { addDays, formatDate, progressBetween } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { gapBetween, slotBefore, type LeaseSlot } from '../types/lease-slot'
 
 type LeaseTimelineProps = {
   // newest first
   leases: Lease[]
+  // the group's date, which decides the current lease
+  today: string
   onFill: (slot: LeaseSlot) => void
   onEdit: (lease: Lease) => void
 }
@@ -30,11 +27,11 @@ type Stop = {
 
 export default function LeaseTimeline({
   leases,
+  today: date,
   onFill,
   onEdit,
 }: LeaseTimelineProps) {
   const titleId = useId()
-  const date = today()
   const [newest] = leases
   const oldest = leases.at(-1)
 

@@ -32,7 +32,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
-  const { name, contact, currentLease, nextLease } = tenant.data
+  const { name, contact, today, currentLease, nextLease } = tenant.data
 
   return (
     <div className="flex flex-col gap-4 pb-6">
@@ -54,6 +54,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
       {leases.data && (
         <LeaseTimeline
           leases={leases.data}
+          today={today}
           onFill={(next) => {
             setSlot(next)
             setIsFillingSlot(true)
@@ -75,6 +76,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         tenantName={name}
         contactName={contact?.name}
         lease={nextLease ?? currentLease}
+        today={today}
         open={isEditing}
         onOpenChange={setIsEditing}
       />
@@ -84,6 +86,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
           tenantName={name}
           contactName={contact?.name}
           lease={null}
+          today={today}
           slot={slot}
           open={isFillingSlot}
           onOpenChange={setIsFillingSlot}

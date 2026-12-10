@@ -184,6 +184,7 @@ describe('GET /api/tenants/:id', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
       ...tenant,
+      today: expect.any(String),
       currentLease: null,
       nextLease: null,
     })
@@ -219,6 +220,7 @@ describe('GET /api/tenants/:id', () => {
 
     expect(await res.json()).toEqual({
       ...tenant,
+      today: expect.any(String),
       currentLease: current,
       nextLease: next,
     })
@@ -270,6 +272,7 @@ describe('GET /api/tenants/:id', () => {
 
     expect(await res.json()).toEqual({
       ...tenant,
+      today: expect.any(String),
       currentLease: null,
       nextLease: next,
     })
@@ -308,6 +311,7 @@ describe('GET /api/tenants/:id', () => {
 
       expect(await res.json()).toEqual({
         ...tenant,
+        today: expected === 'ending' ? '2020-12-31' : '2021-01-01',
         currentLease: leases[expected],
         nextLease: expected === 'ending' ? leases.starting : null,
       })

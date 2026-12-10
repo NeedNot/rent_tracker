@@ -38,6 +38,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
     rules,
     notes,
     depositCents,
+    today,
     currentLease,
     nextLease,
   } = tenant.data
@@ -89,6 +90,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         tenantName={name}
         contactName={contact?.name}
         lease={null}
+        today={today}
         open={isAddingLease}
         onOpenChange={setIsAddingLease}
       />

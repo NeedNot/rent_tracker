@@ -1,5 +1,5 @@
 import type { Lease } from '../../../../worker/api/schemas/leases'
-import { addDays, today } from '../../../utils/date'
+import { addDays } from '../../../utils/date'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import type { LeaseSlot } from './lease-slot'
 
@@ -19,13 +19,14 @@ export type LeaseDraft = {
 export const earliestChangeDay = (lease: Lease) =>
   addDays(lease.lastDay ?? lease.firstDay, 1)
 
+// today is the group's date, so the draft starts on the day the lease card counts from
 export const toLeaseDraft = (
   lease: Lease | null,
-  now = today(),
+  today: string,
 ): LeaseDraft => {
-  if (!lease) return { rent: '', dueDay: 1, firstDay: now, lastDay: '' }
+  if (!lease) return { rent: '', dueDay: 1, firstDay: today, lastDay: '' }
   const earliest = earliestChangeDay(lease)
-  const firstDay = now > earliest ? now : earliest
+  const firstDay = today > earliest ? today : earliest
   return {
     rent: fromHundredths(lease.rentCents),
     dueDay: lease.dueDay,

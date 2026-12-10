@@ -15,6 +15,8 @@ type CreateLeaseSheetProps = {
   contactName?: string
   // the newest terms, current or scheduled; changing them starts a new lease from the chosen day
   lease: Lease | null
+  // the group's date; a new lease starts here by default
+  today: string
   // set instead of lease to add a lease into the history: before the oldest lease or into a gap
   slot?: LeaseSlot
   open: boolean
@@ -26,13 +28,15 @@ export default function CreateLeaseSheet({
   tenantName,
   contactName,
   lease,
+  today,
   slot,
   open,
   onOpenChange,
 }: CreateLeaseSheetProps) {
   const ids = useId()
   const createLease = useCreateLease(tenantId)
-  const initialDraft = () => (slot ? toSlotDraft(slot) : toLeaseDraft(lease))
+  const initialDraft = () =>
+    slot ? toSlotDraft(slot) : toLeaseDraft(lease, today)
   const [draft, setDraft] = useState(initialDraft)
   const [wasOpen, setWasOpen] = useState(open)
 
