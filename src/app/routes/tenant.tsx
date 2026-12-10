@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { useGroup } from '../../features/groups/api/get-group'
+import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import BalanceCard from '../../features/tenants/components/balance-card'
 import ContactCard from '../../features/tenants/components/contact-card'
@@ -24,13 +25,23 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDetails, setIsEditingDetails] = useState(false)
+  const [isAddingLease, setIsAddingLease] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
 
-  const { groupId, name, contact, rules, notes, depositCents, currentLease } =
-    tenant.data
+  const {
+    groupId,
+    name,
+    contact,
+    rules,
+    notes,
+    depositCents,
+    today,
+    currentLease,
+    nextLease,
+  } = tenant.data
 
   // placeholders until payments and charges exist
   const status: TenantStatus = 'paid'
@@ -47,7 +58,9 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       />
       <LeaseCard
         lease={currentLease}
-        historyTo={`/tenants/${tenantId}/leases`}
+        nextLease={nextLease}
+        manageTo={`/tenants/${tenantId}/leases`}
+        onAdd={() => setIsAddingLease(true)}
       />
       {lateFeeDue && <LateFeePrompt {...lateFeeDue} />}
       <ContactCard contact={contact} onEdit={() => setIsEditingContact(true)} />
@@ -71,6 +84,15 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         notes={notes}
         open={isEditingDetails}
         onOpenChange={setIsEditingDetails}
+      />
+      <CreateLeaseSheet
+        tenantId={tenantId}
+        tenantName={name}
+        contactName={contact?.name}
+        lease={null}
+        today={today}
+        open={isAddingLease}
+        onOpenChange={setIsAddingLease}
       />
     </div>
   )

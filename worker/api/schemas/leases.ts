@@ -20,6 +20,9 @@ export const leaseSchema = schemaWithIds({
   firstDay: z.iso.date(),
   lastDay: z.iso.date().nullable(),
   createdAt: z.string(),
+}).extend({
+  // the lease this one runs until; set while lastDay is the day before that lease's firstDay
+  closedByLeaseId: prefixedIdSchema('lse').nullable(),
 })
 
 export type Lease = z.infer<typeof leaseSchema>

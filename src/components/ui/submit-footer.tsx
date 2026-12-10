@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react'
+
 type SubmitFooterProps = {
   label: string
   pendingLabel: string
-  hint: string
+  hint: ReactNode
   error?: string
   pending: boolean
+  disabled?: boolean
 }
 
 export default function SubmitFooter({
@@ -12,6 +15,7 @@ export default function SubmitFooter({
   hint,
   error,
   pending,
+  disabled = false,
 }: SubmitFooterProps) {
   return (
     <div className="flex flex-col gap-3">
@@ -24,7 +28,7 @@ export default function SubmitFooter({
       )}
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || disabled}
         className="bg-brand focus-visible:outline-brand h-14 rounded-full text-lg font-semibold text-white transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:opacity-60"
       >
         {pending ? pendingLabel : label}

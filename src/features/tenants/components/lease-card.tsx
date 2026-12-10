@@ -1,4 +1,4 @@
-import { History, Plus, RefreshCw } from 'lucide-react'
+import { ChevronRight, Pencil, Plus, RefreshCw } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { Lease } from '../../../../worker/api/schemas/leases'
@@ -8,16 +8,27 @@ import { ordinal } from '../../../utils/ordinal'
 
 type LeaseCardProps = {
   lease: Lease | null
-  historyTo: string
+  nextLease: Lease | null
+  manageTo?: string
+  onAdd: () => void
   onChange?: () => void
+  // the newest lease has an end date, so a change can only follow it
+  renews?: boolean
 }
+
+const actionClassName =
+  'text-brand focus-visible:outline-brand flex h-10 items-center rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5'
 
 export default function LeaseCard({
   lease,
-  historyTo,
+  nextLease,
+  manageTo,
+  onAdd,
   onChange,
+  renews = false,
 }: LeaseCardProps) {
   const titleId = useId()
+  const hasLease = Boolean(lease || nextLease)
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-2">
@@ -28,30 +39,52 @@ export default function LeaseCard({
         >
           Lease
         </h2>
-        <Link
-          to={historyTo}
-          className="text-brand focus-visible:outline-brand -my-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-        >
-          <History aria-hidden className="size-4" strokeWidth={2.2} />
-          History
-        </Link>
-        <button
-          type="button"
-          onClick={onChange}
-          aria-label={lease ? 'Change lease' : 'Add lease'}
-          className="text-brand focus-visible:outline-brand -my-2 -mr-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-        >
-          {lease ? (
-            <RefreshCw aria-hidden className="size-4" strokeWidth={2.2} />
-          ) : (
-            <Plus aria-hidden className="size-4" strokeWidth={2.2} />
+        <div className="-my-2 -mr-2 flex">
+          {manageTo && (
+            <Link
+              to={manageTo}
+              aria-label="Manage leases"
+              className={`${actionClassName} gap-1`}
+            >
+              Manage
+              <ChevronRight
+                aria-hidden
+                className="-mx-0.5 size-4"
+                strokeWidth={2.4}
+              />
+            </Link>
           )}
-          {lease ? 'Change' : 'Add'}
-        </button>
+          {hasLease && onChange && (
+            <button
+              type="button"
+              onClick={onChange}
+              aria-label={renews ? 'Renew lease' : 'Change lease'}
+              className={`${actionClassName} gap-1.5`}
+            >
+              {renews ? (
+                <RefreshCw aria-hidden className="size-4" strokeWidth={2.2} />
+              ) : (
+                <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
+              )}
+              {renews ? 'Renew' : 'Change'}
+            </button>
+          )}
+          {!hasLease && (
+            <button
+              type="button"
+              onClick={onAdd}
+              aria-label="Add lease"
+              className={`${actionClassName} gap-1.5`}
+            >
+              <Plus aria-hidden className="size-4" strokeWidth={2.2} />
+              Add
+            </button>
+          )}
+        </div>
       </div>
-      <div className="rounded-card border-line bg-surface border p-4 tabular-nums">
+      <div className="rounded-card border-line bg-surface flex flex-col gap-3 border p-4 tabular-nums">
         {lease ? (
-          <div className="flex flex-col gap-3">
+          <>
             <div className="flex flex-col gap-1">
               <span className="text-ink-muted text-[13px] font-medium">
                 Current rent
@@ -62,21 +95,37 @@ export default function LeaseCard({
                 </span>
                 <span className="text-ink-muted text-sm">/ month</span>
               </div>
+              {nextLease && <UpcomingLease lease={nextLease} />}
             </div>
             <dl className="border-line-subtle flex justify-between gap-3 border-t pt-3">
               <LeaseStat label="Due" value={`The ${ordinal(lease.dueDay)}`} />
-              <LeaseStat label="Start" value={formatDate(lease.firstDay)} />
+              <LeaseStat label="Since" value={formatDate(lease.firstDay)} />
               <LeaseStat
-                label="End"
+                label="Until"
                 value={lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}
               />
             </dl>
-          </div>
+          </>
         ) : (
-          <p className="text-ink-muted">No current lease.</p>
+          <>
+            <p className="text-ink-muted">No current lease.</p>
+            {nextLease && <UpcomingLease lease={nextLease} />}
+          </>
         )}
       </div>
     </section>
+  )
+}
+
+function UpcomingLease({ lease }: { lease: Lease }) {
+  return (
+    <p className="text-ink-muted text-sm">
+      New rent{' '}
+      <span className="text-ink font-semibold">
+        {formatCents(lease.rentCents)}
+      </span>{' '}
+      from {formatDate(lease.firstDay)}
+    </p>
   )
 }
 

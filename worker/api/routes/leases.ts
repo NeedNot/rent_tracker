@@ -16,7 +16,7 @@ import {
 } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
 import { HTTPException } from 'hono/http-exception'
-import { and, desc, eq, isNull, lt, ne, notExists, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { isCheckError, isLeaseOverlapError } from '../../db/errors.ts'
 
@@ -114,7 +114,7 @@ const app = new Hono<AppEnv>()
       throw new HTTPException(404, { message: 'Tenant with that id not found' })
     return c.json(result, 201)
   })
-  // update a lease's dates; a manual lastDay replaces an automatic close
+  // update a lease's dates; a manual lastDay replaces an automatic close, and a lease it closed keeps ending the day before it
   .patch(
     '/:id',
     zValidator('param', selectLeaseSchema),
@@ -123,7 +123,7 @@ const app = new Hono<AppEnv>()
       const { id } = c.req.valid('param')
       const updates = c.req.valid('json')
       const { db, userId } = c.var
-      const [result] = await db
+      const updateLease = db
         .update(leases)
         .set({
           ...updates,
@@ -131,15 +131,40 @@ const app = new Hono<AppEnv>()
         })
         .where(and(eq(leases.id, id), ownedByUser(userId)))
         .returning(leasesPublic)
-        .catch((err) => {
-          if (isLeaseOverlapError(err))
-            throw new HTTPException(409, { message: overlapMessage })
-          if (isCheckError(err))
-            throw new HTTPException(400, {
-              message: 'lastDay must be on or after firstDay',
-            })
-          throw err
-        })
+      const closedByThis = and(
+        eq(leases.closedByLeaseId, id),
+        ownedByUser(userId),
+      )
+      const previousLastDay =
+        updates.firstDay && sql<string>`date(${updates.firstDay}, '-1 day')`
+      // the closed lease shrinks before and grows after the move so the overlap triggers never see the two meet;
+      // it never shrinks past its own firstDay, so moving onto or before that start fails as an overlap
+      const update = previousLastDay
+        ? db
+            .batch([
+              db
+                .update(leases)
+                .set({
+                  lastDay: sql`MAX(${leases.firstDay}, MIN(${leases.lastDay}, ${previousLastDay}))`,
+                })
+                .where(closedByThis),
+              updateLease,
+              db
+                .update(leases)
+                .set({ lastDay: previousLastDay })
+                .where(closedByThis),
+            ])
+            .then(([, updated]) => updated)
+        : updateLease
+      const [result] = await update.catch((err) => {
+        if (isLeaseOverlapError(err))
+          throw new HTTPException(409, { message: overlapMessage })
+        if (isCheckError(err))
+          throw new HTTPException(400, {
+            message: 'lastDay must be on or after firstDay',
+          })
+        throw err
+      })
 
       if (!result)
         throw new HTTPException(404, {
@@ -148,16 +173,20 @@ const app = new Hono<AppEnv>()
       return c.json(result)
     },
   )
-  // delete a lease, reopening the lease its creation closed unless that would overlap a later lease
+  // delete a lease; a lease it closed now runs until the day before the next remaining lease, or stays open-ended
   .delete('/:id', zValidator('param', selectLeaseSchema), async (c) => {
     const { id } = c.req.valid('param')
     const { db, userId } = c.var
-    // closedByLeaseId has no FK, so this guard keeps the follow-up updates off leases whose closer was not deleted
+    // closedByLeaseId has no FK, so this guard keeps the follow-up update off leases whose closer was not deleted
     const closedByDeleted = and(
       eq(leases.closedByLeaseId, id),
       sql`NOT EXISTS (SELECT 1 FROM ${leases} AS closer WHERE closer.id = ${id})`,
     )
-    const other = alias(leases, 'other')
+    const next = alias(leases, 'next')
+    const later = and(
+      eq(next.tenantId, leases.tenantId),
+      gt(next.firstDay, leases.firstDay),
+    )
     const [[result]] = await db.batch([
       db
         .delete(leases)
@@ -165,25 +194,19 @@ const app = new Hono<AppEnv>()
         .returning({ deletedId: leases.id }),
       db
         .update(leases)
-        .set({ lastDay: null, closedByLeaseId: null })
-        .where(
-          and(
-            closedByDeleted,
-            notExists(
-              db
-                .select({ id: other.id })
-                .from(other)
-                .where(
-                  and(
-                    eq(other.tenantId, leases.tenantId),
-                    ne(other.id, leases.id),
-                    sql`COALESCE(${other.lastDay}, '9999-12-31') >= ${leases.firstDay}`,
-                  ),
-                ),
-            ),
-          ),
-        ),
-      db.update(leases).set({ closedByLeaseId: null }).where(closedByDeleted),
+        .set({
+          lastDay: sql`(${db
+            .select({ day: sql`date(MIN(${next.firstDay}), '-1 day')` })
+            .from(next)
+            .where(later)})`,
+          closedByLeaseId: sql`(${db
+            .select({ id: next.id })
+            .from(next)
+            .where(later)
+            .orderBy(next.firstDay)
+            .limit(1)})`,
+        })
+        .where(closedByDeleted),
     ])
 
     if (!result)

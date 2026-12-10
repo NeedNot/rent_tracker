@@ -182,10 +182,15 @@ describe('GET /api/tenants/:id', () => {
     const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
 
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ ...tenant, currentLease: null })
+    expect(await res.json()).toEqual({
+      ...tenant,
+      today: expect.any(String),
+      currentLease: null,
+      nextLease: null,
+    })
   })
 
-  it('includes the lease covering today', async () => {
+  it('includes the lease covering today and the next one', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
     const terms = { rentCents: 120000, dueDay: 1 }
@@ -206,13 +211,44 @@ describe('GET /api/tenants/:id', () => {
       },
     })
     const current = await currentRes.json()
+    const nextRes = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
+    })
+    const next = await nextRes.json()
+
+    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+
+    expect(await res.json()).toEqual({
+      ...tenant,
+      today: expect.any(String),
+      currentLease: current,
+      nextLease: next,
+    })
+  })
+
+  it('picks the earliest upcoming lease as the next one', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const terms = { rentCents: 120000, dueDay: 1 }
+    const soonRes = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2998-01-01',
+        lastDay: '2998-12-31',
+      },
+    })
+    const soon = await soonRes.json()
     await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
     })
 
     const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
 
-    expect(await res.json()).toEqual({ ...tenant, currentLease: current })
+    expect(await res.json()).toMatchObject({
+      currentLease: null,
+      nextLease: soon,
+    })
   })
 
   it('returns a null currentLease when no lease covers today', async () => {
@@ -227,13 +263,19 @@ describe('GET /api/tenants/:id', () => {
         lastDay: '2020-12-31',
       },
     })
-    await api.leases.$post({
+    const nextRes = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
     })
+    const next = await nextRes.json()
 
     const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
 
-    expect(await res.json()).toEqual({ ...tenant, currentLease: null })
+    expect(await res.json()).toEqual({
+      ...tenant,
+      today: expect.any(String),
+      currentLease: null,
+      nextLease: next,
+    })
   })
 
   // Dec 31 at 5pm in Los Angeles is Jan 1 in UTC; Jan 1 at 5am in Tokyo is Dec 31 in UTC
@@ -269,7 +311,9 @@ describe('GET /api/tenants/:id', () => {
 
       expect(await res.json()).toEqual({
         ...tenant,
+        today: expected === 'ending' ? '2020-12-31' : '2021-01-01',
         currentLease: leases[expected],
+        nextLease: expected === 'ending' ? leases.starting : null,
       })
     },
   )

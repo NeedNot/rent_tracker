@@ -28,6 +28,12 @@ const router = createBrowserRouter([
           Component: (await import('./routes/tenant')).default,
         }),
       },
+      {
+        path: 'tenants/:tenantId/leases',
+        lazy: async () => ({
+          Component: (await import('./routes/leases')).default,
+        }),
+      },
     ],
   },
 ])
