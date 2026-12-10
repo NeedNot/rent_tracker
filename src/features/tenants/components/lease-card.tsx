@@ -14,7 +14,7 @@ type LeaseCardProps = {
   onChange?: () => void
 }
 
-const action =
+const actionClassName =
   'text-brand focus-visible:outline-brand flex h-10 items-center rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5'
 
 export default function LeaseCard({
@@ -41,7 +41,7 @@ export default function LeaseCard({
             <Link
               to={manageTo}
               aria-label="Manage leases"
-              className={`${action} gap-1`}
+              className={`${actionClassName} gap-1`}
             >
               Manage
               <ChevronRight
@@ -56,7 +56,7 @@ export default function LeaseCard({
               type="button"
               onClick={onChange}
               aria-label="Change lease"
-              className={`${action} gap-1.5`}
+              className={`${actionClassName} gap-1.5`}
             >
               <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
               Change
@@ -67,7 +67,7 @@ export default function LeaseCard({
               type="button"
               onClick={onAdd}
               aria-label="Add lease"
-              className={`${action} gap-1.5`}
+              className={`${actionClassName} gap-1.5`}
             >
               <Plus aria-hidden className="size-4" strokeWidth={2.2} />
               Add

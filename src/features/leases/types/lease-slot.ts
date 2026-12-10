@@ -16,7 +16,10 @@ export const slotBefore = (oldest: Lease): LeaseSlot => ({
   next: oldest,
 })
 
-export const gapBetween = (previous: Lease, next: Lease): LeaseSlot | null => {
+export const gapBetween = (
+  previous: Lease,
+  next: Lease,
+): (LeaseSlot & { firstDay: string }) | null => {
   if (!previous.lastDay) return null
   const firstDay = addDays(previous.lastDay, 1)
   if (firstDay >= next.firstDay) return null

@@ -45,7 +45,7 @@ export default function LeaseTimeline({
     }
     const older = leases[index + 1]
     const gap = older && gapBetween(older, lease)
-    if (!gap?.firstDay) return [leaseStop]
+    if (!gap) return [leaseStop]
     return [
       leaseStop,
       {
@@ -129,13 +129,13 @@ export default function LeaseTimeline({
   )
 }
 
-// time runs upward, so the line below a stop fills from the older stop up toward it; the oldest stop gets a dashed line to the add button
 const markerClassNames: Record<Marker, string> = {
   reached: 'border-brand bg-brand',
   pending: 'border-line bg-surface',
   gap: 'border-warning-dot bg-surface',
 }
 
+// time runs upward, so the line below a stop fills from the older stop up toward it; the oldest stop gets a dashed line to the add button
 function Rail({
   marker,
   progress,

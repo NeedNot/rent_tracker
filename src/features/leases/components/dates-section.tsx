@@ -1,4 +1,3 @@
-import { X } from 'lucide-react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import DateInput from '../../../components/ui/date-input'
 import FormSection, {
@@ -7,6 +6,7 @@ import FormSection, {
 import { formatDate } from '../../../utils/date'
 import { earliestChangeDay, type LeaseDraft } from '../types/lease-draft'
 import type { LeaseSlot } from '../types/lease-slot'
+import ClearDateButton from './clear-date-button'
 import FieldLabel from './field-label'
 
 type DatesSectionProps = {
@@ -68,14 +68,10 @@ export default function DatesSection({
           }
         />
         {value.lastDay && (
-          <button
-            type="button"
-            aria-label="Clear until date"
-            onClick={() => update({ lastDay: '' })}
-            className="focus-visible:outline-brand -mx-1 flex size-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
-          >
-            <X aria-hidden className="text-ink-muted size-5" />
-          </button>
+          <ClearDateButton
+            label="Clear until date"
+            onClear={() => update({ lastDay: '' })}
+          />
         )}
         <DateInput
           id={`${id}-last-day`}

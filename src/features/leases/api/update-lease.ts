@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
+import { invalidateLeases } from './get-leases'
 
 type UpdateLeaseInput = InferRequestType<
   (typeof client.api.leases)[':id']['$patch']
@@ -22,10 +23,6 @@ export const useUpdateLease = (tenantId: string) => {
   return useMutation({
     mutationFn: ({ id, ...input }: UpdateLeaseInput & { id: string }) =>
       updateLease(id, input),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tenants', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['leases', { tenantId }] }),
-      ]),
+    onSuccess: () => invalidateLeases(queryClient, tenantId),
   })
 }

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
 import client from '../../../lib/api'
 
 const getLeases = async (tenantId: string) => {
@@ -15,3 +15,9 @@ export const useLeases = (tenantId: string) => {
     queryFn: () => getLeases(tenantId),
   })
 }
+
+export const invalidateLeases = (queryClient: QueryClient, tenantId: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['tenants', tenantId] }),
+    queryClient.invalidateQueries({ queryKey: ['leases', { tenantId }] }),
+  ])

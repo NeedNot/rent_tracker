@@ -1,4 +1,3 @@
-import { X } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import BottomSheet from '../../../components/ui/bottom-sheet'
@@ -13,6 +12,7 @@ import { addDays, formatDate } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { useDeleteLease } from '../api/delete-lease'
 import { useUpdateLease } from '../api/update-lease'
+import ClearDateButton from './clear-date-button'
 import FieldLabel from './field-label'
 
 type EditLeaseSheetProps = {
@@ -121,14 +121,10 @@ export default function EditLeaseSheet({
               }
             />
             {lastDay && !next && (
-              <button
-                type="button"
-                aria-label="Clear until date"
-                onClick={() => setLastDay('')}
-                className="focus-visible:outline-brand -mx-1 flex size-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
-              >
-                <X aria-hidden className="text-ink-muted size-5" />
-              </button>
+              <ClearDateButton
+                label="Clear until date"
+                onClear={() => setLastDay('')}
+              />
             )}
             <DateInput
               id={`${ids}-last-day`}

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
+import { invalidateLeases } from './get-leases'
 
 type CreateLeaseInput = InferRequestType<typeof client.api.leases.$post>['json']
 
@@ -16,10 +17,6 @@ export const useCreateLease = (tenantId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createLease,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tenants', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['leases', { tenantId }] }),
-      ]),
+    onSuccess: () => invalidateLeases(queryClient, tenantId),
   })
 }
