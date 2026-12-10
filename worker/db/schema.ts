@@ -121,5 +121,6 @@ export const leasesPublic = {
   dueDay: leases.dueDay,
   firstDay: leases.firstDay,
   lastDay: leases.lastDay,
+  closedByLeaseId: leases.closedByLeaseId,
   createdAt: leases.createdAt,
 }

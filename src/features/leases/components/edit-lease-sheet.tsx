@@ -51,7 +51,11 @@ export default function EditLeaseSheet({
   }
 
   // the overlap triggers allow only the newest lease to be ongoing, so a lease with a next one needs an end date
-  const earliestDay = previous?.lastDay && addDays(previous.lastDay, 1)
+  // a previous lease this one closed moves its end along, so it only has to keep its first day
+  const earliestDay =
+    previous?.closedByLeaseId === lease.id
+      ? addDays(previous.firstDay, 1)
+      : previous?.lastDay && addDays(previous.lastDay, 1)
   const latestDay = next && addDays(next.firstDay, -1)
 
   const reset = () => {

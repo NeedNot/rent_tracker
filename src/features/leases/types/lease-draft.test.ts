@@ -15,6 +15,7 @@ const lease: Lease = {
   dueDay: 5,
   firstDay: '2026-01-01',
   lastDay: null,
+  closedByLeaseId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 }
 
