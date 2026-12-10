@@ -39,6 +39,18 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
       ? (leases.data?.[0] ?? nextLease ?? currentLease)
       : null
 
+  const editLease = (lease: Lease) => {
+    if (!leases.data) return
+    // newest first, so the next lease is the one above
+    const index = leases.data.indexOf(lease)
+    setEdited({
+      lease,
+      previous: leases.data[index + 1] ?? null,
+      next: leases.data[index - 1] ?? null,
+    })
+    setIsEditingLease(true)
+  }
+
   return (
     <div className="flex flex-col gap-4 pb-6">
       <AppBar
@@ -53,6 +65,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         nextLease={nextLease}
         onAdd={() => setIsChangingLease(true)}
         onChange={() => setIsChangingLease(true)}
+        renews={Boolean(newestLease?.lastDay)}
       />
       {leases.isPending && <p className="text-ink-muted">Loading…</p>}
       {leases.isError && <p className="text-danger">{leases.error.message}</p>}
@@ -64,16 +77,7 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
             setSlot(next)
             setIsFillingSlot(true)
           }}
-          onEdit={(lease) => {
-            // newest first, so the next lease is the one above
-            const index = leases.data.indexOf(lease)
-            setEdited({
-              lease,
-              previous: leases.data[index + 1] ?? null,
-              next: leases.data[index - 1] ?? null,
-            })
-            setIsEditingLease(true)
-          }}
+          onEdit={editLease}
         />
       )}
       <CreateLeaseSheet
@@ -84,6 +88,9 @@ function LeasesPage({ tenantId }: { tenantId: string }) {
         today={today}
         open={isChangingLease}
         onOpenChange={setIsChangingLease}
+        onEditLease={
+          leases.data && newestLease ? () => editLease(newestLease) : undefined
+        }
       />
       {slot && (
         <CreateLeaseSheet

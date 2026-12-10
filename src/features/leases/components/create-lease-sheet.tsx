@@ -3,6 +3,7 @@ import type { Lease } from '../../../../worker/api/schemas/leases'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { formatDate } from '../../../utils/date'
+import { toHundredths } from '../../../utils/hundredths'
 import { useCreateLease } from '../api/create-lease'
 import { toLeaseDraft, toLeaseTerms, toSlotDraft } from '../types/lease-draft'
 import type { LeaseSlot } from '../types/lease-slot'
@@ -21,6 +22,8 @@ type CreateLeaseSheetProps = {
   slot?: LeaseSlot
   open: boolean
   onOpenChange: (open: boolean) => void
+  // opens the edit sheet for lease, where an end date belongs
+  onEditLease?: () => void
 }
 
 export default function CreateLeaseSheet({
@@ -32,6 +35,7 @@ export default function CreateLeaseSheet({
   slot,
   open,
   onOpenChange,
+  onEditLease,
 }: CreateLeaseSheetProps) {
   const ids = useId()
   const createLease = useCreateLease(tenantId)
@@ -50,16 +54,58 @@ export default function CreateLeaseSheet({
     createLease.reset()
   }
 
+  // the API only closes an ongoing lease, so one with an end date can only be renewed after it ends
+  const renews = Boolean(lease?.lastDay)
+  const sameTerms =
+    lease !== null &&
+    toHundredths(draft.rent) === lease.rentCents &&
+    draft.dueDay === lease.dueDay
+  // the same terms on an ongoing lease would only split it in two
+  const unchanged = sameTerms && !renews
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    const terms = toLeaseTerms(draft)
-    const unchanged =
-      lease &&
-      terms.rentCents === lease.rentCents &&
-      terms.dueDay === lease.dueDay &&
-      terms.lastDay === lease.lastDay
-    if (unchanged) return close()
-    createLease.mutate({ tenantId, ...terms }, { onSuccess: close })
+    if (unchanged) return
+    createLease.mutate(
+      { tenantId, ...toLeaseTerms(draft) },
+      { onSuccess: close },
+    )
+  }
+
+  const hint = () => {
+    if (slot) return slotHint(slot)
+    if (!lease) return 'You can change the terms later.'
+    if (unchanged && draft.lastDay)
+      return (
+        <>
+          Same terms as now. To end this lease,{' '}
+          {onEditLease ? (
+            <button
+              type="button"
+              onClick={() => {
+                close()
+                onEditLease()
+              }}
+              className="text-brand font-semibold underline underline-offset-2"
+            >
+              edit it
+            </button>
+          ) : (
+            'edit it'
+          )}{' '}
+          instead.
+        </>
+      )
+    if (unchanged) return 'Change the rent or due day to start new terms.'
+    if (!draft.firstDay)
+      return renews
+        ? 'Pick the day the renewal starts.'
+        : 'Pick the day the changes apply.'
+    if (renews && sameTerms)
+      return `Continues on the same terms from ${formatDate(draft.firstDay)}.`
+    return renews
+      ? `New terms start ${formatDate(draft.firstDay)}.`
+      : `Changes apply from ${formatDate(draft.firstDay)}.`
   }
 
   return (
@@ -87,21 +133,16 @@ export default function CreateLeaseSheet({
           slot={slot}
         />
         <SubmitFooter
-          label={lease ? 'Save changes' : 'Add lease'}
-          pendingLabel={lease ? 'Saving…' : 'Adding…'}
-          hint={
-            lease && draft.firstDay
-              ? `Changes apply from ${formatDate(draft.firstDay)}.`
-              : slot
-                ? slotHint(slot)
-                : 'You can change the terms later.'
-          }
+          label={renews ? 'Renew lease' : lease ? 'Save changes' : 'Add lease'}
+          pendingLabel={renews ? 'Renewing…' : lease ? 'Saving…' : 'Adding…'}
+          hint={hint()}
           error={
             createLease.isError
               ? "Couldn't save the lease. Check that it doesn't overlap another lease."
               : undefined
           }
           pending={createLease.isPending}
+          disabled={unchanged}
         />
       </form>
     </BottomSheet>
@@ -109,7 +150,7 @@ export default function CreateLeaseSheet({
 }
 
 const title = (lease: Lease | null, slot: LeaseSlot | undefined) => {
-  if (lease) return 'Change lease'
+  if (lease) return lease.lastDay ? 'Renew lease' : 'Change lease'
   if (!slot) return 'New lease'
   return slot.firstDay ? 'Fill gap' : 'Earlier lease'
 }

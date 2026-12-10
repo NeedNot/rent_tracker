@@ -26,7 +26,6 @@ export default function DatesSection({
 }: DatesSectionProps) {
   const update = (changes: Partial<LeaseDraft>) =>
     onChange({ ...value, ...changes })
-  const lastDayChanged = lease && (value.lastDay || null) !== lease.lastDay
   const earliestDay = lease
     ? earliestChangeDay(lease)
     : (slot?.firstDay ?? undefined)
@@ -37,8 +36,14 @@ export default function DatesSection({
       <div className={`${formRowClassName} flex items-center gap-3`}>
         <FieldLabel
           htmlFor={`${id}-first-day`}
-          label={lease ? 'Takes effect' : 'Start'}
-          note={lease ? 'Earlier months keep the old terms' : undefined}
+          label={lease && !lease.lastDay ? 'Takes effect' : 'Start'}
+          note={
+            lease
+              ? lease.lastDay
+                ? `Current lease ends ${formatDate(lease.lastDay)}`
+                : 'Earlier months keep the old terms'
+              : undefined
+          }
         />
         <DateInput
           id={`${id}-first-day`}
@@ -58,13 +63,6 @@ export default function DatesSection({
             latestDay
               ? `Leave empty to end ${formatDate(latestDay)}`
               : 'Leave empty if ongoing'
-          }
-          previous={
-            lastDayChanged
-              ? lease.lastDay
-                ? formatDate(lease.lastDay)
-                : 'ongoing'
-              : undefined
           }
         />
         {value.lastDay && (

@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil, Plus } from 'lucide-react'
+import { ChevronRight, Pencil, Plus, RefreshCw } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { Lease } from '../../../../worker/api/schemas/leases'
@@ -12,6 +12,8 @@ type LeaseCardProps = {
   manageTo?: string
   onAdd: () => void
   onChange?: () => void
+  // the newest lease has an end date, so a change can only follow it
+  renews?: boolean
 }
 
 const actionClassName =
@@ -23,6 +25,7 @@ export default function LeaseCard({
   manageTo,
   onAdd,
   onChange,
+  renews = false,
 }: LeaseCardProps) {
   const titleId = useId()
   const hasLease = Boolean(lease || nextLease)
@@ -55,11 +58,15 @@ export default function LeaseCard({
             <button
               type="button"
               onClick={onChange}
-              aria-label="Change lease"
+              aria-label={renews ? 'Renew lease' : 'Change lease'}
               className={`${actionClassName} gap-1.5`}
             >
-              <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
-              Change
+              {renews ? (
+                <RefreshCw aria-hidden className="size-4" strokeWidth={2.2} />
+              ) : (
+                <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
+              )}
+              {renews ? 'Renew' : 'Change'}
             </button>
           )}
           {!hasLease && (
