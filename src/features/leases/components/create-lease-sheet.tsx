@@ -5,7 +5,12 @@ import SubmitFooter from '../../../components/ui/submit-footer'
 import { formatDate } from '../../../utils/date'
 import { toHundredths } from '../../../utils/hundredths'
 import { useCreateLease } from '../api/create-lease'
-import { toLeaseDraft, toLeaseTerms, toSlotDraft } from '../types/lease-draft'
+import {
+  earliestChangeDay,
+  toLeaseDraft,
+  toLeaseTerms,
+  toSlotDraft,
+} from '../types/lease-draft'
 import type { LeaseSlot } from '../types/lease-slot'
 import DatesSection from './dates-section'
 import RentSection from './rent-section'
@@ -128,9 +133,24 @@ export default function CreateLeaseSheet({
         <DatesSection
           id={`${ids}-dates`}
           value={draft}
-          onChange={setDraft}
-          lease={lease}
-          slot={slot}
+          onChange={(changes) => setDraft({ ...draft, ...changes })}
+          earliestDay={
+            lease ? earliestChangeDay(lease) : (slot?.firstDay ?? undefined)
+          }
+          latestDay={slot?.lastDay}
+          startLabel={lease && !lease.lastDay ? 'Takes effect' : 'Start'}
+          startNote={
+            lease
+              ? lease.lastDay
+                ? `Current lease ends ${formatDate(lease.lastDay)}`
+                : 'Earlier months keep the old terms'
+              : undefined
+          }
+          untilNote={
+            slot
+              ? `Leave empty to end ${formatDate(slot.lastDay)}`
+              : 'Leave empty if ongoing'
+          }
         />
         <SubmitFooter
           label={renews ? 'Renew lease' : lease ? 'Save changes' : 'Add lease'}

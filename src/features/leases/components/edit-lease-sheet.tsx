@@ -1,10 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import BottomSheet from '../../../components/ui/bottom-sheet'
-import DateInput from '../../../components/ui/date-input'
-import FormSection, {
-  formRowClassName,
-} from '../../../components/ui/form-section'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { changedFields } from '../../../utils/changed-fields'
 import { formatCents } from '../../../utils/currency'
@@ -12,8 +8,7 @@ import { addDays, formatDate } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { useDeleteLease } from '../api/delete-lease'
 import { useUpdateLease } from '../api/update-lease'
-import ClearDateButton from './clear-date-button'
-import FieldLabel from './field-label'
+import DatesSection, { type LeaseDates } from './dates-section'
 
 type EditLeaseSheetProps = {
   tenantId: string
@@ -24,6 +19,11 @@ type EditLeaseSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
+
+const toDates = (lease: Lease): LeaseDates => ({
+  firstDay: lease.firstDay,
+  lastDay: lease.lastDay ?? '',
+})
 
 export default function EditLeaseSheet({
   tenantId,
@@ -36,16 +36,14 @@ export default function EditLeaseSheet({
   const ids = useId()
   const updateLease = useUpdateLease(tenantId)
   const deleteLease = useDeleteLease(tenantId)
-  const [firstDay, setFirstDay] = useState(lease.firstDay)
-  const [lastDay, setLastDay] = useState(lease.lastDay ?? '')
+  const [dates, setDates] = useState<LeaseDates>(() => toDates(lease))
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [wasOpen, setWasOpen] = useState(open)
 
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) {
-      setFirstDay(lease.firstDay)
-      setLastDay(lease.lastDay ?? '')
+      setDates(toDates(lease))
       setIsConfirmingDelete(false)
     }
   }
@@ -75,7 +73,7 @@ export default function EditLeaseSheet({
     // a sent lastDay drops the link that lets deleting the next lease reopen this one, so only changes go
     const changes = changedFields(
       { firstDay: lease.firstDay, lastDay: lease.lastDay },
-      { firstDay, lastDay: lastDay || null },
+      { firstDay: dates.firstDay, lastDay: dates.lastDay || null },
     )
     if (Object.keys(changes).length === 0) return close()
     updateLease.mutate({ id: lease.id, ...changes }, { onSuccess: close })
@@ -92,50 +90,22 @@ export default function EditLeaseSheet({
       subtitle={`${formatCents(lease.rentCents)} / month · Due the ${ordinal(lease.dueDay)}`}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <FormSection id={`${ids}-dates`} title="Dates">
-          <div className={`${formRowClassName} flex items-center gap-3`}>
-            <FieldLabel
-              htmlFor={`${ids}-first-day`}
-              label="Start"
-              note={
-                earliestDay ? `${formatDate(earliestDay)} or later` : undefined
-              }
-            />
-            <DateInput
-              id={`${ids}-first-day`}
-              required
-              min={earliestDay}
-              max={lastDay || latestDay}
-              value={firstDay}
-              onChange={(event) => setFirstDay(event.target.value)}
-            />
-          </div>
-          <div className={`${formRowClassName} flex items-center gap-3`}>
-            <FieldLabel
-              htmlFor={`${ids}-last-day`}
-              label="Until"
-              note={
-                latestDay
-                  ? `${formatDate(latestDay)} or earlier`
-                  : 'Leave empty if ongoing'
-              }
-            />
-            {lastDay && !next && (
-              <ClearDateButton
-                label="Clear until date"
-                onClear={() => setLastDay('')}
-              />
-            )}
-            <DateInput
-              id={`${ids}-last-day`}
-              required={Boolean(next)}
-              min={firstDay || earliestDay}
-              max={latestDay}
-              value={lastDay}
-              onChange={(event) => setLastDay(event.target.value)}
-            />
-          </div>
-        </FormSection>
+        <DatesSection
+          id={`${ids}-dates`}
+          value={dates}
+          onChange={(changes) => setDates({ ...dates, ...changes })}
+          earliestDay={earliestDay}
+          latestDay={latestDay}
+          startNote={
+            earliestDay ? `${formatDate(earliestDay)} or later` : undefined
+          }
+          untilNote={
+            latestDay
+              ? `${formatDate(latestDay)} or earlier`
+              : 'Leave empty if ongoing'
+          }
+          untilRequired={Boolean(next)}
+        />
         <SubmitFooter
           label="Save dates"
           pendingLabel="Saving…"

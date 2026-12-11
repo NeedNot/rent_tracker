@@ -1,82 +1,71 @@
-import type { Lease } from '../../../../worker/api/schemas/leases'
 import DateInput from '../../../components/ui/date-input'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
-import { formatDate } from '../../../utils/date'
-import { earliestChangeDay, type LeaseDraft } from '../types/lease-draft'
-import type { LeaseSlot } from '../types/lease-slot'
 import ClearDateButton from './clear-date-button'
 import FieldLabel from './field-label'
 
+export type LeaseDates = {
+  firstDay: string
+  lastDay: string
+}
+
 type DatesSectionProps = {
   id: string
-  value: LeaseDraft
-  onChange: (value: LeaseDraft) => void
-  lease: Lease | null
-  slot?: LeaseSlot
+  value: LeaseDates
+  onChange: (changes: Partial<LeaseDates>) => void
+  earliestDay?: string
+  latestDay?: string
+  startLabel?: string
+  startNote?: string
+  untilNote: string
+  untilRequired?: boolean
 }
 
 export default function DatesSection({
   id,
   value,
   onChange,
-  lease,
-  slot,
+  earliestDay,
+  latestDay,
+  startLabel = 'Start',
+  startNote,
+  untilNote,
+  untilRequired = false,
 }: DatesSectionProps) {
-  const update = (changes: Partial<LeaseDraft>) =>
-    onChange({ ...value, ...changes })
-  const earliestDay = lease
-    ? earliestChangeDay(lease)
-    : (slot?.firstDay ?? undefined)
-  const latestDay = slot?.lastDay
-
   return (
     <FormSection id={id} title="Dates">
       <div className={`${formRowClassName} flex items-center gap-3`}>
         <FieldLabel
           htmlFor={`${id}-first-day`}
-          label={lease && !lease.lastDay ? 'Takes effect' : 'Start'}
-          note={
-            lease
-              ? lease.lastDay
-                ? `Current lease ends ${formatDate(lease.lastDay)}`
-                : 'Earlier months keep the old terms'
-              : undefined
-          }
+          label={startLabel}
+          note={startNote}
         />
         <DateInput
           id={`${id}-first-day`}
           required
           min={earliestDay}
-          max={latestDay}
+          max={value.lastDay || latestDay}
           value={value.firstDay}
-          onChange={(event) => update({ firstDay: event.target.value })}
+          onChange={(event) => onChange({ firstDay: event.target.value })}
         />
       </div>
 
       <div className={`${formRowClassName} flex items-center gap-3`}>
-        <FieldLabel
-          htmlFor={`${id}-last-day`}
-          label="Until"
-          note={
-            latestDay
-              ? `Leave empty to end ${formatDate(latestDay)}`
-              : 'Leave empty if ongoing'
-          }
-        />
-        {value.lastDay && (
+        <FieldLabel htmlFor={`${id}-last-day`} label="Until" note={untilNote} />
+        {value.lastDay && !untilRequired && (
           <ClearDateButton
             label="Clear until date"
-            onClear={() => update({ lastDay: '' })}
+            onClear={() => onChange({ lastDay: '' })}
           />
         )}
         <DateInput
           id={`${id}-last-day`}
+          required={untilRequired}
           min={value.firstDay || earliestDay}
           max={latestDay}
           value={value.lastDay}
-          onChange={(event) => update({ lastDay: event.target.value })}
+          onChange={(event) => onChange({ lastDay: event.target.value })}
         />
       </div>
     </FormSection>
