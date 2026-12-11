@@ -18,6 +18,7 @@ type ContactCardProps = {
 export default function ContactCard({ contact, onEdit }: ContactCardProps) {
   const { name, email, phone } = contact ?? {}
   const isEmpty = !name && !email && !phone
+  const digits = phone?.replace(/\D/g, '')
   const titleId = useId()
 
   return (
@@ -67,12 +68,12 @@ export default function ContactCard({ contact, onEdit }: ContactCardProps) {
             value={formatPhone(phone)}
             actions={[
               {
-                href: `sms:${phone.replace(/\D/g, '')}`,
+                href: `sms:${digits}`,
                 label: 'Message',
                 icon: MessageCircle,
               },
               {
-                href: `tel:${phone.replace(/\D/g, '')}`,
+                href: `tel:${digits}`,
                 label: 'Call',
                 icon: Phone,
               },

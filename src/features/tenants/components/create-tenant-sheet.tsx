@@ -4,8 +4,8 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { useCreateTenant } from '../api/create-tenant'
-import { toHundredths } from '../../../utils/hundredths'
 import { emptyContactDraft, toTenantContact } from '../types/contact-draft'
+import { toDepositCents } from '../types/deposit-draft'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import ContactSection from './contact-section'
 import DepositSection from './deposit-section'
@@ -51,7 +51,7 @@ export default function CreateTenantSheet({
         rules: toTenantRules(rules),
         contact: toTenantContact(contact),
         notes: notes.trim() || undefined,
-        depositCents: deposit ? toHundredths(deposit) : undefined,
+        depositCents: toDepositCents(deposit),
       },
       {
         onSuccess: () => {

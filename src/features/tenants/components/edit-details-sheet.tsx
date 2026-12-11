@@ -4,8 +4,8 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { changedFields } from '../../../utils/changed-fields'
-import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import { useUpdateTenant } from '../api/update-tenant'
+import { toDepositCents, toDepositDraft } from '../types/deposit-draft'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import DepositSection from './deposit-section'
 import NotesSection from './notes-section'
@@ -20,9 +20,6 @@ type EditDetailsSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
-
-const toDepositDraft = (depositCents: number | null) =>
-  depositCents === null ? '' : fromHundredths(depositCents)
 
 export default function EditDetailsSheet({
   tenantId,
@@ -57,7 +54,7 @@ export default function EditDetailsSheet({
       { name, depositCents, rules, notes },
       {
         name: nameDraft.trim(),
-        depositCents: deposit ? toHundredths(deposit) : null,
+        depositCents: toDepositCents(deposit),
         rules: toTenantRules(rulesDraft),
         notes: notesDraft.trim() || null,
       },

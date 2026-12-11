@@ -181,6 +181,7 @@ const app = new Hono<AppEnv>()
     const closedByDeleted = and(
       eq(leases.closedByLeaseId, id),
       sql`NOT EXISTS (SELECT 1 FROM ${leases} AS closer WHERE closer.id = ${id})`,
+      ownedByUser(userId),
     )
     const next = alias(leases, 'next')
     const later = and(
