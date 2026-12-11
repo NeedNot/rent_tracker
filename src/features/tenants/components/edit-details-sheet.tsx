@@ -3,8 +3,7 @@ import type { TenantRules } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
-import { changedFields } from '../../../utils/changed-fields'
-import { useUpdateTenant } from '../api/update-tenant'
+import { useTenantEditSheet } from '../hooks/use-tenant-edit-sheet'
 import { toDepositCents, toDepositDraft } from '../types/deposit-draft'
 import { toRulesDraft, toTenantRules } from '../types/rules-draft'
 import DepositSection from './deposit-section'
@@ -31,26 +30,25 @@ export default function EditDetailsSheet({
   onOpenChange,
 }: EditDetailsSheetProps) {
   const ids = useId()
-  const updateTenant = useUpdateTenant(tenantId)
   const [nameDraft, setNameDraft] = useState(name)
   const [deposit, setDeposit] = useState(() => toDepositDraft(depositCents))
   const [rulesDraft, setRulesDraft] = useState(() => toRulesDraft(rules))
   const [notesDraft, setNotesDraft] = useState(notes ?? '')
-  const [wasOpen, setWasOpen] = useState(open)
-
-  if (open !== wasOpen) {
-    setWasOpen(open)
-    if (open) {
+  const sheet = useTenantEditSheet({
+    tenantId,
+    open,
+    onOpenChange,
+    onOpen: () => {
       setNameDraft(name)
       setDeposit(toDepositDraft(depositCents))
       setRulesDraft(toRulesDraft(rules))
       setNotesDraft(notes ?? '')
-    }
-  }
+    },
+  })
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    const changes = changedFields(
+    sheet.save(
       { name, depositCents, rules, notes },
       {
         name: nameDraft.trim(),
@@ -59,21 +57,12 @@ export default function EditDetailsSheet({
         notes: notesDraft.trim() || null,
       },
     )
-    if (Object.keys(changes).length === 0) {
-      onOpenChange(false)
-      updateTenant.reset()
-      return
-    }
-    updateTenant.mutate(changes, { onSuccess: () => onOpenChange(false) })
   }
 
   return (
     <BottomSheet
       open={open}
-      onOpenChange={(next) => {
-        onOpenChange(next)
-        if (!next) updateTenant.reset()
-      }}
+      onOpenChange={sheet.handleOpenChange}
       title="Edit details"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
@@ -106,11 +95,9 @@ export default function EditDetailsSheet({
           pendingLabel="Saving…"
           hint="Clear deposit or notes to remove them."
           error={
-            updateTenant.isError
-              ? "Couldn't save the details. Try again."
-              : undefined
+            sheet.isError ? "Couldn't save the details. Try again." : undefined
           }
-          pending={updateTenant.isPending}
+          pending={sheet.isPending}
         />
       </form>
     </BottomSheet>

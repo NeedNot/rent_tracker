@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
 
-type UpdateTenantInput = InferRequestType<
+export type UpdateTenantInput = InferRequestType<
   (typeof client.api.tenants)[':id']['$patch']
 >['json']
 

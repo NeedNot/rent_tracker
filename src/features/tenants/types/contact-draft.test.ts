@@ -23,9 +23,11 @@ describe('toTenantContact', () => {
   })
 
   it('drops a whitespace-only phone', () => {
-    expect(
-      toTenantContact({ name: 'Ada', email: '', phone: '   ' }),
-    ).toEqual({ name: 'Ada', email: undefined, phone: undefined })
+    expect(toTenantContact({ name: 'Ada', email: '', phone: '   ' })).toEqual({
+      name: 'Ada',
+      email: undefined,
+      phone: undefined,
+    })
   })
 
   it('keeps a contact with only a phone', () => {
