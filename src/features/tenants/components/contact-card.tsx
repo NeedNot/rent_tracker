@@ -6,8 +6,10 @@ import {
   Plus,
   type LucideIcon,
 } from 'lucide-react'
-import { useId } from 'react'
 import type { TenantContact } from '../../../../worker/db/schema'
+import CardSection, {
+  CardActionButton,
+} from '../../../components/ui/card-section'
 import { formatPhone } from '../../../utils/phone'
 
 type ContactCardProps = {
@@ -19,31 +21,19 @@ export default function ContactCard({ contact, onEdit }: ContactCardProps) {
   const { name, email, phone } = contact ?? {}
   const isEmpty = !name && !email && !phone
   const digits = phone?.replace(/\D/g, '')
-  const titleId = useId()
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between px-1">
-        <h2
-          id={titleId}
-          className="text-ink-muted text-xs font-semibold tracking-[0.8px] uppercase"
-        >
-          Contact
-        </h2>
-        <button
-          type="button"
+    <CardSection
+      title="Contact"
+      actions={
+        <CardActionButton
+          icon={isEmpty ? Plus : Pencil}
+          label={isEmpty ? 'Add' : 'Edit'}
+          ariaLabel={isEmpty ? 'Add contact' : 'Edit contact'}
           onClick={onEdit}
-          aria-label={isEmpty ? 'Add contact' : 'Edit contact'}
-          className="text-brand focus-visible:outline-brand -my-2 -mr-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-        >
-          {isEmpty ? (
-            <Plus aria-hidden className="size-4" strokeWidth={2.2} />
-          ) : (
-            <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
-          )}
-          {isEmpty ? 'Add' : 'Edit'}
-        </button>
-      </div>
+        />
+      }
+    >
       <div className="rounded-card border-line bg-surface divide-line-subtle divide-y overflow-hidden border">
         {isEmpty && (
           <p className="text-ink-muted px-4 py-4">No contact info yet.</p>
@@ -81,7 +71,7 @@ export default function ContactCard({ contact, onEdit }: ContactCardProps) {
           />
         )}
       </div>
-    </section>
+    </CardSection>
   )
 }
 

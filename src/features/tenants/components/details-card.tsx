@@ -1,6 +1,8 @@
 import { Pencil } from 'lucide-react'
-import { useId } from 'react'
 import type { TenantRules } from '../../../../worker/db/schema'
+import CardSection, {
+  CardActionButton,
+} from '../../../components/ui/card-section'
 import { formatCents } from '../../../utils/currency'
 import { formatCount } from '../../../utils/format-count'
 import { fromHundredths } from '../../../utils/hundredths'
@@ -28,27 +30,18 @@ export default function DetailsCard({
   notes,
   onEdit,
 }: DetailsCardProps) {
-  const titleId = useId()
-
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <div className="flex items-center justify-between px-1">
-        <h2
-          id={titleId}
-          className="text-ink-muted text-xs font-semibold tracking-[0.8px] uppercase"
-        >
-          Details
-        </h2>
-        <button
-          type="button"
+    <CardSection
+      title="Details"
+      actions={
+        <CardActionButton
+          icon={Pencil}
+          label="Edit"
+          ariaLabel="Edit details"
           onClick={onEdit}
-          aria-label="Edit details"
-          className="text-brand focus-visible:outline-brand -my-2 -mr-2 flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-        >
-          <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
-          Edit
-        </button>
-      </div>
+        />
+      }
+    >
       <dl className="rounded-card border-line bg-surface divide-line-subtle divide-y overflow-hidden border tabular-nums">
         <DetailRow
           label="Deposit"
@@ -72,7 +65,7 @@ export default function DetailsCard({
           </dd>
         </div>
       </dl>
-    </section>
+    </CardSection>
   )
 }
 

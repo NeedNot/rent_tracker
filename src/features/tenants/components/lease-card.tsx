@@ -1,7 +1,10 @@
 import { ChevronRight, Pencil, Plus, RefreshCw } from 'lucide-react'
-import { useId } from 'react'
 import { Link } from 'react-router'
 import type { Lease } from '../../../../worker/api/schemas/leases'
+import CardSection, {
+  CardActionButton,
+  cardActionClassName,
+} from '../../../components/ui/card-section'
 import { formatCents } from '../../../utils/currency'
 import { formatDate } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
@@ -16,9 +19,6 @@ type LeaseCardProps = {
   renews?: boolean
 }
 
-const actionClassName =
-  'text-brand focus-visible:outline-brand flex h-10 items-center rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5'
-
 export default function LeaseCard({
   lease,
   nextLease,
@@ -27,24 +27,18 @@ export default function LeaseCard({
   onChange,
   renews = false,
 }: LeaseCardProps) {
-  const titleId = useId()
   const hasLease = Boolean(lease || nextLease)
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <div className="flex items-center gap-1 px-1">
-        <h2
-          id={titleId}
-          className="text-ink-muted mr-auto text-xs font-semibold tracking-[0.8px] uppercase"
-        >
-          Lease
-        </h2>
-        <div className="-my-2 -mr-2 flex">
+    <CardSection
+      title="Lease"
+      actions={
+        <>
           {manageTo && (
             <Link
               to={manageTo}
               aria-label="Manage leases"
-              className={`${actionClassName} gap-1`}
+              className={`${cardActionClassName} gap-1`}
             >
               Manage
               <ChevronRight
@@ -55,33 +49,24 @@ export default function LeaseCard({
             </Link>
           )}
           {hasLease && onChange && (
-            <button
-              type="button"
+            <CardActionButton
+              icon={renews ? RefreshCw : Pencil}
+              label={renews ? 'Renew' : 'Change'}
+              ariaLabel={renews ? 'Renew lease' : 'Change lease'}
               onClick={onChange}
-              aria-label={renews ? 'Renew lease' : 'Change lease'}
-              className={`${actionClassName} gap-1.5`}
-            >
-              {renews ? (
-                <RefreshCw aria-hidden className="size-4" strokeWidth={2.2} />
-              ) : (
-                <Pencil aria-hidden className="size-4" strokeWidth={2.2} />
-              )}
-              {renews ? 'Renew' : 'Change'}
-            </button>
+            />
           )}
           {!hasLease && (
-            <button
-              type="button"
+            <CardActionButton
+              icon={Plus}
+              label="Add"
+              ariaLabel="Add lease"
               onClick={onAdd}
-              aria-label="Add lease"
-              className={`${actionClassName} gap-1.5`}
-            >
-              <Plus aria-hidden className="size-4" strokeWidth={2.2} />
-              Add
-            </button>
+            />
           )}
-        </div>
-      </div>
+        </>
+      }
+    >
       <div className="rounded-card border-line bg-surface flex flex-col gap-3 border p-4 tabular-nums">
         {lease ? (
           <>
@@ -113,7 +98,7 @@ export default function LeaseCard({
           </>
         )}
       </div>
-    </section>
+    </CardSection>
   )
 }
 
