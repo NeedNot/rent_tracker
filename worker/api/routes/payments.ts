@@ -14,7 +14,7 @@ import {
   paymentsPublic,
   tenants,
 } from '../../db/schema.ts'
-import { prefixedId } from '../../lib/id.ts'
+import { prefixedId } from '../../db/id.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, desc, eq, sql } from 'drizzle-orm'
 
@@ -36,7 +36,11 @@ const app = new Hono<AppEnv>()
         .select(paymentsPublic)
         .from(payments)
         .where(and(eq(payments.tenantId, tenantId), ownedByUser(userId)))
-        .orderBy(desc(payments.paidOn), desc(payments.createdAt)),
+        .orderBy(
+          desc(payments.paidOn),
+          desc(payments.createdAt),
+          desc(payments.id),
+        ),
     ])
 
     if (!tenant)
