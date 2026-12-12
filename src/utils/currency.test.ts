@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCents } from './currency'
+import { formatCents, formatCentsAmount } from './currency'
 
 describe('formatCents', () => {
   it('formats cents as dollars', () => {
@@ -13,5 +13,12 @@ describe('formatCents', () => {
 
   it('formats negative amounts', () => {
     expect(formatCents(-1250)).toBe('-$12.50')
+  })
+})
+
+describe('formatCentsAmount', () => {
+  it('groups dollars and keeps two decimals without a symbol', () => {
+    expect(formatCentsAmount(100000)).toBe('1,000.00')
+    expect(formatCentsAmount(5)).toBe('0.05')
   })
 })

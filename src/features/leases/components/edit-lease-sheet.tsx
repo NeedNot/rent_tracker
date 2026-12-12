@@ -100,9 +100,7 @@ export default function EditLeaseSheet({
             earliestDay ? `${formatDate(earliestDay)} or later` : undefined
           }
           untilNote={
-            latestDay
-              ? `${formatDate(latestDay)} or earlier`
-              : 'Leave empty if ongoing'
+            latestDay ? `${formatDate(latestDay)} or earlier` : undefined
           }
           untilRequired={Boolean(next)}
         />

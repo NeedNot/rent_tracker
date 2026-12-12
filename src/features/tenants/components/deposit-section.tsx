@@ -1,7 +1,7 @@
+import CurrencyInput from '../../../components/ui/currency-input'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
-import { sanitizeHundredths } from '../../../utils/hundredths'
 
 type DepositSectionProps = {
   id: string
@@ -23,22 +23,7 @@ export default function DepositSection({
         >
           Amount held
         </label>
-        <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border px-3">
-          <span aria-hidden className="text-ink-muted font-semibold">
-            $
-          </span>
-          <input
-            id={`${id}-amount`}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0"
-            value={value}
-            onChange={(event) =>
-              onChange(sanitizeHundredths(event.target.value))
-            }
-            className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
-          />
-        </div>
+        <CurrencyInput id={`${id}-amount`} value={value} onChange={onChange} />
       </div>
     </FormSection>
   )

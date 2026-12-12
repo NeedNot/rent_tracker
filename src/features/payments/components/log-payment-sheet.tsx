@@ -1,12 +1,24 @@
 import { useId, useState, type FormEvent } from 'react'
 import BottomSheet from '../../../components/ui/bottom-sheet'
-import { sanitizeHundredths, toHundredths } from '../../../utils/hundredths'
+import ChipGroup from '../../../components/ui/chip-group'
+import SectionHeading from '../../../components/ui/section-heading'
+import SubmitFooter from '../../../components/ui/submit-footer'
+import { formatCents } from '../../../utils/currency'
+import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import { useCreatePayment } from '../api/create-payment'
 import { paymentMethods, type PaymentMethod } from '../types/payment-method'
+import AmountField from './amount-field'
+import DetailsSection from './details-section'
+import LateFeeSection from './late-fee-section'
+
+type LateFeeDue = { month: string; feeCents: number }
 
 type LogPaymentSheetProps = {
   tenantId: string
   tenantName: string
+  balanceCents: number
+  lateFeeDue: LateFeeDue | null
+  gracePeriodDays: number
   today: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -15,6 +27,9 @@ type LogPaymentSheetProps = {
 export default function LogPaymentSheet({
   tenantId,
   tenantName,
+  balanceCents,
+  lateFeeDue,
+  gracePeriodDays,
   today,
   open,
   onOpenChange,
@@ -25,14 +40,15 @@ export default function LogPaymentSheet({
   const [paidOn, setPaidOn] = useState(today)
   const [note, setNote] = useState('')
   const [method, setMethod] = useState<PaymentMethod>('zelle')
-  const [addLateFee, setAddLateFee] = useState(false)
-  const [lateFee, setLateFee] = useState('')
+  const [addLateFee, setAddLateFee] = useState(lateFeeDue !== null)
+  const [lateFee, setLateFee] = useState(() => toLateFeeDraft(lateFeeDue))
 
   const amountCents = toHundredths(amount)
-  const lateFeeCents = toHundredths(lateFee)
+  const lateFeeCents = addLateFee ? toHundredths(lateFee) : 0
   const canSubmit =
     amountCents > 0 &&
     paidOn !== '' &&
+    paidOn <= today &&
     (!addLateFee || lateFeeCents > 0) &&
     !createPayment.isPending
 
@@ -45,8 +61,8 @@ export default function LogPaymentSheet({
       setPaidOn(today)
       setNote('')
       setMethod('zelle')
-      setAddLateFee(false)
-      setLateFee('')
+      setAddLateFee(lateFeeDue !== null)
+      setLateFee(toLateFeeDraft(lateFeeDue))
     }
   }
 
@@ -70,93 +86,70 @@ export default function LogPaymentSheet({
       open={open}
       onOpenChange={handleOpenChange}
       title="Log payment"
-      subtitle={tenantName}
+      subtitle={[
+        tenantName,
+        balanceCents > 0 && `Owes ${formatCents(balanceCents)}`,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     >
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label htmlFor={`${ids}-amount`}>Amount ($)</label>
-          <br />
-          <input
-            id={`${ids}-amount`}
-            required
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.00"
-            value={amount}
-            onChange={(event) =>
-              setAmount(sanitizeHundredths(event.target.value))
-            }
-          />
-        </p>
-        <p>
-          <label htmlFor={`${ids}-date`}>Date</label>
-          <br />
-          <input
-            id={`${ids}-date`}
-            type="date"
-            required
-            value={paidOn}
-            onChange={(event) => setPaidOn(event.target.value)}
-          />
-        </p>
-        <p>
-          <label htmlFor={`${ids}-method`}>Method</label>
-          <br />
-          <select
-            id={`${ids}-method`}
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <AmountField id={`${ids}-amount`} value={amount} onChange={setAmount} />
+        <DetailsSection
+          id={`${ids}-details`}
+          paidOn={paidOn}
+          onPaidOnChange={setPaidOn}
+          today={today}
+          note={note}
+          onNoteChange={setNote}
+        />
+        <section className="flex flex-col gap-2.5">
+          <SectionHeading id={`${ids}-method`}>Method</SectionHeading>
+          <ChipGroup
+            labelledBy={`${ids}-method`}
             value={method}
-            onChange={(event) => setMethod(event.target.value as PaymentMethod)}
-          >
-            {paymentMethods.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </p>
-        <p>
-          <label htmlFor={`${ids}-note`}>Note</label>
-          <br />
-          <textarea
-            id={`${ids}-note`}
-            maxLength={256}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
+            onChange={setMethod}
+            options={paymentMethods}
           />
-        </p>
-        <p>
-          <label>
-            <input
-              type="checkbox"
-              checked={addLateFee}
-              onChange={(event) => setAddLateFee(event.target.checked)}
-            />{' '}
-            Add late fee
-          </label>
-        </p>
-        <p>
-          <label htmlFor={`${ids}-late-fee`}>Late fee amount ($)</label>
-          <br />
-          <input
+        </section>
+        {lateFeeDue && (
+          <LateFeeSection
             id={`${ids}-late-fee`}
-            required={addLateFee}
-            disabled={!addLateFee}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.00"
-            value={lateFee}
-            onChange={(event) =>
-              setLateFee(sanitizeHundredths(event.target.value))
-            }
+            month={lateFeeDue.month}
+            gracePeriodDays={gracePeriodDays}
+            enabled={addLateFee}
+            onEnabledChange={setAddLateFee}
+            fee={lateFee}
+            onFeeChange={setLateFee}
           />
-        </p>
-        {createPayment.isError && (
-          <p role="alert">{createPayment.error.message}</p>
         )}
-        <button type="submit" disabled={!canSubmit}>
-          {createPayment.isPending ? 'Logging…' : 'Log payment'}
-        </button>
+        <SubmitFooter
+          label="Log payment"
+          pendingLabel="Logging…"
+          hint={balanceHint(
+            tenantName,
+            balanceCents - amountCents + lateFeeCents,
+          )}
+          error={
+            createPayment.isError
+              ? "Couldn't log the payment. Try again."
+              : undefined
+          }
+          pending={createPayment.isPending}
+          disabled={!canSubmit}
+        />
       </form>
     </BottomSheet>
   )
+}
+
+const toLateFeeDraft = (lateFeeDue: LateFeeDue | null) =>
+  lateFeeDue ? fromHundredths(lateFeeDue.feeCents) : ''
+
+const balanceHint = (tenantName: string, balanceCents: number) => {
+  if (balanceCents > 0)
+    return `After this, ${tenantName} owes ${formatCents(balanceCents)}.`
+  if (balanceCents < 0)
+    return `After this, ${tenantName} has ${formatCents(-balanceCents)} in credit.`
+  return `After this, ${tenantName} is paid up.`
 }

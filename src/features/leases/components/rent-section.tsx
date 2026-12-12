@@ -1,13 +1,14 @@
 import type { Lease } from '../../../../worker/api/schemas/leases'
+import CurrencyInput from '../../../components/ui/currency-input'
+import FieldLabel from '../../../components/ui/field-label'
 import FormSection, {
   formRowClassName,
 } from '../../../components/ui/form-section'
 import Stepper from '../../../components/ui/stepper'
 import { formatCents } from '../../../utils/currency'
-import { sanitizeHundredths, toHundredths } from '../../../utils/hundredths'
+import { toHundredths } from '../../../utils/hundredths'
 import { ordinal } from '../../../utils/ordinal'
 import type { LeaseDraft } from '../types/lease-draft'
-import FieldLabel from './field-label'
 
 type RentSectionProps = {
   id: string
@@ -37,23 +38,12 @@ export default function RentSection({
               : undefined
           }
         />
-        <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border px-3">
-          <span aria-hidden className="text-ink-muted font-semibold">
-            $
-          </span>
-          <input
-            id={`${id}-amount`}
-            required
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0"
-            value={value.rent}
-            onChange={(event) =>
-              update({ rent: sanitizeHundredths(event.target.value) })
-            }
-            className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
-          />
-        </div>
+        <CurrencyInput
+          id={`${id}-amount`}
+          required
+          value={value.rent}
+          onChange={(rent) => update({ rent })}
+        />
       </div>
 
       <div className={`${formRowClassName} flex items-center gap-3`}>

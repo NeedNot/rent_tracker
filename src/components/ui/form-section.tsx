@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import Card from './card'
+import SectionHeading from './section-heading'
 
 type FormSectionProps = {
   id: string
@@ -18,18 +20,13 @@ export default function FormSection({
 }: FormSectionProps) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between px-1">
-        <h3
-          id={id}
-          className="text-ink-muted text-xs font-semibold tracking-[0.8px] uppercase"
-        >
-          {title}
-        </h3>
-        {hint && <span className="text-ink-muted text-[13px]">{hint}</span>}
+      <div className="flex items-baseline justify-between">
+        <SectionHeading id={id}>{title}</SectionHeading>
+        {hint && (
+          <span className="text-ink-muted px-1 text-[13px]">{hint}</span>
+        )}
       </div>
-      <div className="rounded-card border-line bg-surface border">
-        {children}
-      </div>
+      <Card>{children}</Card>
     </section>
   )
 }

@@ -147,9 +147,7 @@ export default function CreateLeaseSheet({
               : undefined
           }
           untilNote={
-            slot
-              ? `Leave empty to end ${formatDate(slot.lastDay)}`
-              : 'Leave empty if ongoing'
+            slot ? `Leave empty to end ${formatDate(slot.lastDay)}` : undefined
           }
         />
         <SubmitFooter

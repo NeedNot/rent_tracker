@@ -3,4 +3,12 @@ const usd = new Intl.NumberFormat('en-US', {
   currency: 'USD',
 })
 
+const amount = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
 export const formatCents = (cents: number) => usd.format(cents / 100)
+
+// 100000 -> "1,000.00", for fields that show the $ separately
+export const formatCentsAmount = (cents: number) => amount.format(cents / 100)

@@ -47,6 +47,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
 
   // placeholders until payments and charges exist
   const status: TenantStatus = 'paid'
+  const balanceCents = 0
   const lateFeeDue = null as LateFeeDue | null
 
   return (
@@ -54,7 +55,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       <TenantAppBar groupId={groupId} name={name} contactName={contact?.name} />
       <BalanceCard
         status={status}
-        balanceCents={0}
+        balanceCents={balanceCents}
         rentCents={0}
         lateFeeCents={0}
         onLogPayment={() => setIsLoggingPayment(true)}
@@ -100,6 +101,9 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       <LogPaymentSheet
         tenantId={tenantId}
         tenantName={name}
+        balanceCents={balanceCents}
+        lateFeeDue={lateFeeDue}
+        gracePeriodDays={rules.gracePeriodDays}
         today={today}
         open={isLoggingPayment}
         onOpenChange={setIsLoggingPayment}
