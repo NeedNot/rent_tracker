@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { useGroup } from '../../features/groups/api/get-group'
 import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
+import LogPaymentSheet from '../../features/payments/components/log-payment-sheet'
 import { useTenant } from '../../features/tenants/api/get-tenant'
 import BalanceCard from '../../features/tenants/components/balance-card'
 import ContactCard from '../../features/tenants/components/contact-card'
@@ -26,6 +27,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [isAddingLease, setIsAddingLease] = useState(false)
+  const [isLoggingPayment, setIsLoggingPayment] = useState(false)
 
   if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
@@ -55,6 +57,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         balanceCents={0}
         rentCents={0}
         lateFeeCents={0}
+        onLogPayment={() => setIsLoggingPayment(true)}
       />
       <LeaseCard
         lease={currentLease}
@@ -93,6 +96,13 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         today={today}
         open={isAddingLease}
         onOpenChange={setIsAddingLease}
+      />
+      <LogPaymentSheet
+        tenantId={tenantId}
+        tenantName={name}
+        today={today}
+        open={isLoggingPayment}
+        onOpenChange={setIsLoggingPayment}
       />
     </div>
   )
