@@ -1,10 +1,12 @@
 import { ChevronRight, Plus, TriangleAlert } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
+import CardSection from '../../../components/ui/card-section'
 import { formatCents } from '../../../utils/currency'
 import { addDays, formatDate, progressBetween } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { gapBetween, slotBefore, type LeaseSlot } from '../types/lease-slot'
+import Card, { CardContent } from '../../../components/ui/card'
 
 type LeaseTimelineProps = {
   // newest first
@@ -31,7 +33,6 @@ export default function LeaseTimeline({
   onFill,
   onEdit,
 }: LeaseTimelineProps) {
-  const titleId = useId()
   const [newest] = leases
   const oldest = leases.at(-1)
 
@@ -76,56 +77,55 @@ export default function LeaseTimeline({
   }
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h2
-        id={titleId}
-        className="text-ink-muted px-1 text-xs font-semibold tracking-[0.8px] uppercase"
-      >
-        History
-      </h2>
-      <div className="rounded-card border-line bg-surface border p-4 tabular-nums">
-        {!oldest ? (
-          <p className="text-ink-muted">No leases yet.</p>
-        ) : (
-          <ol>
-            {stops.map((stop, index) => {
-              const older = stops[index + 1]
-              return (
-                <li
-                  key={stop.key}
-                  className="grid grid-cols-[12px_1fr] gap-x-3"
+    <CardSection title="History">
+      <Card>
+        <CardContent className="tabular-nums">
+          {!oldest ? (
+            <p className="text-ink-muted">No leases yet.</p>
+          ) : (
+            <ol>
+              {stops.map((stop, index) => {
+                const older = stops[index + 1]
+                return (
+                  <li
+                    key={stop.key}
+                    className="grid grid-cols-[12px_1fr] gap-x-3"
+                  >
+                    <Rail
+                      marker={
+                        stop.marker ??
+                        (stop.day <= date ? 'reached' : 'pending')
+                      }
+                      progress={
+                        older
+                          ? progressBetween(older.day, stop.day, date)
+                          : null
+                      }
+                    />
+                    <div className="pb-5">{stop.content}</div>
+                  </li>
+                )
+              })}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onFill(slotBefore(oldest))}
+                  className="text-brand focus-visible:outline-brand -m-2 grid grid-cols-[12px_1fr] items-center gap-x-3 rounded-xl p-2 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
                 >
-                  <Rail
-                    marker={
-                      stop.marker ?? (stop.day <= date ? 'reached' : 'pending')
-                    }
-                    progress={
-                      older ? progressBetween(older.day, stop.day, date) : null
-                    }
-                  />
-                  <div className="pb-5">{stop.content}</div>
-                </li>
-              )
-            })}
-            <li>
-              <button
-                type="button"
-                onClick={() => onFill(slotBefore(oldest))}
-                className="text-brand focus-visible:outline-brand -m-2 grid grid-cols-[12px_1fr] items-center gap-x-3 rounded-xl p-2 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
-              >
-                <span
-                  aria-hidden
-                  className="border-brand -mx-1.5 flex size-6 items-center justify-center rounded-full border-2 border-dashed"
-                >
-                  <Plus className="size-3.5" strokeWidth={2.6} />
-                </span>
-                Add earlier lease
-              </button>
-            </li>
-          </ol>
-        )}
-      </div>
-    </section>
+                  <span
+                    aria-hidden
+                    className="border-brand -mx-1.5 flex size-6 items-center justify-center rounded-full border-2 border-dashed"
+                  >
+                    <Plus className="size-3.5" strokeWidth={2.6} />
+                  </span>
+                  Add earlier lease
+                </button>
+              </li>
+            </ol>
+          )}
+        </CardContent>
+      </Card>
+    </CardSection>
   )
 }
 

@@ -2,6 +2,11 @@ import { Check } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatCents } from '../../../utils/currency'
 import { formatCount } from '../../../utils/format-count'
+import Item, {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from '../../../components/ui/item'
 
 type GroupListItemProps = {
   id: string
@@ -20,13 +25,13 @@ export default function GroupListItem({
 }: GroupListItemProps) {
   return (
     <li>
-      <Link
-        to={`/groups/${id}`}
-        className="flex min-h-16 items-center gap-3 px-4 py-3 tabular-nums"
+      <Item
+        render={<Link to={`/groups/${id}`} />}
+        className="min-h-16 tabular-nums"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-          <span className="truncate font-semibold">{name}</span>
-          <span className="text-ink-muted flex items-center gap-1.5 text-[13px]">
+        <ItemContent>
+          <ItemTitle>{name}</ItemTitle>
+          <ItemDescription className="flex items-center gap-1.5">
             {formatCount(tenantCount, 'tenant')}
             {lateCount > 0 && (
               <>
@@ -40,8 +45,8 @@ export default function GroupListItem({
                 </span>
               </>
             )}
-          </span>
-        </div>
+          </ItemDescription>
+        </ItemContent>
         {outstandingCents > 0 ? (
           <span className="font-display text-lg font-semibold">
             {formatCents(outstandingCents)}
@@ -52,7 +57,7 @@ export default function GroupListItem({
             Paid up
           </span>
         )}
-      </Link>
+      </Item>
     </li>
   )
 }

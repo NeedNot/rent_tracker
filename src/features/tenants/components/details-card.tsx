@@ -6,6 +6,12 @@ import CardSection, {
 import { formatCents } from '../../../utils/currency'
 import { formatCount } from '../../../utils/format-count'
 import { fromHundredths } from '../../../utils/hundredths'
+import Item, {
+  ItemContent,
+  ItemGroup,
+  ItemLabel,
+  ItemTitle,
+} from '../../../components/ui/item'
 
 type DetailsCardProps = {
   depositCents: number | null
@@ -42,7 +48,7 @@ export default function DetailsCard({
         />
       }
     >
-      <dl className="rounded-card border-line bg-surface divide-line-subtle divide-y overflow-hidden border tabular-nums">
+      <ItemGroup render={<dl />} className="tabular-nums">
         <DetailRow
           label="Deposit"
           value={depositCents === null ? null : formatCents(depositCents)}
@@ -56,28 +62,31 @@ export default function DetailsCard({
           value={formatCount(rules.gracePeriodDays, 'day')}
         />
         <DetailRow label="Late fee" value={formatLateFee(rules)} />
-        <div className="flex flex-col gap-0.5 px-4 py-3">
-          <dt className="text-ink-muted text-sm">Notes</dt>
-          <dd
-            className={`whitespace-pre-line ${notes ? '' : 'text-ink-muted'}`}
-          >
-            {notes || 'No notes yet.'}
-          </dd>
-        </div>
-      </dl>
+        <Item>
+          <ItemContent>
+            <ItemLabel render={<dt />}>Notes</ItemLabel>
+            <dd
+              className={`whitespace-pre-line ${notes ? '' : 'text-ink-muted'}`}
+            >
+              {notes || 'No notes yet.'}
+            </dd>
+          </ItemContent>
+        </Item>
+      </ItemGroup>
     </CardSection>
   )
 }
 
 function DetailRow({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3">
-      <dt className="text-ink-muted text-sm">{label}</dt>
-      <dd
-        className={`truncate font-semibold ${value === null ? 'text-ink-muted' : ''}`}
+    <Item className="justify-between">
+      <ItemLabel render={<dt />}>{label}</ItemLabel>
+      <ItemTitle
+        render={<dd />}
+        className={value === null ? 'text-ink-muted' : ''}
       >
         {value ?? 'Not set'}
-      </dd>
-    </div>
+      </ItemTitle>
+    </Item>
   )
 }

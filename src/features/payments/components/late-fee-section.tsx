@@ -1,7 +1,10 @@
 import CurrencyInput from '../../../components/ui/currency-input'
-import Card from '../../../components/ui/card'
-import FieldLabel from '../../../components/ui/field-label'
-import { formRowClassName } from '../../../components/ui/form-section'
+import Field, {
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from '../../../components/ui/field'
 import SwitchRow from '../../../components/ui/switch-row'
 import { formatCents } from '../../../utils/currency'
 import { toHundredths } from '../../../utils/hundredths'
@@ -31,10 +34,10 @@ export default function LateFeeSection({
       : 'past due'
 
   return (
-    <Card>
+    <FieldGroup>
       <SwitchRow
         label={`Also add ${month} late fee`}
-        note={
+        description={
           enabled
             ? `Rent is ${lateness}`
             : `${formatCents(toHundredths(fee))} · rent is ${lateness}`
@@ -43,12 +46,11 @@ export default function LateFeeSection({
         onCheckedChange={onEnabledChange}
       />
       {enabled && (
-        <div className={`${formRowClassName} flex items-center gap-3`}>
-          <FieldLabel
-            htmlFor={`${id}-amount`}
-            label="Fee amount"
-            note="Saved as a separate charge"
-          />
+        <Field>
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-amount`}>Fee amount</FieldLabel>
+            <FieldDescription>Saved as a separate charge</FieldDescription>
+          </FieldContent>
           <CurrencyInput
             id={`${id}-amount`}
             size="sm"
@@ -56,8 +58,8 @@ export default function LateFeeSection({
             value={fee}
             onChange={onFeeChange}
           />
-        </div>
+        </Field>
       )}
-    </Card>
+    </FieldGroup>
   )
 }

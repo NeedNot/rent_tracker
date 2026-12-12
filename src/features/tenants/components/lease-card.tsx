@@ -8,6 +8,7 @@ import CardSection, {
 import { formatCents } from '../../../utils/currency'
 import { formatDate } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
+import Card, { CardContent } from '../../../components/ui/card'
 
 type LeaseCardProps = {
   lease: Lease | null
@@ -67,37 +68,39 @@ export default function LeaseCard({
         </>
       }
     >
-      <div className="rounded-card border-line bg-surface flex flex-col gap-3 border p-4 tabular-nums">
-        {lease ? (
-          <>
-            <div className="flex flex-col gap-1">
-              <span className="text-ink-muted text-[13px] font-medium">
-                Current rent
-              </span>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-display text-[32px] leading-9 font-semibold tracking-[-0.5px]">
-                  {formatCents(lease.rentCents)}
+      <Card>
+        <CardContent className="flex flex-col gap-3 tabular-nums">
+          {lease ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <span className="text-ink-muted text-[13px] font-medium">
+                  Current rent
                 </span>
-                <span className="text-ink-muted text-sm">/ month</span>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-display text-[32px] leading-9 font-semibold tracking-[-0.5px]">
+                    {formatCents(lease.rentCents)}
+                  </span>
+                  <span className="text-ink-muted text-sm">/ month</span>
+                </div>
+                {nextLease && <UpcomingLease lease={nextLease} />}
               </div>
+              <dl className="border-line-subtle flex justify-between gap-3 border-t pt-3">
+                <LeaseStat label="Due" value={`The ${ordinal(lease.dueDay)}`} />
+                <LeaseStat label="Since" value={formatDate(lease.firstDay)} />
+                <LeaseStat
+                  label="Until"
+                  value={lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}
+                />
+              </dl>
+            </>
+          ) : (
+            <>
+              <p className="text-ink-muted">No current lease.</p>
               {nextLease && <UpcomingLease lease={nextLease} />}
-            </div>
-            <dl className="border-line-subtle flex justify-between gap-3 border-t pt-3">
-              <LeaseStat label="Due" value={`The ${ordinal(lease.dueDay)}`} />
-              <LeaseStat label="Since" value={formatDate(lease.firstDay)} />
-              <LeaseStat
-                label="Until"
-                value={lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}
-              />
-            </dl>
-          </>
-        ) : (
-          <>
-            <p className="text-ink-muted">No current lease.</p>
-            {nextLease && <UpcomingLease lease={nextLease} />}
-          </>
-        )}
-      </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
     </CardSection>
   )
 }

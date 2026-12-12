@@ -1,11 +1,11 @@
 import { Calendar, X } from 'lucide-react'
 import { formatDate } from '../../utils/date'
-import { formRowClassName } from './form-section'
+import Field, { FieldContent, FieldDescription, FieldLabel } from './field'
 
 type DateRowProps = {
   id: string
   label: string
-  note?: string
+  description?: string
   value: string
   onChange: (value: string) => void
   placeholder?: string
@@ -21,7 +21,7 @@ const invalidClassName = 'group-has-[input:user-invalid]:text-danger'
 export default function DateRow({
   id,
   label,
-  note,
+  description,
   value,
   onChange,
   placeholder = 'Not set',
@@ -31,16 +31,14 @@ export default function DateRow({
   onClear,
 }: DateRowProps) {
   return (
-    <div
-      className={`${formRowClassName} group has-focus-visible:outline-brand first:rounded-t-card last:rounded-b-card relative flex items-start gap-3 -outline-offset-2 has-focus-visible:outline-2`}
+    <Field
+      align="start"
+      className="group has-focus-visible:outline-brand first:rounded-t-card last:rounded-b-card relative -outline-offset-2 has-focus-visible:outline-2"
     >
-      <label
-        htmlFor={id}
-        className="text-ink-muted w-24 shrink-0 pt-0.5 text-sm"
-      >
+      <FieldLabel htmlFor={id} className="w-24 shrink-0 pt-0.5">
         {label}
-      </label>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      </FieldLabel>
+      <FieldContent>
         {value ? (
           <span className={`font-semibold tabular-nums ${invalidClassName}`}>
             {formatDate(value)}
@@ -48,12 +46,12 @@ export default function DateRow({
         ) : (
           <span className="text-ink-muted/60">{placeholder}</span>
         )}
-        {note && (
-          <span className={`text-ink-muted text-[13px] ${invalidClassName}`}>
-            {note}
-          </span>
+        {description && (
+          <FieldDescription className={invalidClassName}>
+            {description}
+          </FieldDescription>
         )}
-      </span>
+      </FieldContent>
       <input
         id={id}
         type="date"
@@ -63,7 +61,7 @@ export default function DateRow({
         value={value}
         onClick={(event) => event.currentTarget.showPicker()}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
       />
       {value && onClear ? (
         <button
@@ -80,6 +78,6 @@ export default function DateRow({
           className={`text-ink-muted mt-0.5 size-5 shrink-0 ${invalidClassName}`}
         />
       )}
-    </div>
+    </Field>
   )
 }

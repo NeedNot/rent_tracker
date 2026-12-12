@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatCentsAmount } from '../../../utils/currency'
 import { sanitizeHundredths, toHundredths } from '../../../utils/hundredths'
+import Card from '../../../components/ui/card'
 
 type AmountFieldProps = {
   id: string
@@ -14,7 +15,10 @@ export default function AmountField({ id, value, onChange }: AmountFieldProps) {
     isEditing || !value ? value : formatCentsAmount(toHundredths(value))
 
   return (
-    <div className="rounded-hero border-line bg-surface group flex flex-col items-center gap-2 border px-4 pt-5 pb-4">
+    <Card
+      variant="hero"
+      className="group flex flex-col items-center gap-2 px-4 pt-5 pb-4"
+    >
       <label htmlFor={id} className="text-ink-muted text-[13px] font-medium">
         Amount received
       </label>
@@ -55,6 +59,6 @@ export default function AmountField({ id, value, onChange }: AmountFieldProps) {
       >
         Partial payments are fine
       </span>
-    </div>
+    </Card>
   )
 }

@@ -1,14 +1,19 @@
-import type { ReactNode } from 'react'
+import usePart, { type PartProps } from './use-part'
 
-type CardProps = {
-  className?: string
-  children: ReactNode
+const variants = {
+  default: 'rounded-card border-line bg-surface border',
+  hero: 'rounded-hero border-line bg-surface border',
+  heroInk: 'rounded-hero bg-ink text-white',
 }
 
-export default function Card({ className = '', children }: CardProps) {
-  return (
-    <div className={`rounded-card border-line bg-surface border ${className}`}>
-      {children}
-    </div>
-  )
+type CardProps = PartProps & {
+  variant?: keyof typeof variants
+}
+
+export default function Card({ variant = 'default', ...props }: CardProps) {
+  return usePart(props, variants[variant])
+}
+
+export function CardContent(props: PartProps) {
+  return usePart(props, 'p-4')
 }

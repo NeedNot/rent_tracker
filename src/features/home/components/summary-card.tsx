@@ -1,3 +1,4 @@
+import Card from '../../../components/ui/card'
 import { formatCents } from '../../../utils/currency'
 import { formatCount } from '../../../utils/format-count'
 
@@ -13,9 +14,11 @@ export default function SummaryCard({
   groupCount,
 }: SummaryCardProps) {
   return (
-    <section
+    <Card
+      render={<section />}
+      variant="heroInk"
       aria-label="Outstanding across all groups"
-      className="rounded-hero bg-ink flex flex-col gap-3.5 p-5 text-white tabular-nums"
+      className="flex flex-col gap-3.5 p-5 tabular-nums"
     >
       <div className="flex gap-3.5">
         <span className="text-on-ink-muted text-[13px] font-medium">
@@ -28,6 +31,6 @@ export default function SummaryCard({
       <span className="font-display text-[44px] leading-12 font-semibold tracking-[-1px]">
         {formatCents(outstandingCents)}
       </span>
-    </section>
+    </Card>
   )
 }

@@ -1,6 +1,11 @@
 import { Link } from 'react-router'
 import { formatCents } from '../../../utils/currency'
 import type { TenantSummary } from '../types/tenant-summary'
+import Item, {
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from '../../../components/ui/item'
 
 const shortDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
@@ -30,18 +35,18 @@ export default function TenantListItem({
 
   return (
     <li>
-      <Link
-        to={`/tenants/${id}`}
-        className="flex min-h-16 items-center gap-3 px-4 py-3 tabular-nums"
+      <Item
+        render={<Link to={`/tenants/${id}`} />}
+        className="min-h-16 tabular-nums"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-0.75">
-          <span className="truncate font-semibold">{name}</span>
+        <ItemContent>
+          <ItemTitle>{name}</ItemTitle>
           {details.length > 0 && (
-            <span className="text-ink-muted truncate text-[13px]">
+            <ItemDescription className="truncate">
               {details.join(' · ')}
-            </span>
+            </ItemDescription>
           )}
-        </div>
+        </ItemContent>
         <div className="flex shrink-0 flex-col items-end">
           {isCredit && (
             <span className="text-success text-xs font-semibold">Credit</span>
@@ -52,7 +57,7 @@ export default function TenantListItem({
             {formatCents(Math.abs(balanceCents))}
           </span>
         </div>
-      </Link>
+      </Item>
     </li>
   )
 }

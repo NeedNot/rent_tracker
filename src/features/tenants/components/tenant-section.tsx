@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { tenantStatusStyles, type TenantStatus } from '../types/tenant-status'
+import { ItemGroup } from '../../../components/ui/item'
 
 type TenantSectionProps = {
   status: TenantStatus
@@ -20,9 +21,7 @@ export default function TenantSection({
         <span aria-hidden className={`size-2 rounded-full ${styles.dot}`} />
         {styles.label}
       </h2>
-      <ul className="divide-line-subtle rounded-card border-line bg-surface divide-y overflow-hidden border">
-        {children}
-      </ul>
+      <ItemGroup render={<ul />}>{children}</ItemGroup>
     </section>
   )
 }

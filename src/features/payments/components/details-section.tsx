@@ -1,4 +1,4 @@
-import Card from '../../../components/ui/card'
+import { FieldGroup } from '../../../components/ui/field'
 import DateRow from '../../../components/ui/date-row'
 import TextareaRow from '../../../components/ui/textarea-row'
 
@@ -20,7 +20,7 @@ export default function DetailsSection({
   onNoteChange,
 }: DetailsSectionProps) {
   return (
-    <Card>
+    <FieldGroup>
       <DateRow
         id={`${id}-date`}
         label="Date"
@@ -37,6 +37,6 @@ export default function DetailsSection({
         value={note}
         onChange={onNoteChange}
       />
-    </Card>
+    </FieldGroup>
   )
 }

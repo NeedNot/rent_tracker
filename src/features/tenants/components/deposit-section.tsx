@@ -1,7 +1,10 @@
 import CurrencyInput from '../../../components/ui/currency-input'
-import FormSection, {
-  formRowClassName,
-} from '../../../components/ui/form-section'
+import Field, {
+  FieldContent,
+  FieldLabel,
+  FieldGroup,
+} from '../../../components/ui/field'
+import CardSection from '../../../components/ui/card-section'
 
 type DepositSectionProps = {
   id: string
@@ -15,16 +18,19 @@ export default function DepositSection({
   onChange,
 }: DepositSectionProps) {
   return (
-    <FormSection id={id} title="Deposit" hint="Optional">
-      <div className={`${formRowClassName} flex items-center gap-3`}>
-        <label
-          htmlFor={`${id}-amount`}
-          className="text-ink-muted min-w-0 flex-1 text-sm"
-        >
-          Amount held
-        </label>
-        <CurrencyInput id={`${id}-amount`} value={value} onChange={onChange} />
-      </div>
-    </FormSection>
+    <CardSection level={3} id={id} title="Deposit" hint="Optional">
+      <FieldGroup>
+        <Field>
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-amount`}>Amount held</FieldLabel>
+          </FieldContent>
+          <CurrencyInput
+            id={`${id}-amount`}
+            value={value}
+            onChange={onChange}
+          />
+        </Field>
+      </FieldGroup>
+    </CardSection>
   )
 }

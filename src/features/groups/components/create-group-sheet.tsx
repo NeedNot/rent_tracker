@@ -2,9 +2,12 @@ import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import type { TenantRules } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
-import FormSection, {
-  formRowClassName,
-} from '../../../components/ui/form-section'
+import Field, {
+  FieldContent,
+  FieldTitle,
+  FieldGroup,
+} from '../../../components/ui/field'
+import CardSection from '../../../components/ui/card-section'
 import NameField from '../../../components/ui/name-field'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import RulesSection from '../../tenants/components/rules-section'
@@ -91,38 +94,39 @@ export default function CreateGroupSheet({
           onChange={setName}
         />
 
-        <FormSection
+        <CardSection
+          level={3}
           id={`${ids}-settings`}
           title="Settings"
           hint="Change anytime in settings"
         >
-          <label
-            className={`${formRowClassName} relative flex items-center gap-3`}
-          >
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-ink-muted text-sm">Time zone</span>
-              <span className="truncate font-semibold">
-                {formatTimeZone(timeZone)}
-              </span>
-            </span>
-            <ChevronRight
-              aria-hidden
-              className="text-ink-muted size-5 shrink-0"
-            />
-            <select
-              aria-label="Time zone"
-              value={timeZone}
-              onChange={(event) => setTimeZone(event.target.value)}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            >
-              {timeZones.map((zone) => (
-                <option key={zone} value={zone}>
-                  {zone.replaceAll('_', ' ')}
-                </option>
-              ))}
-            </select>
-          </label>
-        </FormSection>
+          <FieldGroup>
+            <Field render={<label />} className="relative">
+              <FieldContent>
+                <FieldTitle>Time zone</FieldTitle>
+                <span className="truncate font-semibold">
+                  {formatTimeZone(timeZone)}
+                </span>
+              </FieldContent>
+              <ChevronRight
+                aria-hidden
+                className="text-ink-muted size-5 shrink-0"
+              />
+              <select
+                aria-label="Time zone"
+                value={timeZone}
+                onChange={(event) => setTimeZone(event.target.value)}
+                className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+              >
+                {timeZones.map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone.replaceAll('_', ' ')}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </FieldGroup>
+        </CardSection>
 
         <RulesSection
           id={`${ids}-default-rules`}

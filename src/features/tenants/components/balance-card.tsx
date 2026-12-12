@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { formatCents } from '../../../utils/currency'
 import { tenantStatusStyles, type TenantStatus } from '../types/tenant-status'
+import Card from '../../../components/ui/card'
 
 type BalanceCardProps = {
   status: TenantStatus
@@ -23,9 +24,11 @@ export default function BalanceCard({
     balanceCents > 0 ? 'Owes' : balanceCents < 0 ? 'Credit' : 'Balance'
 
   return (
-    <section
+    <Card
+      render={<section />}
+      variant="heroInk"
       aria-label="Balance"
-      className="rounded-hero bg-ink flex flex-col gap-3.5 p-5 text-white tabular-nums"
+      className="flex flex-col gap-3.5 p-5 tabular-nums"
     >
       <div className="flex items-center gap-3.5">
         <span className="text-on-ink-muted text-[13px] font-medium">
@@ -69,6 +72,6 @@ export default function BalanceCard({
           Add charge
         </button>
       </div>
-    </section>
+    </Card>
   )
 }

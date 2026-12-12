@@ -1,6 +1,11 @@
-import FormSection, {
-  formRowClassName,
-} from '../../../components/ui/form-section'
+import Field, {
+  FieldGroup,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldTitle,
+} from '../../../components/ui/field'
+import CardSection from '../../../components/ui/card-section'
 import SegmentedControl from '../../../components/ui/segmented-control'
 import Stepper from '../../../components/ui/stepper'
 import { formatCount } from '../../../utils/format-count'
@@ -31,74 +36,71 @@ export default function RulesSection({
     onChange({ ...value, ...changes })
 
   return (
-    <FormSection id={id} title={title} hint={hint}>
-      <div className={`${formRowClassName} flex flex-col gap-3`}>
-        <span className="text-ink-muted text-sm">Payments go to</span>
-        <SegmentedControl
-          label="Payments go to"
-          value={value.paymentOrder}
-          onChange={(paymentOrder) => update({ paymentOrder })}
-          options={[
-            { value: 'rentFirst', label: 'Rent first' },
-            { value: 'oldestFirst', label: 'Oldest first' },
-          ]}
-        />
-        <span className="text-ink-muted text-[13px]">
-          {paymentOrderHints[value.paymentOrder]}
-        </span>
-      </div>
-
-      <div className={`${formRowClassName} flex items-center gap-3`}>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-ink-muted text-sm">Grace period</span>
-          <span className="text-ink-muted text-[13px]">
-            Days after the due date
-          </span>
-        </span>
-        <Stepper
-          value={value.gracePeriodDays}
-          onChange={(gracePeriodDays) => update({ gracePeriodDays })}
-          min={0}
-          format={(days) => formatCount(days, 'day')}
-          decrementLabel="Fewer grace days"
-          incrementLabel="More grace days"
-        />
-      </div>
-
-      <div className={`${formRowClassName} flex items-center gap-3`}>
-        <label
-          htmlFor={`${id}-late-fee`}
-          className="flex min-w-0 flex-1 flex-col gap-0.5"
-        >
-          <span className="text-ink-muted text-sm">Suggested late fee</span>
-          <span className="text-ink-muted text-[13px]">
-            Offered after the grace period
-          </span>
-        </label>
-        <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border pr-3 pl-1.5">
+    <CardSection level={3} id={id} title={title} hint={hint}>
+      <FieldGroup>
+        <Field orientation="vertical">
+          <FieldTitle>Payments go to</FieldTitle>
           <SegmentedControl
-            label="Late fee unit"
-            size="sm"
-            value={value.lateFeeUnit}
-            onChange={(lateFeeUnit) => update({ lateFeeUnit, lateFee: '' })}
+            label="Payments go to"
+            value={value.paymentOrder}
+            onChange={(paymentOrder) => update({ paymentOrder })}
             options={[
-              { value: 'cents', label: '$' },
-              { value: 'basisPoints', label: '%' },
+              { value: 'rentFirst', label: 'Rent first' },
+              { value: 'oldestFirst', label: 'Oldest first' },
             ]}
           />
-          <input
-            id={`${id}-late-fee`}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0"
-            value={value.lateFee}
-            onChange={(event) =>
-              update({ lateFee: sanitizeHundredths(event.target.value) })
-            }
-            className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
+          <FieldDescription>
+            {paymentOrderHints[value.paymentOrder]}
+          </FieldDescription>
+        </Field>
+
+        <Field>
+          <FieldContent>
+            <FieldTitle>Grace period</FieldTitle>
+            <FieldDescription>Days after the due date</FieldDescription>
+          </FieldContent>
+          <Stepper
+            value={value.gracePeriodDays}
+            onChange={(gracePeriodDays) => update({ gracePeriodDays })}
+            min={0}
+            format={(days) => formatCount(days, 'day')}
+            decrementLabel="Fewer grace days"
+            incrementLabel="More grace days"
           />
-        </div>
-      </div>
-    </FormSection>
+        </Field>
+
+        <Field>
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-late-fee`}>
+              Suggested late fee
+            </FieldLabel>
+            <FieldDescription>Offered after the grace period</FieldDescription>
+          </FieldContent>
+          <div className="border-line focus-within:border-brand flex h-12 w-40 shrink-0 items-center gap-1.5 rounded-xl border pr-3 pl-1.5">
+            <SegmentedControl
+              label="Late fee unit"
+              size="sm"
+              value={value.lateFeeUnit}
+              onChange={(lateFeeUnit) => update({ lateFeeUnit, lateFee: '' })}
+              options={[
+                { value: 'cents', label: '$' },
+                { value: 'basisPoints', label: '%' },
+              ]}
+            />
+            <input
+              id={`${id}-late-fee`}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0"
+              value={value.lateFee}
+              onChange={(event) =>
+                update({ lateFee: sanitizeHundredths(event.target.value) })
+              }
+              className="placeholder:text-ink-muted/70 w-full min-w-0 bg-transparent text-right font-semibold tabular-nums outline-none"
+            />
+          </div>
+        </Field>
+      </FieldGroup>
+    </CardSection>
   )
 }

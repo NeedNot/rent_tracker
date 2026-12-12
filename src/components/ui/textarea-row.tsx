@@ -1,4 +1,4 @@
-import { formRowClassName } from './form-section'
+import Field, { FieldDescription, FieldLabel } from './field'
 
 type TextareaRowProps = {
   id: string
@@ -26,13 +26,10 @@ export default function TextareaRow({
     maxLength !== undefined && value.length >= maxLength - countRemaining
 
   return (
-    <div className={`${formRowClassName} flex items-start gap-3`}>
-      <label
-        htmlFor={id}
-        className="text-ink-muted w-24 shrink-0 pt-0.5 text-sm"
-      >
+    <Field align="start">
+      <FieldLabel htmlFor={id} className="w-24 shrink-0 pt-0.5">
         {label}
-      </label>
+      </FieldLabel>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {/* the hidden copy sizes the grid cell, so the textarea grows with its text */}
         <div className="grid">
@@ -52,14 +49,14 @@ export default function TextareaRow({
           />
         </div>
         {showCount && (
-          <span
+          <FieldDescription
             id={`${id}-count`}
-            className="text-ink-muted self-end text-[13px] tabular-nums"
+            className="self-end tabular-nums"
           >
             {value.length} / {maxLength}
-          </span>
+          </FieldDescription>
         )}
       </div>
-    </div>
+    </Field>
   )
 }

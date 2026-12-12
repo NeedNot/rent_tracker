@@ -11,6 +11,13 @@ import CardSection, {
   CardActionButton,
 } from '../../../components/ui/card-section'
 import { formatPhone } from '../../../utils/phone'
+import Item, {
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemLabel,
+  ItemTitle,
+} from '../../../components/ui/item'
 
 type ContactCardProps = {
   contact: TenantContact | null
@@ -34,9 +41,11 @@ export default function ContactCard({ contact, onEdit }: ContactCardProps) {
         />
       }
     >
-      <div className="rounded-card border-line bg-surface divide-line-subtle divide-y overflow-hidden border">
+      <ItemGroup>
         {isEmpty && (
-          <p className="text-ink-muted px-4 py-4">No contact info yet.</p>
+          <Item render={<p />} className="text-ink-muted">
+            No contact info yet.
+          </Item>
         )}
         {name && <ContactRow label="Name" value={name} />}
         {email && (
@@ -70,7 +79,7 @@ export default function ContactCard({ contact, onEdit }: ContactCardProps) {
             ]}
           />
         )}
-      </div>
+      </ItemGroup>
     </CardSection>
   )
 }
@@ -89,21 +98,25 @@ type ContactRowProps = {
 
 function ContactRow({ label, value, actions = [] }: ContactRowProps) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-ink-muted text-sm">{label}</span>
-        <span className="truncate font-semibold">{value}</span>
-      </div>
-      {actions.map((action) => (
-        <a
-          key={action.label}
-          href={action.href}
-          aria-label={`${action.label} ${value}`}
-          className="bg-brand/10 text-brand focus-visible:outline-brand flex size-10 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
-        >
-          <action.icon aria-hidden className="size-5" />
-        </a>
-      ))}
-    </div>
+    <Item>
+      <ItemContent>
+        <ItemLabel>{label}</ItemLabel>
+        <ItemTitle>{value}</ItemTitle>
+      </ItemContent>
+      {actions.length > 0 && (
+        <ItemActions>
+          {actions.map((action) => (
+            <a
+              key={action.label}
+              href={action.href}
+              aria-label={`${action.label} ${value}`}
+              className="bg-brand/10 text-brand focus-visible:outline-brand flex size-10 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
+            >
+              <action.icon aria-hidden className="size-5" />
+            </a>
+          ))}
+        </ItemActions>
+      )}
+    </Item>
   )
 }
