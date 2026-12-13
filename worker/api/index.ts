@@ -3,6 +3,7 @@ import groups from './routes/groups.ts'
 import tenants from './routes/tenants.ts'
 import leases from './routes/leases.ts'
 import payments from './routes/payments.ts'
+import ledger from './routes/ledger.ts'
 import type { AppEnv } from './type.ts'
 import { onError } from './lib/errors.ts'
 import { auth } from './middleware/auth.ts'
@@ -16,6 +17,7 @@ const app = new Hono<AppEnv>()
   .route('/tenants', tenants)
   .route('/leases', leases)
   .route('/payments', payments)
+  .route('/ledger', ledger)
   .onError(onError)
 
 export default app
