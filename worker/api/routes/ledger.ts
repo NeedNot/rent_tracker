@@ -1,7 +1,8 @@
 import { Temporal } from 'temporal-polyfill'
 import { Hono } from 'hono'
 import type { AppEnv } from '../type.ts'
-import { zValidator } from '@hono/zod-validator'
+import { zValidator } from '../lib/validator.ts'
+import { notFound } from '../lib/errors.ts'
 import { selectLedgerSchema } from '../schemas/ledger.ts'
 import {
   groups,
@@ -11,11 +12,9 @@ import {
   paymentsPublic,
   tenants,
 } from '../../db/schema.ts'
-import { and, eq, sql } from 'drizzle-orm'
+import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { and, eq } from 'drizzle-orm'
 import { computeLedger } from '../../utils/ledger.ts'
-
-const ownsTenant = (tenantId: string, userId: string) =>
-  sql`EXISTS (SELECT 1 FROM ${tenants} JOIN ${groups} ON ${groups.id} = ${tenants.groupId} WHERE ${tenants.id} = ${tenantId} AND ${groups.ownerId} = ${userId})`
 
 const app = new Hono<AppEnv>().get(
   '/',
@@ -29,29 +28,35 @@ const app = new Hono<AppEnv>().get(
         .select({ rules: tenants.rules, settings: groups.settings })
         .from(tenants)
         .innerJoin(groups, eq(groups.id, tenants.groupId))
-        .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
+        .where(
+          and(eq(tenants.id, tenantId), canAccessGroup(userId, groups.id)),
+        ),
       db
         .select(leasesPublic)
         .from(leases)
         .where(
-          and(eq(leases.tenantId, tenantId), ownsTenant(tenantId, userId)),
+          and(eq(leases.tenantId, tenantId), canAccessTenant(userId, tenantId)),
         ),
       db
         .select(paymentsPublic)
         .from(payments)
         .where(
-          and(eq(payments.tenantId, tenantId), ownsTenant(tenantId, userId)),
+          and(
+            eq(payments.tenantId, tenantId),
+            canAccessTenant(userId, tenantId),
+          ),
         ),
     ])
 
-    const ledgerResult = computeLedger({
-      today: Temporal.Now.plainDateISO(tenant.settings.timeZone),
-      leases: leaseRows,
-      payments: paymentRows,
-      rules: tenant.rules,
-    })
-
-    return c.json(ledgerResult)
+    if (!tenant) throw notFound('Tenant')
+    return c.json(
+      computeLedger({
+        today: Temporal.Now.plainDateISO(tenant.settings.timeZone),
+        leases: leaseRows,
+        payments: paymentRows,
+        rules: tenant.rules,
+      }),
+    )
   },
 )
 

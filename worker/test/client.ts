@@ -23,6 +23,7 @@ export async function setupApi() {
 
   beforeEach(async () => {
     await d1.batch([
+      d1.prepare('DELETE FROM payments'),
       d1.prepare('DELETE FROM leases'),
       d1.prepare('DELETE FROM tenants'),
       d1.prepare('DELETE FROM groups'),

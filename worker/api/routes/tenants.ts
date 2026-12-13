@@ -22,9 +22,8 @@ import { today } from '../../utils/today.ts'
 import { HTTPException } from 'hono/http-exception'
 import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../../db/errors.ts'
-
-const ownedByUser = (userId: string) =>
-  sql`EXISTS (SELECT 1 FROM ${groups} WHERE ${groups.id} = ${tenants.groupId} AND ${groups.ownerId} = ${userId})`
+import { canAccessGroup } from '../../db/access.ts'
+import { notFound } from '../lib/errors.ts'
 
 const app = new Hono<AppEnv>()
   // list a group's tenants
@@ -35,7 +34,7 @@ const app = new Hono<AppEnv>()
       db
         .select({ id: groups.id })
         .from(groups)
-        .where(and(eq(groups.id, groupId), eq(groups.ownerId, userId))),
+        .where(and(eq(groups.id, groupId), canAccessGroup(userId, groups.id))),
       db
         .select({
           id: tenants.id,
@@ -43,12 +42,16 @@ const app = new Hono<AppEnv>()
           contact: tenants.contact,
         })
         .from(tenants)
-        .where(and(eq(tenants.groupId, groupId), ownedByUser(userId)))
+        .where(
+          and(
+            eq(tenants.groupId, groupId),
+            canAccessGroup(userId, tenants.groupId),
+          ),
+        )
         .orderBy(asc(tenants.createdAt), asc(tenants.id)),
     ])
 
-    if (!group)
-      throw new HTTPException(404, { message: 'Group with that id not found' })
+    if (!group) throw notFound('Group')
     return c.json(result)
   })
   // create tenant in a group owned by user
@@ -79,12 +82,13 @@ const app = new Hono<AppEnv>()
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
           .from(groups)
-          .where(and(eq(groups.id, groupId), eq(groups.ownerId, userId))),
+          .where(
+            and(eq(groups.id, groupId), canAccessGroup(userId, groups.id)),
+          ),
       )
       .returning(tenantsPublic)
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Group with that id not found' })
+    if (!result) throw notFound('Group')
     return c.json(result, 201)
   })
   // get tenant by id with today's date in the group's time zone, the lease covering it and the next one to start, if any
@@ -109,12 +113,11 @@ const app = new Hono<AppEnv>()
           or(isNull(leases.lastDay), gte(leases.lastDay, earliest)),
         ),
       )
-      .where(and(eq(tenants.id, id), eq(groups.ownerId, userId)))
+      .where(and(eq(tenants.id, id), canAccessGroup(userId, groups.id)))
       .orderBy(asc(leases.firstDay))
 
     const [row] = rows
-    if (!row)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!row) throw notFound('Tenant')
 
     const date = today(row.settings.timeZone)
     const tenantLeases = rows.flatMap(({ lease }) => (lease ? [lease] : []))
@@ -141,13 +144,10 @@ const app = new Hono<AppEnv>()
       const [result] = await db
         .update(tenants)
         .set(updates)
-        .where(and(eq(tenants.id, id), ownedByUser(userId)))
+        .where(and(eq(tenants.id, id), canAccessGroup(userId, tenants.groupId)))
         .returning(tenantsPublic)
 
-      if (!result)
-        throw new HTTPException(404, {
-          message: 'Tenant with that id not found',
-        })
+      if (!result) throw notFound('Tenant')
       return c.json(result)
     },
   )
@@ -157,7 +157,7 @@ const app = new Hono<AppEnv>()
     const { db, userId } = c.var
     const [result] = await db
       .delete(tenants)
-      .where(and(eq(tenants.id, id), ownedByUser(userId)))
+      .where(and(eq(tenants.id, id), canAccessGroup(userId, tenants.groupId)))
       .returning({ deletedId: tenants.id })
       .catch((err) => {
         if (isForeignKeyError(err))
@@ -167,8 +167,7 @@ const app = new Hono<AppEnv>()
         throw err
       })
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!result) throw notFound('Tenant')
     return c.body(null, 204)
   })
 

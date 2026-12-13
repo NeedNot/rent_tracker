@@ -7,19 +7,11 @@ import {
   selectPaymentSchema,
   updatePaymentSchema,
 } from '../schemas/payments.ts'
-import {
-  groups,
-  nowIso,
-  payments,
-  paymentsPublic,
-  tenants,
-} from '../../db/schema.ts'
+import { nowIso, payments, paymentsPublic, tenants } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
-import { HTTPException } from 'hono/http-exception'
+import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { notFound } from '../lib/errors.ts'
 import { and, desc, eq, sql } from 'drizzle-orm'
-
-const ownedByUser = (userId: string) =>
-  sql`EXISTS (SELECT 1 FROM ${tenants} JOIN ${groups} ON ${groups.id} = ${tenants.groupId} WHERE ${tenants.id} = ${payments.tenantId} AND ${groups.ownerId} = ${userId})`
 
 const app = new Hono<AppEnv>()
   // list a tenant's payments, newest first
@@ -30,12 +22,21 @@ const app = new Hono<AppEnv>()
       db
         .select({ id: tenants.id })
         .from(tenants)
-        .innerJoin(groups, eq(groups.id, tenants.groupId))
-        .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
+        .where(
+          and(
+            eq(tenants.id, tenantId),
+            canAccessGroup(userId, tenants.groupId),
+          ),
+        ),
       db
         .select(paymentsPublic)
         .from(payments)
-        .where(and(eq(payments.tenantId, tenantId), ownedByUser(userId)))
+        .where(
+          and(
+            eq(payments.tenantId, tenantId),
+            canAccessTenant(userId, payments.tenantId),
+          ),
+        )
         .orderBy(
           desc(payments.paidOn),
           desc(payments.createdAt),
@@ -43,8 +44,7 @@ const app = new Hono<AppEnv>()
         ),
     ])
 
-    if (!tenant)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!tenant) throw notFound('Tenant')
     return c.json(result)
   })
   // record a payment for a tenant in a group owned by user
@@ -64,13 +64,16 @@ const app = new Hono<AppEnv>()
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
           .from(tenants)
-          .innerJoin(groups, eq(groups.id, tenants.groupId))
-          .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
+          .where(
+            and(
+              eq(tenants.id, tenantId),
+              canAccessGroup(userId, tenants.groupId),
+            ),
+          ),
       )
       .returning(paymentsPublic)
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!result) throw notFound('Tenant')
     return c.json(result, 201)
   })
   // update payment by id
@@ -85,13 +88,12 @@ const app = new Hono<AppEnv>()
       const [result] = await db
         .update(payments)
         .set(updates)
-        .where(and(eq(payments.id, id), ownedByUser(userId)))
+        .where(
+          and(eq(payments.id, id), canAccessTenant(userId, payments.tenantId)),
+        )
         .returning(paymentsPublic)
 
-      if (!result)
-        throw new HTTPException(404, {
-          message: 'Payment with that id not found',
-        })
+      if (!result) throw notFound('Payment')
       return c.json(result)
     },
   )
@@ -101,13 +103,12 @@ const app = new Hono<AppEnv>()
     const { db, userId } = c.var
     const [result] = await db
       .delete(payments)
-      .where(and(eq(payments.id, id), ownedByUser(userId)))
+      .where(
+        and(eq(payments.id, id), canAccessTenant(userId, payments.tenantId)),
+      )
       .returning({ deletedId: payments.id })
 
-    if (!result)
-      throw new HTTPException(404, {
-        message: 'Payment with that id not found',
-      })
+    if (!result) throw notFound('Payment')
     return c.body(null, 204)
   })
 

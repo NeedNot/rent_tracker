@@ -7,21 +7,14 @@ import {
   selectLeaseSchema,
   updateLeaseSchema,
 } from '../schemas/leases.ts'
-import {
-  groups,
-  leases,
-  leasesPublic,
-  nowIso,
-  tenants,
-} from '../../db/schema.ts'
+import { leases, leasesPublic, nowIso, tenants } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
 import { HTTPException } from 'hono/http-exception'
+import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { notFound } from '../lib/errors.ts'
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { isCheckError, isLeaseOverlapError } from '../../db/errors.ts'
-
-const ownedByUser = (userId: string) =>
-  sql`EXISTS (SELECT 1 FROM ${tenants} JOIN ${groups} ON ${groups.id} = ${tenants.groupId} WHERE ${tenants.id} = ${leases.tenantId} AND ${groups.ownerId} = ${userId})`
 
 const overlapMessage = 'Lease overlaps an existing lease for this tenant'
 
@@ -34,17 +27,25 @@ const app = new Hono<AppEnv>()
       db
         .select({ id: tenants.id })
         .from(tenants)
-        .innerJoin(groups, eq(groups.id, tenants.groupId))
-        .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
+        .where(
+          and(
+            eq(tenants.id, tenantId),
+            canAccessGroup(userId, tenants.groupId),
+          ),
+        ),
       db
         .select(leasesPublic)
         .from(leases)
-        .where(and(eq(leases.tenantId, tenantId), ownedByUser(userId)))
+        .where(
+          and(
+            eq(leases.tenantId, tenantId),
+            canAccessTenant(userId, leases.tenantId),
+          ),
+        )
         .orderBy(desc(leases.firstDay)),
     ])
 
-    if (!tenant)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!tenant) throw notFound('Tenant')
     return c.json(result)
   })
   // create lease for a tenant in a group owned by user, closing the tenant's open-ended newest lease the day before
@@ -63,7 +64,7 @@ const app = new Hono<AppEnv>()
       .where(
         and(
           eq(leases.tenantId, tenantId),
-          ownedByUser(userId),
+          canAccessTenant(userId, leases.tenantId),
           lt(leases.firstDay, firstDay),
           isNull(leases.lastDay),
         ),
@@ -95,8 +96,12 @@ const app = new Hono<AppEnv>()
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
           .from(tenants)
-          .innerJoin(groups, eq(groups.id, tenants.groupId))
-          .where(and(eq(tenants.id, tenantId), eq(groups.ownerId, userId))),
+          .where(
+            and(
+              eq(tenants.id, tenantId),
+              canAccessGroup(userId, tenants.groupId),
+            ),
+          ),
       )
       .returning(leasesPublic)
     // batch runs as one transaction, so a failed insert also undoes the close
@@ -110,8 +115,7 @@ const app = new Hono<AppEnv>()
         throw err
       })
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Tenant with that id not found' })
+    if (!result) throw notFound('Tenant')
     return c.json(result, 201)
   })
   // update a lease's dates; a manual lastDay replaces an automatic close, and a lease it closed keeps ending the day before it
@@ -129,11 +133,11 @@ const app = new Hono<AppEnv>()
           ...updates,
           ...(updates.lastDay !== undefined && { closedByLeaseId: null }),
         })
-        .where(and(eq(leases.id, id), ownedByUser(userId)))
+        .where(and(eq(leases.id, id), canAccessTenant(userId, leases.tenantId)))
         .returning(leasesPublic)
       const closedByThis = and(
         eq(leases.closedByLeaseId, id),
-        ownedByUser(userId),
+        canAccessTenant(userId, leases.tenantId),
       )
       const previousLastDay =
         updates.firstDay && sql<string>`date(${updates.firstDay}, '-1 day')`
@@ -166,10 +170,7 @@ const app = new Hono<AppEnv>()
         throw err
       })
 
-      if (!result)
-        throw new HTTPException(404, {
-          message: 'Lease with that id not found',
-        })
+      if (!result) throw notFound('Lease')
       return c.json(result)
     },
   )
@@ -181,7 +182,7 @@ const app = new Hono<AppEnv>()
     const closedByDeleted = and(
       eq(leases.closedByLeaseId, id),
       sql`NOT EXISTS (SELECT 1 FROM ${leases} AS closer WHERE closer.id = ${id})`,
-      ownedByUser(userId),
+      canAccessTenant(userId, leases.tenantId),
     )
     const next = alias(leases, 'next')
     const later = and(
@@ -191,7 +192,7 @@ const app = new Hono<AppEnv>()
     const [[result]] = await db.batch([
       db
         .delete(leases)
-        .where(and(eq(leases.id, id), ownedByUser(userId)))
+        .where(and(eq(leases.id, id), canAccessTenant(userId, leases.tenantId)))
         .returning({ deletedId: leases.id }),
       db
         .update(leases)
@@ -210,8 +211,7 @@ const app = new Hono<AppEnv>()
         .where(closedByDeleted),
     ])
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Lease with that id not found' })
+    if (!result) throw notFound('Lease')
     return c.body(null, 204)
   })
 
