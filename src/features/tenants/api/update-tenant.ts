@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
+import { ledgerKey } from '../../ledger/api/get-ledger'
 
 export type UpdateTenantInput = InferRequestType<
   (typeof client.api.tenants)[':id']['$patch']
@@ -23,9 +24,12 @@ export const useUpdateTenant = (id: string) => {
     mutationFn: (input: UpdateTenantInput) => updateTenant(id, input),
     onSuccess: (tenant) => {
       queryClient.setQueryData(['tenants', id], tenant)
-      return queryClient.invalidateQueries({
-        queryKey: ['tenants', { groupId: tenant.groupId }],
-      })
+      return Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['tenants', { groupId: tenant.groupId }],
+        }),
+        queryClient.invalidateQueries({ queryKey: ledgerKey(id) }),
+      ])
     },
   })
 }

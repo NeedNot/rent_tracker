@@ -5,7 +5,25 @@ const shortDate = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+const monthDay = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+
+const longMonth = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  timeZone: 'UTC',
+})
+
 export const formatDate = (date: string) => shortDate.format(new Date(date))
+
+// "2026-12-01" -> "Dec 1"
+export const formatMonthDay = (date: string) => monthDay.format(new Date(date))
+
+// "2026-12" -> "December"
+export const formatMonth = (month: string) =>
+  longMonth.format(new Date(`${month}-01`))
 
 export const addDays = (date: string, days: number) => {
   const result = new Date(date)

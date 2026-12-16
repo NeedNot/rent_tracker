@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
+import { ledgerKey } from '../../ledger/api/get-ledger'
 
 type CreatePaymentInput = InferRequestType<
   typeof client.api.payments.$post
@@ -19,6 +20,9 @@ export const useCreatePayment = (tenantId: string) => {
   return useMutation({
     mutationFn: createPayment,
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['payments', { tenantId }] }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['payments', { tenantId }] }),
+        queryClient.invalidateQueries({ queryKey: ledgerKey(tenantId) }),
+      ]),
   })
 }

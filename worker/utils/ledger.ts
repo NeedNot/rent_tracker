@@ -18,6 +18,7 @@ type LedgerResult = {
     rentOwedCents: number
     lateFeesOwedCents: number
     otherOwedCents: number
+    isLate: boolean
   }
 }
 
@@ -59,14 +60,18 @@ const paymentToLedger = (p: Payment): Ledger => ({
   amountCents: p.amountCents,
   balanceAfterCents: null,
   date: p.paidOn,
-  note: null,
+  note: p.note,
   month: p.paidOn.slice(0, 7),
 })
 
 type ChargeType = 'rent' | 'lateFee' | 'custom'
 
 // a charge with money still owed on it; kept in the order the charges posted
-export type OpenCharge = { type: ChargeType; remainingCents: number }
+export type OpenCharge = {
+  type: ChargeType
+  date: string
+  remainingCents: number
+}
 
 const rentFirstRank: Record<ChargeType, number> = {
   rent: 0,
@@ -120,17 +125,21 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
     if (row.type === 'payment') {
       balanceCents -= row.amountCents
       open = applyPayment(open, row.amountCents, rules.paymentOrder)
-      continue
+    } else {
+      const fromCredit = Math.min(Math.max(0, -balanceCents), row.amountCents)
+      balanceCents += row.amountCents
+      if (row.amountCents > fromCredit) {
+        open.push({
+          type: row.type,
+          date: row.date,
+          remainingCents: row.amountCents - fromCredit,
+        })
+      }
     }
-    const fromCredit = Math.min(Math.max(0, -balanceCents), row.amountCents)
-    balanceCents += row.amountCents
-    if (row.amountCents > fromCredit) {
-      open.push({
-        type: row.type,
-        remainingCents: row.amountCents - fromCredit,
-      })
-    }
+    row.balanceAfterCents = balanceCents
   }
+
+  const lateAfter = today.subtract({ days: rules.gracePeriodDays }).toString()
 
   const owed = (type: ChargeType) =>
     open
@@ -143,6 +152,7 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
       rentOwedCents: owed('rent'),
       lateFeesOwedCents: owed('lateFee'),
       otherOwedCents: owed('custom'),
+      isLate: open.some((c) => c.type === 'rent' && c.date < lateAfter),
     },
     rows: ledger,
   } satisfies LedgerResult

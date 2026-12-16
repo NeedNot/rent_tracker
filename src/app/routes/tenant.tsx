@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { useGroup } from '../../features/groups/api/get-group'
+import { useLedger } from '../../features/ledger/api/get-ledger'
+import RecentActivityCard from '../../features/ledger/components/recent-activity-card'
 import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
 import LogPaymentSheet from '../../features/payments/components/log-payment-sheet'
 import { useTenant } from '../../features/tenants/api/get-tenant'
@@ -24,14 +26,18 @@ export default function TenantRoute() {
 
 function TenantPage({ tenantId }: { tenantId: string }) {
   const tenant = useTenant(tenantId)
+  const ledger = useLedger(tenantId)
   const [isEditingContact, setIsEditingContact] = useState(false)
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [isAddingLease, setIsAddingLease] = useState(false)
   const [isLoggingPayment, setIsLoggingPayment] = useState(false)
 
-  if (tenant.isPending) return <p className="text-ink-muted py-6">Loading…</p>
+  if (tenant.isPending || ledger.isPending)
+    return <p className="text-ink-muted py-6">Loading…</p>
   if (tenant.isError)
     return <p className="text-danger py-6">{tenant.error.message}</p>
+  if (ledger.isError)
+    return <p className="text-danger py-6">{ledger.error.message}</p>
 
   const {
     groupId,
@@ -45,9 +51,14 @@ function TenantPage({ tenantId }: { tenantId: string }) {
     nextLease,
   } = tenant.data
 
-  // placeholders until payments and charges exist
-  const status: TenantStatus = 'paid'
-  const balanceCents = 0
+  const { summary, rows } = ledger.data
+  const { balanceCents } = summary
+  const status: TenantStatus = summary.isLate
+    ? 'late'
+    : balanceCents > 0
+      ? 'owes'
+      : 'paid'
+  // placeholder until late fees exist
   const lateFeeDue = null as LateFeeDue | null
 
   return (
@@ -56,10 +67,11 @@ function TenantPage({ tenantId }: { tenantId: string }) {
       <BalanceCard
         status={status}
         balanceCents={balanceCents}
-        rentCents={0}
-        lateFeeCents={0}
+        rentCents={summary.rentOwedCents}
+        lateFeeCents={summary.lateFeesOwedCents}
         onLogPayment={() => setIsLoggingPayment(true)}
       />
+      <RecentActivityCard rows={rows.slice(-3).reverse()} />
       <LeaseCard
         lease={currentLease}
         nextLease={nextLease}
