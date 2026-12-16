@@ -7,6 +7,11 @@ const lastDayAfterFirstDay = (data: {
   lastDay?: string | null
 }) => !data.firstDay || !data.lastDay || data.lastDay >= data.firstDay
 
+// an early typo like 0026-01-01 would make the ledger walk ~24,000 months
+const firstDaySchema = z.iso
+  .date()
+  .refine((d) => d >= '2000-01-01', 'firstDay must be in 2000 or later')
+
 const lastDayMessage = {
   message: 'lastDay must be on or after firstDay',
   path: ['lastDay'],
@@ -17,7 +22,7 @@ export const leaseSchema = schemaWithIds({
   tenantId: prefixedIdSchema('ten'),
   rentCents: z.int().nonnegative(),
   dueDay: z.int().min(1).max(31),
-  firstDay: z.iso.date(),
+  firstDay: firstDaySchema,
   lastDay: z.iso.date().nullable(),
   createdAt: z.string(),
 }).extend({

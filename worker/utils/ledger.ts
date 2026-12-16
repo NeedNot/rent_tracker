@@ -79,8 +79,9 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
   const paymentRows = payments.map(paymentToLedger)
 
   //zip the ledger sorted oldest to newest
+  // YYYY-MM-DD strings sort in date order, so skip parsing them
   const ledger = [...rentRows, ...paymentRows].sort((a, b) =>
-    Temporal.PlainDate.compare(a.date, b.date),
+    a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   )
 
   let summary = {

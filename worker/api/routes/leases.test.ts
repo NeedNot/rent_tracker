@@ -71,6 +71,16 @@ describe('POST /api/leases', () => {
     expect(res.status).toBe(400)
   })
 
+  it('rejects a firstDay before 2000', async () => {
+    const tenant = await createTenant()
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '0026-01-01' },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it("returns 404 for a tenant in another user's group", async () => {
     const tenant = await createTenant()
     await expectOtherOwner({
