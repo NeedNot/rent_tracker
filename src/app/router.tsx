@@ -1,7 +1,9 @@
-import { createBrowserRouter, redirect } from 'react-router'
+import { useEffect } from 'react'
+import { createBrowserRouter, redirect, useLocation } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import MainLayout from '../components/layouts/main-layout'
 import PaymentSheets from '../features/payments/components/payment-sheets'
+import { paymentDetailSheet } from '../features/payments/sheets'
 
 const router = createBrowserRouter([
   {
@@ -47,6 +49,13 @@ const router = createBrowserRouter([
 
 // sheets opened from many screens live here, so they outlast the rows that open them
 function AppLayout() {
+  const { pathname } = useLocation()
+
+  // they don't unmount with the page, so close them when the page changes
+  useEffect(() => {
+    paymentDetailSheet.close()
+  }, [pathname])
+
   return (
     <>
       <MainLayout />
