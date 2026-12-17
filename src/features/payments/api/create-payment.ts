@@ -20,9 +20,6 @@ export const useCreatePayment = (tenantId: string) => {
   return useMutation({
     mutationFn: createPayment,
     onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['payments', { tenantId }] }),
-        queryClient.invalidateQueries({ queryKey: ledgerKey(tenantId) }),
-      ]),
+      queryClient.invalidateQueries({ queryKey: ledgerKey(tenantId) }),
   })
 }
