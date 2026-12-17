@@ -56,6 +56,11 @@ function TenantPage({ tenantId }: { tenantId: string }) {
 
   const { summary, rows } = ledger.data
   const { balanceCents } = summary
+  const rentByMonth = new Map(
+    rows.flatMap((row) =>
+      row.type === 'rent' && row.month ? [[row.month, row.amountCents]] : [],
+    ),
+  )
   const status: TenantStatus = summary.isLate
     ? 'late'
     : balanceCents > 0
@@ -138,6 +143,10 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         tenantId={tenantId}
         tenantName={name}
         balanceCents={balanceCents}
+        rules={rules}
+        rentCentsFor={(month) =>
+          rentByMonth.get(month) ?? currentLease?.rentCents ?? 0
+        }
         today={today}
         open={isAddingCharge}
         onOpenChange={setIsAddingCharge}

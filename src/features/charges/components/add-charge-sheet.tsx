@@ -10,8 +10,10 @@ import SubmitFooter from '../../../components/ui/submit-footer'
 import TextareaRow from '../../../components/ui/textarea-row'
 import { formatCents } from '../../../utils/currency'
 import { formatMonthYear, recentMonths } from '../../../utils/date'
-import { toHundredths } from '../../../utils/hundredths'
+import { fromHundredths, toHundredths } from '../../../utils/hundredths'
+import type { TenantRules } from '../../../../worker/db/schema'
 import { balanceHint } from '../../tenants/types/balance-hint'
+import { lateFeeCents } from '../../tenants/types/late-fee'
 import { useCreateCharge } from '../api/create-charge'
 import { chargeTypes, type ChargeType } from '../types/charge-type'
 
@@ -19,6 +21,8 @@ type AddChargeSheetProps = {
   tenantId: string
   tenantName: string
   balanceCents: number
+  rules: TenantRules
+  rentCentsFor: (month: string) => number
   today: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -38,6 +42,8 @@ export default function AddChargeSheet({
   tenantId,
   tenantName,
   balanceCents,
+  rules,
+  rentCentsFor,
   today,
   open,
   onOpenChange,
@@ -45,12 +51,17 @@ export default function AddChargeSheet({
   const ids = useId()
   const createCharge = useCreateCharge(tenantId)
   const [type, setType] = useState<ChargeType>('charge')
-  const [amount, setAmount] = useState('')
+  // null until edited, so the late fee follows the type and month
+  const [amount, setAmount] = useState<string | null>(null)
   const [chargedOn, setChargedOn] = useState(today)
   const [forMonth, setForMonth] = useState(today.slice(0, 7))
   const [note, setNote] = useState('')
 
-  const amountCents = toHundredths(amount)
+  const suggestedCents =
+    type === 'lateFee' ? lateFeeCents(rules, rentCentsFor(forMonth)) : 0
+  const amountValue =
+    amount ?? (suggestedCents > 0 ? fromHundredths(suggestedCents) : '')
+  const amountCents = toHundredths(amountValue)
   const canSubmit =
     amountCents > 0 &&
     chargedOn !== '' &&
@@ -67,7 +78,7 @@ export default function AddChargeSheet({
     setWasOpen(open)
     if (open) {
       setType('charge')
-      setAmount('')
+      setAmount(null)
       setChargedOn(today)
       setForMonth(today.slice(0, 7))
       setNote('')
@@ -120,7 +131,7 @@ export default function AddChargeSheet({
         <AmountField
           id={`${ids}-amount`}
           label="Amount"
-          value={amount}
+          value={amountValue}
           onChange={setAmount}
         />
         <FieldGroup>
