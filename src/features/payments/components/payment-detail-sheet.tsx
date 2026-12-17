@@ -34,7 +34,11 @@ function PaymentDetailPopup({ tenantId, paymentId }: PaymentRef) {
     return (
       <BottomSheetPopup title="Payment">
         <p className="text-ink-muted py-6">
-          {ledger.isPending ? 'Loading…' : 'This payment no longer exists.'}
+          {ledger.isPending
+            ? 'Loading…'
+            : ledger.isError
+              ? ledger.error.message
+              : 'This payment no longer exists.'}
         </p>
       </BottomSheetPopup>
     )
