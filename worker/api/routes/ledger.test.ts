@@ -33,7 +33,12 @@ describe('GET /api/ledger', () => {
       },
     })
     await api.payments.$post({
-      json: { tenantId: tenant.id, amountCents: 50000, paidOn: '2026-01-05' },
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+      },
     })
 
     const res = await api.ledger.$get({ query: { tenantId: tenant.id } })
@@ -41,6 +46,9 @@ describe('GET /api/ledger', () => {
     expect(res.status).toBe(200)
     const ledger = await res.json()
     expect(ledger.rows).toHaveLength(4)
+    expect(ledger.rows.find((row) => row.type === 'payment')?.method).toBe(
+      'check',
+    )
     expect(ledger.summary.balanceCents).toBe(250000)
   })
 

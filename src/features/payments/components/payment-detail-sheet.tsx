@@ -27,7 +27,7 @@ function PaymentDetailPopup({ tenantId, paymentId }: PaymentRef) {
     (row) => row.type === 'payment' && row.id === paymentId,
   )
 
-  // placeholder until payments store method, authors and what they paid
+  // placeholder until payments store authors and what they paid
   const detail = null as PaymentDetail | null
 
   if (!payment)
@@ -54,6 +54,7 @@ function PaymentDetailPopup({ tenantId, paymentId }: PaymentRef) {
         <PaymentInfoCard
           amountCents={payment.amountCents}
           paidOn={payment.date}
+          method={payment.method}
           note={payment.note}
           detail={detail}
         />

@@ -14,6 +14,7 @@ const row = (
   amountCents: 100000,
   balanceAfterCents,
   status: 'active',
+  method: type === 'payment' ? 'zelle' : null,
   note: null,
 })
 

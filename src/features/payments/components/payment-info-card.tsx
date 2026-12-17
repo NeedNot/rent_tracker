@@ -11,11 +11,12 @@ import Item, { ItemGroup } from '../../../components/ui/item'
 import { formatCents } from '../../../utils/currency'
 import { formatDate, formatMonthDay } from '../../../utils/date'
 import type { PaymentActor, PaymentDetail } from '../types/payment-detail'
-import { paymentMethods } from '../types/payment-method'
+import { paymentMethods, type PaymentMethod } from '../types/payment-method'
 
 type PaymentInfoCardProps = {
   amountCents: number
   paidOn: string
+  method: PaymentMethod | null
   note: string | null
   detail: PaymentDetail | null
 }
@@ -26,10 +27,11 @@ const formatActor = ({ name, on }: PaymentActor) =>
 export default function PaymentInfoCard({
   amountCents,
   paidOn,
+  method,
   note,
   detail,
 }: PaymentInfoCardProps) {
-  const method = paymentMethods.find((m) => m.value === detail?.method)
+  const methodLabel = paymentMethods.find((m) => m.value === method)?.label
 
   return (
     <ItemGroup render={<dl />} className="tabular-nums">
@@ -39,7 +41,9 @@ export default function PaymentInfoCard({
         value={formatCents(amountCents)}
       />
       <InfoRow icon={Calendar} label="Received" value={formatDate(paidOn)} />
-      {method && <InfoRow icon={Receipt} label="Method" value={method.label} />}
+      {methodLabel && (
+        <InfoRow icon={Receipt} label="Method" value={methodLabel} />
+      )}
       {note && <InfoRow icon={StickyNote} label="Note" value={note} />}
       {detail && (
         <InfoRow

@@ -10,6 +10,7 @@ const rent: Ledger = {
   amountCents: 185000,
   balanceAfterCents: 185000,
   status: 'active',
+  method: null,
   note: null,
 }
 

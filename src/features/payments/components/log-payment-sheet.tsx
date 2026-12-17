@@ -71,12 +71,12 @@ export default function LogPaymentSheet({
     if (!next) createPayment.reset()
   }
 
-  // method and late fee aren't sent yet: the payments API has no fields for them
+  // the late fee isn't sent yet: the payments API has no field for it
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!canSubmit) return
     createPayment.mutate(
-      { tenantId, amountCents, paidOn, note: note.trim() || undefined },
+      { tenantId, amountCents, paidOn, method, note: note.trim() || undefined },
       { onSuccess: () => handleOpenChange(false) },
     )
   }

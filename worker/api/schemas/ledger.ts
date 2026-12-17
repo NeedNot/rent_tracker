@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { schemaWithIds } from './id.ts'
 import { tenantSchema } from './tenants.ts'
+import { paymentMethodSchema } from './payments.ts'
 
 export const ledgerSchema = z.object({
   type: z.enum(['rent', 'payment', 'lateFee', 'custom']),
@@ -10,6 +11,7 @@ export const ledgerSchema = z.object({
   amountCents: z.int(),
   balanceAfterCents: z.int().nullable(),
   status: z.enum(['active', 'cancelled', 'bounced']),
+  method: paymentMethodSchema.nullable(),
   note: z.string().nullable(),
 })
 

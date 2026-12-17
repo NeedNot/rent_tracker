@@ -7,7 +7,13 @@ import {
   selectPaymentSchema,
   updatePaymentSchema,
 } from '../schemas/payments.ts'
-import { nowIso, payments, paymentsPublic, tenants } from '../../db/schema.ts'
+import {
+  nowIso,
+  payments,
+  paymentsPublic,
+  tenants,
+  type PaymentMethod,
+} from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
 import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
 import { notFound } from '../lib/errors.ts'
@@ -49,7 +55,7 @@ const app = new Hono<AppEnv>()
   })
   // record a payment for a tenant in a group owned by user
   .post('/', zValidator('json', createPaymentSchema), async (c) => {
-    const { tenantId, amountCents, paidOn, note } = c.req.valid('json')
+    const { tenantId, amountCents, paidOn, method, note } = c.req.valid('json')
     const { db, userId } = c.var
     const [result] = await db
       .insert(payments)
@@ -60,6 +66,7 @@ const app = new Hono<AppEnv>()
             tenantId: tenants.id,
             amountCents: sql<number>`${amountCents}`.as('amountCents'),
             paidOn: sql<string>`${paidOn}`.as('paidOn'),
+            method: sql<PaymentMethod>`${method}`.as('method'),
             note: sql<string | null>`${note ?? null}`.as('note'),
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })

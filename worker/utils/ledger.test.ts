@@ -29,6 +29,7 @@ const payment = (paidOn: string, amountCents: number): Payment =>
     tenantId: 'ten_1',
     amountCents,
     paidOn,
+    method: 'zelle',
     note: null,
     createdAt: `${paidOn}T00:00:00Z`,
   }) as Payment

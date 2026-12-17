@@ -125,6 +125,16 @@ export const leasesPublic = {
   createdAt: leases.createdAt,
 }
 
+export const paymentMethods = [
+  'zelle',
+  'check',
+  'cash',
+  'bankTransfer',
+  'other',
+] as const
+
+export type PaymentMethod = (typeof paymentMethods)[number]
+
 export const payments = sqliteTable(
   'payments',
   {
@@ -134,6 +144,7 @@ export const payments = sqliteTable(
       .references(() => tenants.id, { onDelete: 'restrict' }),
     amountCents: integer().notNull(),
     paidOn: text().notNull(),
+    method: text({ enum: paymentMethods }).notNull(),
     note: text(),
     createdAt: text().notNull().default(nowIso),
   },
@@ -141,6 +152,11 @@ export const payments = sqliteTable(
     index('payments_tenant_id_paid_on_idx').on(t.tenantId, t.paidOn),
     check('payments_amount_cents_check', sql`${t.amountCents} > 0`),
     check('payments_paid_on_check', isCalendarDate(t.paidOn)),
+    // literals, since D1 rejects bound parameters in a CHECK
+    check(
+      'payments_method_check',
+      sql`${t.method} IN (${sql.raw(paymentMethods.map((m) => `'${m}'`).join(', '))})`,
+    ),
   ],
 )
 
@@ -149,6 +165,7 @@ export const paymentsPublic = {
   tenantId: payments.tenantId,
   amountCents: payments.amountCents,
   paidOn: payments.paidOn,
+  method: payments.method,
   note: payments.note,
   createdAt: payments.createdAt,
 }

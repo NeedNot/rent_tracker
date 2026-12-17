@@ -1,12 +1,16 @@
 import z from 'zod'
 import { tenantSchema } from './tenants.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
+import { paymentMethods } from '../../db/schema.ts'
+
+export const paymentMethodSchema = z.enum(paymentMethods)
 
 export const paymentSchema = schemaWithIds({
   id: prefixedIdSchema('pay'),
   tenantId: prefixedIdSchema('ten'),
   amountCents: z.int().positive(),
   paidOn: z.iso.date(),
+  method: paymentMethodSchema,
   note: z.string().trim().max(256).nullable(),
   createdAt: z.string(),
 })
@@ -14,7 +18,13 @@ export const paymentSchema = schemaWithIds({
 export type Payment = z.infer<typeof paymentSchema>
 
 export const createPaymentSchema = paymentSchema
-  .pick({ tenantId: true, amountCents: true, paidOn: true, note: true })
+  .pick({
+    tenantId: true,
+    amountCents: true,
+    paidOn: true,
+    method: true,
+    note: true,
+  })
   .partial({ note: true })
 
 export const listPaymentsSchema = schemaWithIds({
@@ -24,7 +34,7 @@ export const listPaymentsSchema = schemaWithIds({
 export const selectPaymentSchema = paymentSchema.pick({ id: true })
 
 export const updatePaymentSchema = paymentSchema
-  .pick({ amountCents: true, paidOn: true, note: true })
+  .pick({ amountCents: true, paidOn: true, method: true, note: true })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',

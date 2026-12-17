@@ -1,5 +1,4 @@
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
-import type { PaymentMethod } from './payment-method'
 
 export type PaymentActor = {
   name: string
@@ -15,7 +14,6 @@ export type AppliedCharge = {
 }
 
 export type PaymentDetail = {
-  method: PaymentMethod | null
   loggedBy: PaymentActor
   editedBy: PaymentActor | null
   appliedTo: AppliedCharge[]

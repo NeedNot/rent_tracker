@@ -50,6 +50,7 @@ const dueDateToLedger = (
   balanceAfterCents: null,
   date: d.toString(),
   month: d.toPlainYearMonth().toString(),
+  method: null,
   note: null,
 })
 
@@ -60,6 +61,7 @@ const paymentToLedger = (p: Payment): Ledger => ({
   amountCents: p.amountCents,
   balanceAfterCents: null,
   date: p.paidOn,
+  method: p.method,
   note: p.note,
   month: p.paidOn.slice(0, 7),
 })
