@@ -5,6 +5,8 @@ import { zValidator } from '../lib/validator.ts'
 import { notFound } from '../lib/errors.ts'
 import { selectLedgerSchema } from '../schemas/ledger.ts'
 import {
+  charges,
+  chargesPublic,
   groups,
   leases,
   leasesPublic,
@@ -23,7 +25,7 @@ const app = new Hono<AppEnv>().get(
     const { tenantId } = c.req.valid('query')
     const { db, userId } = c.var
 
-    const [[tenant], leaseRows, paymentRows] = await db.batch([
+    const [[tenant], leaseRows, paymentRows, chargeRows] = await db.batch([
       db
         .select({ rules: tenants.rules, settings: groups.settings })
         .from(tenants)
@@ -46,6 +48,15 @@ const app = new Hono<AppEnv>().get(
             canAccessTenant(userId, tenantId),
           ),
         ),
+      db
+        .select(chargesPublic)
+        .from(charges)
+        .where(
+          and(
+            eq(charges.tenantId, tenantId),
+            canAccessTenant(userId, tenantId),
+          ),
+        ),
     ])
 
     if (!tenant) throw notFound('Tenant')
@@ -54,6 +65,7 @@ const app = new Hono<AppEnv>().get(
         today: Temporal.Now.plainDateISO(tenant.settings.timeZone),
         leases: leaseRows,
         payments: paymentRows,
+        charges: chargeRows,
         rules: tenant.rules,
       }),
     )

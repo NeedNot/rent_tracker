@@ -1,13 +1,14 @@
 import { useId, useState, type FormEvent } from 'react'
+import AmountField from '../../../components/ui/amount-field'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import ChipGroup from '../../../components/ui/chip-group'
 import SectionHeading from '../../../components/ui/section-heading'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { formatCents } from '../../../utils/currency'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
+import { balanceHint } from '../../tenants/types/balance-hint'
 import { useCreatePayment } from '../api/create-payment'
 import { paymentMethods, type PaymentMethod } from '../types/payment-method'
-import AmountField from './amount-field'
 import DetailsSection from './details-section'
 import LateFeeSection from './late-fee-section'
 
@@ -94,7 +95,13 @@ export default function LogPaymentSheet({
         .join(' · ')}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <AmountField id={`${ids}-amount`} value={amount} onChange={setAmount} />
+        <AmountField
+          id={`${ids}-amount`}
+          label="Amount received"
+          hint="Partial payments are fine"
+          value={amount}
+          onChange={setAmount}
+        />
         <DetailsSection
           id={`${ids}-details`}
           paidOn={paidOn}
@@ -145,11 +152,3 @@ export default function LogPaymentSheet({
 
 const toLateFeeDraft = (lateFeeDue: LateFeeDue | null) =>
   lateFeeDue ? fromHundredths(lateFeeDue.feeCents) : ''
-
-const balanceHint = (tenantName: string, balanceCents: number) => {
-  if (balanceCents > 0)
-    return `After this, ${tenantName} owes ${formatCents(balanceCents)}.`
-  if (balanceCents < 0)
-    return `After this, ${tenantName} has ${formatCents(-balanceCents)} in credit.`
-  return `After this, ${tenantName} is paid up.`
-}

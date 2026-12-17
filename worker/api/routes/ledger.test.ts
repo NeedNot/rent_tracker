@@ -52,6 +52,30 @@ describe('GET /api/ledger', () => {
     expect(ledger.summary.balanceCents).toBe(250000)
   })
 
+  it("counts the tenant's charges", async () => {
+    const tenant = await createTenant()
+    await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'lateFee',
+        amountCents: 5000,
+        chargedOn: '2026-01-07',
+        forMonth: '2026-01',
+      },
+    })
+
+    const res = await api.ledger.$get({ query: { tenantId: tenant.id } })
+
+    const ledger = await res.json()
+    expect(ledger.rows).toEqual([
+      expect.objectContaining({ type: 'lateFee', month: '2026-01' }),
+    ])
+    expect(ledger.summary).toMatchObject({
+      balanceCents: 5000,
+      lateFeesOwedCents: 5000,
+    })
+  })
+
   it('returns 404 for an unknown tenant', async () => {
     const res = await api.ledger.$get({
       query: { tenantId: 'ten_000000000000' },

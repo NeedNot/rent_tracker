@@ -3,6 +3,7 @@ import groups from './routes/groups.ts'
 import tenants from './routes/tenants.ts'
 import leases from './routes/leases.ts'
 import payments from './routes/payments.ts'
+import charges from './routes/charges.ts'
 import ledger from './routes/ledger.ts'
 import type { AppEnv } from './type.ts'
 import { onError } from './lib/errors.ts'
@@ -17,6 +18,7 @@ const app = new Hono<AppEnv>()
   .route('/tenants', tenants)
   .route('/leases', leases)
   .route('/payments', payments)
+  .route('/charges', charges)
   .route('/ledger', ledger)
   .onError(onError)
 

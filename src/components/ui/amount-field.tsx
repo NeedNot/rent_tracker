@@ -1,15 +1,23 @@
 import { useState } from 'react'
-import { formatCentsAmount } from '../../../utils/currency'
-import { sanitizeHundredths, toHundredths } from '../../../utils/hundredths'
-import Card from '../../../components/ui/card'
+import { formatCentsAmount } from '../../utils/currency'
+import { sanitizeHundredths, toHundredths } from '../../utils/hundredths'
+import Card from './card'
 
 type AmountFieldProps = {
   id: string
+  label: string
+  hint?: string
   value: string
   onChange: (value: string) => void
 }
 
-export default function AmountField({ id, value, onChange }: AmountFieldProps) {
+export default function AmountField({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+}: AmountFieldProps) {
   const [isEditing, setIsEditing] = useState(false)
   const display =
     isEditing || !value ? value : formatCentsAmount(toHundredths(value))
@@ -20,7 +28,7 @@ export default function AmountField({ id, value, onChange }: AmountFieldProps) {
       className="group flex flex-col items-center gap-2 px-4 pt-5 pb-4"
     >
       <label htmlFor={id} className="text-ink-muted text-[13px] font-medium">
-        Amount received
+        {label}
       </label>
       <div className="border-line focus-within:border-brand group-has-[input:user-invalid]:border-danger font-display flex w-full items-baseline justify-center gap-1 border-b-2 pb-1.5 font-semibold tabular-nums">
         <span aria-hidden className="text-ink-muted text-[32px]">
@@ -42,7 +50,7 @@ export default function AmountField({ id, value, onChange }: AmountFieldProps) {
             inputMode="decimal"
             autoComplete="off"
             placeholder="0.00"
-            aria-describedby={`${id}-hint`}
+            aria-describedby={hint ? `${id}-hint` : undefined}
             value={display}
             onFocus={() => setIsEditing(true)}
             onBlur={() => setIsEditing(false)}
@@ -53,12 +61,14 @@ export default function AmountField({ id, value, onChange }: AmountFieldProps) {
           />
         </span>
       </div>
-      <span
-        id={`${id}-hint`}
-        className="text-ink-muted group-has-[input:user-invalid]:text-danger text-[13px]"
-      >
-        Partial payments are fine
-      </span>
+      {hint && (
+        <span
+          id={`${id}-hint`}
+          className="text-ink-muted group-has-[input:user-invalid]:text-danger text-[13px]"
+        >
+          {hint}
+        </span>
+      )}
     </Card>
   )
 }

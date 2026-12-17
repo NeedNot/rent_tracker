@@ -20,7 +20,7 @@ const typeStyles: Record<Ledger['type'], RowStyle> = {
     circle: 'bg-warning-soft text-warning',
     amount: 'text-ink',
   },
-  custom: { icon: Receipt, circle: 'bg-canvas text-ink', amount: 'text-ink' },
+  charge: { icon: Receipt, circle: 'bg-canvas text-ink', amount: 'text-ink' },
   payment: {
     icon: Banknote,
     circle: 'bg-success-soft text-success',
@@ -32,7 +32,7 @@ const title = (row: Ledger) => {
   const month = row.month ? formatMonth(row.month) : ''
   if (row.type === 'rent') return `${month} rent`
   if (row.type === 'lateFee') return `Late fee · ${month}`
-  if (row.type === 'custom') return row.note ?? 'Charge'
+  if (row.type === 'charge') return row.note ?? 'Charge'
   return 'Payment'
 }
 

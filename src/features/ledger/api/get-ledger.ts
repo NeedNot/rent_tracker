@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import client from '../../../lib/api'
 
-// under ['tenants', tenantId] so lease invalidations refresh it; tenant and payment mutations invalidate it directly
+// under ['tenants', tenantId] so lease invalidations refresh it; tenant, payment and charge mutations invalidate it directly
 export const ledgerKey = (tenantId: string) => ['tenants', tenantId, 'ledger']
 
 const getLedger = async (tenantId: string) => {

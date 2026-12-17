@@ -1,5 +1,6 @@
 import { Temporal } from 'temporal-polyfill'
 import { describe, expect, it } from 'vitest'
+import type { Charge } from '../api/schemas/charges.ts'
 import type { Lease } from '../api/schemas/leases.ts'
 import type { Payment } from '../api/schemas/payments.ts'
 import type { TenantRules } from '../db/schema.ts'
@@ -39,16 +40,38 @@ const payment = (
     createdAt: `${paidOn}T00:00:00Z`,
   }) as Payment
 
-const ledgerOn = (today: string, payments: Payment[]) =>
+const charge = (
+  chargedOn: string,
+  amountCents: number,
+  fields: Partial<Charge> = {},
+): Charge =>
+  ({
+    id: `chg_${chargedOn}`,
+    tenantId: 'ten_1',
+    type: 'charge',
+    amountCents,
+    chargedOn,
+    forMonth: null,
+    note: null,
+    cancelled: false,
+    createdAt: `${chargedOn}T00:00:00Z`,
+    ...fields,
+  }) as Charge
+
+const ledgerOn = (today: string, payments: Payment[], charges: Charge[] = []) =>
   computeLedger({
     today: Temporal.PlainDate.from(today),
     rules,
     leases: [lease],
     payments,
+    charges,
   })
 
-const summaryOn = (today: string, payments: Payment[]) =>
-  ledgerOn(today, payments).summary
+const summaryOn = (
+  today: string,
+  payments: Payment[],
+  charges: Charge[] = [],
+) => ledgerOn(today, payments, charges).summary
 
 describe('computeLedger', () => {
   it('applies a prepayment to rent that comes due later', () => {
@@ -111,6 +134,84 @@ describe('computeLedger', () => {
       expect(summary).toMatchObject({ rentOwedCents: 100000, isLate: true })
     },
   )
+})
+
+describe('computeLedger with charges', () => {
+  it('adds each kind of charge to the balance and what is owed', () => {
+    expect(
+      summaryOn(
+        '2027-01-02',
+        [],
+        [
+          charge('2027-01-01', 7500),
+          charge('2027-01-01', 5000, {
+            id: 'chg_fee',
+            type: 'lateFee',
+            forMonth: '2026-12',
+          }),
+        ],
+      ),
+    ).toEqual({
+      balanceCents: 112500,
+      rentOwedCents: 100000,
+      lateFeesOwedCents: 5000,
+      otherOwedCents: 7500,
+      isLate: false,
+    })
+  })
+
+  it('names a late fee by the month it is for', () => {
+    const { rows } = ledgerOn(
+      '2027-02-10',
+      [],
+      [charge('2027-02-10', 5000, { type: 'lateFee', forMonth: '2027-01' })],
+    )
+
+    expect(rows.at(-1)).toMatchObject({
+      type: 'lateFee',
+      id: 'chg_2027-02-10',
+      date: '2027-02-10',
+      month: '2027-01',
+    })
+  })
+
+  it('keeps a cancelled charge in the ledger without counting it', () => {
+    const { rows, summary } = ledgerOn(
+      '2027-01-15',
+      [],
+      [charge('2027-01-10', 7500, { cancelled: true })],
+    )
+
+    expect(rows.map((r) => [r.status, r.balanceAfterCents])).toEqual([
+      ['active', 100000],
+      ['cancelled', 100000],
+    ])
+    expect(summary).toMatchObject({ balanceCents: 100000, otherOwedCents: 0 })
+  })
+
+  it('pays rent before a charge when rent comes first', () => {
+    expect(
+      summaryOn(
+        '2027-01-15',
+        [payment('2027-01-10', 100000)],
+        [charge('2027-01-01', 7500, { createdAt: '2027-01-01T00:00:00Z' })],
+      ),
+    ).toMatchObject({ rentOwedCents: 0, otherOwedCents: 7500 })
+  })
+
+  it('orders same-day entries by when they were made, after rent', () => {
+    const { rows } = ledgerOn(
+      '2027-01-01',
+      [{ ...payment('2027-01-01', 100000), createdAt: '2027-01-01T09:00:00Z' }],
+      [charge('2027-01-01', 7500, { createdAt: '2027-01-01T08:00:00Z' })],
+    )
+
+    expect(rows.map((r) => [r.type, r.balanceAfterCents])).toEqual([
+      ['rent', 100000],
+      ['charge', 107500],
+      ['payment', 7500],
+    ])
+  })
 })
 
 describe('applyPayment', () => {

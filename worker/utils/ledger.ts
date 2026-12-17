@@ -1,4 +1,5 @@
 import { Temporal } from 'temporal-polyfill'
+import type { Charge } from '../api/schemas/charges.ts'
 import type { Lease } from '../api/schemas/leases.ts'
 import type { Ledger } from '../api/schemas/ledger.ts'
 import type { Payment } from '../api/schemas/payments.ts'
@@ -9,6 +10,7 @@ type LedgerInput = {
   rules: TenantRules
   leases: Lease[]
   payments: Payment[]
+  charges: Charge[]
 }
 
 type LedgerResult = {
@@ -66,19 +68,31 @@ const paymentToLedger = (p: Payment): Ledger => ({
   month: p.paidOn.slice(0, 7),
 })
 
-type ChargeType = 'rent' | 'lateFee' | 'custom'
+const chargeToLedger = (c: Charge): Ledger => ({
+  type: c.type,
+  id: c.id,
+  status: c.cancelled ? 'cancelled' : 'active',
+  amountCents: c.amountCents,
+  balanceAfterCents: null,
+  date: c.chargedOn,
+  method: null,
+  note: c.note,
+  month: c.forMonth ?? c.chargedOn.slice(0, 7),
+})
+
+type OpenChargeType = Exclude<Ledger['type'], 'payment'>
 
 // a charge with money still owed on it; kept in the order the charges posted
 export type OpenCharge = {
-  type: ChargeType
+  type: OpenChargeType
   date: string
   remainingCents: number
 }
 
-const rentFirstRank: Record<ChargeType, number> = {
+const rentFirstRank: Record<OpenChargeType, number> = {
   rent: 0,
   lateFee: 1,
-  custom: 2,
+  charge: 2,
 }
 
 // pays open charges in the tenant's payment order; whatever is left is credit, which balanceCents already holds
@@ -107,37 +121,59 @@ export const applyPayment = (
     .filter((c) => c.remainingCents > 0)
 }
 
-export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
-  const rentRows = leases.flatMap((lease) =>
-    [...dueDates(lease, today)].map((d) => dueDateToLedger(d, lease.rentCents)),
-  )
-  const paymentRows = payments.map(paymentToLedger)
+const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
-  //zip the ledger sorted oldest to newest
-  // YYYY-MM-DD strings sort in date order, so skip parsing them
-  const ledger = [...rentRows, ...paymentRows].sort((a, b) =>
-    a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
-  )
+export function computeLedger({
+  today,
+  rules,
+  leases,
+  payments,
+  charges,
+}: LedgerInput) {
+  // rent has no createdAt, so the empty string puts it first on its due day
+  const entries = [
+    ...leases.flatMap((lease) =>
+      [...dueDates(lease, today)].map((d) => ({
+        row: dueDateToLedger(d, lease.rentCents),
+        createdAt: '',
+      })),
+    ),
+    ...payments.map((p) => ({
+      row: paymentToLedger(p),
+      createdAt: p.createdAt,
+    })),
+    ...charges.map((c) => ({ row: chargeToLedger(c), createdAt: c.createdAt })),
+  ]
+
+  // oldest first, and entries on the same day in the order they were made
+  // YYYY-MM-DD and ISO timestamps sort in time order, so skip parsing them
+  const ledger = entries
+    .sort(
+      (a, b) =>
+        compare(a.row.date, b.row.date) || compare(a.createdAt, b.createdAt),
+    )
+    .map((e) => e.row)
 
   // a negative balance is credit; credit and open charges never exist together
   let balanceCents = 0
   let open: OpenCharge[] = []
 
   for (const row of ledger) {
-    if (row.type === 'payment') {
-      if (row.status === 'active') {
+    // cancelled and bounced entries stay listed without counting
+    if (row.status === 'active') {
+      if (row.type === 'payment') {
         balanceCents -= row.amountCents
         open = applyPayment(open, row.amountCents, rules.paymentOrder)
-      }
-    } else {
-      const fromCredit = Math.min(Math.max(0, -balanceCents), row.amountCents)
-      balanceCents += row.amountCents
-      if (row.amountCents > fromCredit) {
-        open.push({
-          type: row.type,
-          date: row.date,
-          remainingCents: row.amountCents - fromCredit,
-        })
+      } else {
+        const fromCredit = Math.min(Math.max(0, -balanceCents), row.amountCents)
+        balanceCents += row.amountCents
+        if (row.amountCents > fromCredit) {
+          open.push({
+            type: row.type,
+            date: row.date,
+            remainingCents: row.amountCents - fromCredit,
+          })
+        }
       }
     }
     row.balanceAfterCents = balanceCents
@@ -145,7 +181,7 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
 
   const lateAfter = today.subtract({ days: rules.gracePeriodDays }).toString()
 
-  const owed = (type: ChargeType) =>
+  const owed = (type: OpenChargeType) =>
     open
       .filter((c) => c.type === type)
       .reduce((sum, c) => sum + c.remainingCents, 0)
@@ -155,7 +191,7 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
       balanceCents,
       rentOwedCents: owed('rent'),
       lateFeesOwedCents: owed('lateFee'),
-      otherOwedCents: owed('custom'),
+      otherOwedCents: owed('charge'),
       isLate: open.some((c) => c.type === 'rent' && c.date < lateAfter),
     },
     rows: ledger,

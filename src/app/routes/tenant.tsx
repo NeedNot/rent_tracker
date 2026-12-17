@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
 import { CardActionLink } from '../../components/ui/card-section'
+import AddChargeSheet from '../../features/charges/components/add-charge-sheet'
 import { useGroup } from '../../features/groups/api/get-group'
 import { useLedger } from '../../features/ledger/api/get-ledger'
 import LedgerCard from '../../features/ledger/components/ledger-card'
@@ -32,6 +33,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [isAddingLease, setIsAddingLease] = useState(false)
   const [isLoggingPayment, setIsLoggingPayment] = useState(false)
+  const [isAddingCharge, setIsAddingCharge] = useState(false)
 
   if (tenant.isPending || ledger.isPending)
     return <p className="text-ink-muted py-6">Loading…</p>
@@ -71,6 +73,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         rentCents={summary.rentOwedCents}
         lateFeeCents={summary.lateFeesOwedCents}
         onLogPayment={() => setIsLoggingPayment(true)}
+        onAddCharge={() => setIsAddingCharge(true)}
       />
       <LedgerCard
         tenantId={tenantId}
@@ -130,6 +133,14 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         today={today}
         open={isLoggingPayment}
         onOpenChange={setIsLoggingPayment}
+      />
+      <AddChargeSheet
+        tenantId={tenantId}
+        tenantName={name}
+        balanceCents={balanceCents}
+        today={today}
+        open={isAddingCharge}
+        onOpenChange={setIsAddingCharge}
       />
     </div>
   )

@@ -181,7 +181,7 @@ export const paymentsPublic = {
   createdAt: payments.createdAt,
 }
 
-export const chargeTypes = ['charge', 'lateFee', 'refund'] as const
+export const chargeTypes = ['charge', 'lateFee'] as const
 
 export type ChargeType = (typeof chargeTypes)[number]
 

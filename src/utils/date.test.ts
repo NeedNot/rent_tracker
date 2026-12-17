@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatDate, formatMonthYear, progressBetween } from './date'
+import {
+  addDays,
+  formatDate,
+  formatMonthYear,
+  progressBetween,
+  recentMonths,
+} from './date'
 
 describe('formatDate', () => {
   it('formats the calendar day without shifting time zones', () => {
@@ -37,5 +43,16 @@ describe('progressBetween', () => {
   it('treats an empty range as reached once its day comes', () => {
     expect(progressBetween('2027-01-01', '2027-01-01', '2026-12-31')).toBe(0)
     expect(progressBetween('2027-01-01', '2027-01-01', '2027-01-01')).toBe(1)
+  })
+})
+
+describe('recentMonths', () => {
+  it('counts back from the date’s month across the year end', () => {
+    expect(recentMonths('2027-02-28', 4)).toEqual([
+      '2027-02',
+      '2027-01',
+      '2026-12',
+      '2026-11',
+    ])
   })
 })

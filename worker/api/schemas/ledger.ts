@@ -2,9 +2,10 @@ import * as z from 'zod'
 import { schemaWithIds } from './id.ts'
 import { tenantSchema } from './tenants.ts'
 import { paymentMethodSchema } from './payments.ts'
+import { chargeTypes } from '../../db/schema.ts'
 
 export const ledgerSchema = z.object({
-  type: z.enum(['rent', 'payment', 'lateFee', 'custom']),
+  type: z.enum(['rent', 'payment', ...chargeTypes]),
   id: z.string().nullable(),
   month: z.string().optional(),
   date: z.iso.date(),

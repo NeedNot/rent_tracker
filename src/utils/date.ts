@@ -48,3 +48,13 @@ export const progressBetween = (start: string, end: string, date: string) => {
   const elapsed = (Date.parse(date) - Date.parse(start)) / span
   return Math.min(Math.max(elapsed, 0), 1)
 }
+
+// "2026-12-17", 3 -> ["2026-12", "2026-11", "2026-10"]
+export const recentMonths = (date: string, count: number) => {
+  const start = new Date(`${date.slice(0, 7)}-01`)
+  return Array.from({ length: count }, (_, i) => {
+    const month = new Date(start)
+    month.setUTCMonth(start.getUTCMonth() - i)
+    return month.toISOString().slice(0, 7)
+  })
+}
