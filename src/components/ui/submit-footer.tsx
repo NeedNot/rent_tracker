@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import Button from './button'
 
 type SubmitFooterProps = {
   label: string
@@ -26,13 +27,9 @@ export default function SubmitFooter({
       ) : (
         <p className="text-ink-muted text-center text-[13px]">{hint}</p>
       )}
-      <button
-        type="submit"
-        disabled={pending || disabled}
-        className="bg-brand focus-visible:outline-brand h-14 rounded-full text-lg font-semibold text-white transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:opacity-60"
-      >
+      <Button type="submit" size="lg" disabled={pending || disabled}>
         {pending ? pendingLabel : label}
-      </button>
+      </Button>
     </div>
   )
 }

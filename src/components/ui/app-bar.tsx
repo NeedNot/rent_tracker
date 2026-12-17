@@ -1,5 +1,6 @@
 import { ArrowLeft, EllipsisVertical } from 'lucide-react'
 import { Link } from 'react-router'
+import Button from './button'
 
 type AppBarProps = {
   title: string
@@ -18,13 +19,14 @@ export default function AppBar({
 }: AppBarProps) {
   return (
     <header className="-mx-2 flex min-h-14 items-center gap-2">
-      <Link
-        to={backTo}
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        render={<Link to={backTo} />}
         aria-label={backLabel}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
       >
         <ArrowLeft aria-hidden className="size-6" strokeWidth={2.2} />
-      </Link>
+      </Button>
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="font-display truncate text-2xl leading-tight font-semibold">
           {title}
@@ -35,13 +37,9 @@ export default function AppBar({
           </span>
         )}
       </div>
-      <button
-        type="button"
-        aria-label={menuLabel}
-        className="flex size-11 shrink-0 items-center justify-center rounded-full active:bg-black/5"
-      >
+      <Button variant="ghost" size="icon-lg" aria-label={menuLabel}>
         <EllipsisVertical aria-hidden className="size-6" strokeWidth={2.4} />
-      </button>
+      </Button>
     </header>
   )
 }

@@ -10,6 +10,7 @@ import type { TenantContact } from '../../../../worker/db/schema'
 import CardSection, {
   CardActionButton,
 } from '../../../components/ui/card-section'
+import Button from '../../../components/ui/button'
 import { formatPhone } from '../../../utils/phone'
 import Item, {
   ItemActions,
@@ -106,14 +107,15 @@ function ContactRow({ label, value, actions = [] }: ContactRowProps) {
       {actions.length > 0 && (
         <ItemActions>
           {actions.map((action) => (
-            <a
+            <Button
               key={action.label}
-              href={action.href}
+              variant="tint"
+              size="icon"
+              render={<a href={action.href} />}
               aria-label={`${action.label} ${value}`}
-              className="bg-brand/10 text-brand focus-visible:outline-brand flex size-10 shrink-0 items-center justify-center rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
             >
               <action.icon aria-hidden className="size-5" />
-            </a>
+            </Button>
           ))}
         </ItemActions>
       )}

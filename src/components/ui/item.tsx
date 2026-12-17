@@ -1,8 +1,12 @@
 import Card from './card'
 import usePart, { type PartProps } from './use-part'
 
+// rendered as a link or button, the row itself is the tap target
 export default function Item(props: PartProps) {
-  return usePart(props, 'flex items-center gap-3 px-4 py-3')
+  return usePart(
+    props,
+    'focus-visible:outline-brand flex items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 [&:is(a,button)]:active:bg-black/5 [&:is(button)]:w-full',
+  )
 }
 
 export function ItemGroup({ className = '', ...props }: PartProps) {

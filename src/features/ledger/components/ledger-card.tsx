@@ -9,6 +9,7 @@ type LedgerCardProps = {
   hint?: string
   actions?: ReactNode
   rows: Ledger[]
+  onSelectPayment?: (row: Ledger) => void
 }
 
 export default function LedgerCard({
@@ -16,6 +17,7 @@ export default function LedgerCard({
   hint,
   actions,
   rows,
+  onSelectPayment,
 }: LedgerCardProps) {
   return (
     <CardSection title={title} hint={hint} actions={actions}>
@@ -26,7 +28,15 @@ export default function LedgerCard({
           </Item>
         )}
         {rows.map((row) => (
-          <LedgerRow key={`${row.type}-${row.id ?? row.date}`} row={row} />
+          <LedgerRow
+            key={`${row.type}-${row.id ?? row.date}`}
+            row={row}
+            onSelect={
+              onSelectPayment && row.type === 'payment'
+                ? () => onSelectPayment(row)
+                : undefined
+            }
+          />
         ))}
       </ItemGroup>
     </CardSection>

@@ -1,5 +1,6 @@
 import { Calendar, X } from 'lucide-react'
 import { formatDate } from '../../utils/date'
+import Button from './button'
 import Field, { FieldContent, FieldDescription, FieldLabel } from './field'
 
 type DateRowProps = {
@@ -64,14 +65,15 @@ export default function DateRow({
         className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
       />
       {value && onClear ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={`Clear ${label.toLowerCase()}`}
           onClick={onClear}
-          className="focus-visible:outline-brand relative -mx-2.5 -my-2 flex size-10 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
+          className="relative -mx-2.5 -my-2"
         >
           <X aria-hidden className="text-ink-muted size-5" />
-        </button>
+        </Button>
       ) : (
         <Calendar
           aria-hidden

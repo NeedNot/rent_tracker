@@ -7,6 +7,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from 'react'
+import Button from './button'
 
 type StepperProps = {
   value: number
@@ -110,13 +111,14 @@ type StepButtonProps = Omit<
 
 function StepButton({ label, icon: Icon, ...props }: StepButtonProps) {
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
+      size="icon"
       aria-label={label}
-      className="border-line focus-visible:outline-brand flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-full border transition-colors select-none focus-visible:outline-2 active:bg-black/5 disabled:opacity-40"
+      className="touch-manipulation select-none disabled:opacity-40!"
       {...props}
     >
       <Icon aria-hidden className="size-5" />
-    </button>
+    </Button>
   )
 }

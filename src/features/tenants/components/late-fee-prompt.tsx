@@ -1,4 +1,5 @@
 import { CircleAlert } from 'lucide-react'
+import Button from '../../../components/ui/button'
 import { formatCents } from '../../../utils/currency'
 
 type LateFeePromptProps = {
@@ -29,20 +30,12 @@ export default function LateFeePrompt({
         </p>
       </div>
       <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="h-11 rounded-full px-4 font-semibold active:bg-black/5"
-        >
+        <Button variant="ghost" size="sm" onClick={onDismiss}>
           Dismiss
-        </button>
-        <button
-          type="button"
-          onClick={onAddFee}
-          className="bg-danger focus-visible:outline-danger h-11 rounded-full px-5 font-semibold text-white transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
-        >
+        </Button>
+        <Button variant="danger" size="sm" onClick={onAddFee}>
           Add fee
-        </button>
+        </Button>
       </div>
     </section>
   )

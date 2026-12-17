@@ -7,6 +7,8 @@ import { addDays, formatDate, progressBetween } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { gapBetween, slotBefore, type LeaseSlot } from '../types/lease-slot'
 import Badge from '../../../components/ui/badge'
+import Item from '../../../components/ui/item'
+import Button from '../../../components/ui/button'
 import Card, { CardContent } from '../../../components/ui/card'
 
 type LeaseTimelineProps = {
@@ -108,10 +110,14 @@ export default function LeaseTimeline({
                 )
               })}
               <li>
-                <button
-                  type="button"
-                  onClick={() => onFill(slotBefore(oldest))}
-                  className="text-brand focus-visible:outline-brand -m-2 grid grid-cols-[12px_1fr] items-center gap-x-3 rounded-xl p-2 text-sm font-semibold focus-visible:outline-2 active:bg-black/5"
+                <Item
+                  render={
+                    <button
+                      type="button"
+                      onClick={() => onFill(slotBefore(oldest))}
+                    />
+                  }
+                  className={`${stopItemClassName} text-brand text-sm font-semibold`}
                 >
                   <span
                     aria-hidden
@@ -120,7 +126,7 @@ export default function LeaseTimeline({
                     <Plus className="size-3.5" strokeWidth={2.6} />
                   </span>
                   Add earlier lease
-                </button>
+                </Item>
               </li>
             </ol>
           )}
@@ -129,6 +135,9 @@ export default function LeaseTimeline({
     </CardSection>
   )
 }
+
+// bleeds past the content so the press highlight has room around the text
+const stopItemClassName = '-m-2 w-[calc(100%+1rem)]! rounded-xl p-2!'
 
 const markerClassNames: Record<Marker, string> = {
   reached: 'border-brand bg-brand',
@@ -177,11 +186,10 @@ function LeaseStop({
   const range = `${formatDate(lease.firstDay)} – ${lease.lastDay ? formatDate(lease.lastDay) : 'Ongoing'}`
 
   return (
-    <button
-      type="button"
-      onClick={onEdit}
+    <Item
+      render={<button type="button" onClick={onEdit} />}
       aria-label={`Edit lease ${range}`}
-      className="focus-visible:outline-brand -m-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-xl p-2 text-left focus-visible:outline-2 active:bg-black/5"
+      className={`${stopItemClassName} gap-2!`}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-ink-muted text-sm leading-6">{range}</span>
@@ -204,7 +212,7 @@ function LeaseStop({
         className="text-ink-muted size-5 shrink-0"
         strokeWidth={2.2}
       />
-    </button>
+    </Item>
   )
 }
 
@@ -222,14 +230,10 @@ function GapStop({
       <span className="text-warning text-sm leading-6 font-medium">
         No lease {formatDate(firstDay)} – {formatDate(lastDay)}
       </span>
-      <button
-        type="button"
-        onClick={onFill}
-        className="bg-warning-soft text-warning focus-visible:outline-warning flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:brightness-95"
-      >
+      <Button variant="warning" size="xs" onClick={onFill} className="h-9!">
         <TriangleAlert aria-hidden className="size-4" strokeWidth={2.2} />
         Fill gap?
-      </button>
+      </Button>
     </div>
   )
 }

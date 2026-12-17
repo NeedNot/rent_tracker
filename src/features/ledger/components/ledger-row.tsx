@@ -65,7 +65,18 @@ const meta = (row: Ledger) => {
   return date
 }
 
-export default function LedgerRow({ row }: { row: Ledger }) {
+type LedgerRowProps = {
+  row: Ledger
+  // replaces the date line
+  description?: string
+  onSelect?: () => void
+}
+
+export default function LedgerRow({
+  row,
+  description,
+  onSelect,
+}: LedgerRowProps) {
   const voided = row.status === 'active' ? null : voidStyles[row.status]
   const {
     icon: Icon,
@@ -77,8 +88,8 @@ export default function LedgerRow({ row }: { row: Ledger }) {
   // a cancelled entry no longer counts toward the balance
   const balanceCents = row.status === 'cancelled' ? null : row.balanceAfterCents
 
-  return (
-    <Item render={<li />} className="items-start! py-3.5! tabular-nums">
+  const content = (
+    <>
       <span
         className={`flex size-9 shrink-0 items-center justify-center rounded-full ${circle}`}
       >
@@ -96,7 +107,7 @@ export default function LedgerRow({ row }: { row: Ledger }) {
             </Badge>
           )}
         </div>
-        <ItemDescription>{meta(row)}</ItemDescription>
+        <ItemDescription>{description ?? meta(row)}</ItemDescription>
       </ItemContent>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         <span className={`font-semibold ${amount}`}>
@@ -106,6 +117,25 @@ export default function LedgerRow({ row }: { row: Ledger }) {
           <ItemDescription>{formatBalance(balanceCents)}</ItemDescription>
         )}
       </div>
-    </Item>
+    </>
+  )
+  const className = 'items-start! py-3.5! tabular-nums'
+
+  if (!onSelect)
+    return (
+      <Item render={<li />} className={className}>
+        {content}
+      </Item>
+    )
+
+  return (
+    <li>
+      <Item
+        render={<button type="button" onClick={onSelect} />}
+        className={className}
+      >
+        {content}
+      </Item>
+    </li>
   )
 }

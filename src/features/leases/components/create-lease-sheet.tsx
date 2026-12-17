@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import BottomSheet from '../../../components/ui/bottom-sheet'
+import Button from '../../../components/ui/button'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { formatDate } from '../../../utils/date'
 import { toHundredths } from '../../../utils/hundredths'
@@ -85,16 +86,16 @@ export default function CreateLeaseSheet({
         <>
           Same terms as now. To end this lease,{' '}
           {onEditLease ? (
-            <button
-              type="button"
+            <Button
+              variant="link"
+              size="inline"
               onClick={() => {
                 close()
                 onEditLease()
               }}
-              className="text-brand font-semibold underline underline-offset-2"
             >
               edit it
-            </button>
+            </Button>
           ) : (
             'edit it'
           )}{' '}

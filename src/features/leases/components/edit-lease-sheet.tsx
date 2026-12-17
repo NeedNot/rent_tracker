@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import BottomSheet from '../../../components/ui/bottom-sheet'
+import Button from '../../../components/ui/button'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { changedFields } from '../../../utils/changed-fields'
 import { formatCents } from '../../../utils/currency'
@@ -124,31 +125,31 @@ export default function EditLeaseSheet({
               : "Delete this lease? This can't be undone."}
           </p>
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              className="flex-1"
               onClick={() => setIsConfirmingDelete(false)}
-              className="border-line bg-surface focus-visible:outline-brand h-12 flex-1 rounded-full border font-semibold focus-visible:outline-2 active:bg-black/5"
             >
               Keep
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
+              className="flex-1"
               disabled={deleteLease.isPending}
               onClick={() => deleteLease.mutate(lease.id, { onSuccess: close })}
-              className="bg-danger focus-visible:outline-danger h-12 flex-1 rounded-full font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:opacity-60"
             >
               {deleteLease.isPending ? 'Deleting…' : 'Delete'}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="dangerGhost"
+          className="mt-2 w-full"
           onClick={() => setIsConfirmingDelete(true)}
-          className="text-danger focus-visible:outline-danger mt-2 h-12 w-full rounded-full font-semibold focus-visible:outline-2 active:bg-black/5"
         >
           Delete lease
-        </button>
+        </Button>
       )}
     </BottomSheet>
   )

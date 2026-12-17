@@ -1,6 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import Button from './button'
 import SectionHeading from './section-heading'
 
 type CardSectionProps = {
@@ -12,9 +13,6 @@ type CardSectionProps = {
   level?: 2 | 3
   children: ReactNode
 }
-
-export const cardActionClassName =
-  'text-brand focus-visible:outline-brand flex h-10 items-center rounded-full px-3 text-sm font-semibold focus-visible:outline-2 active:bg-black/5'
 
 export default function CardSection({
   id,
@@ -53,14 +51,16 @@ type CardActionLinkProps = {
 
 export function CardActionLink({ to, label, ariaLabel }: CardActionLinkProps) {
   return (
-    <Link
-      to={to}
+    <Button
+      variant="text"
+      size="xs"
+      render={<Link to={to} />}
       aria-label={ariaLabel}
-      className={`${cardActionClassName} gap-1`}
+      className="gap-1!"
     >
       {label}
       <ChevronRight aria-hidden className="-mx-0.5 size-4" strokeWidth={2.4} />
-    </Link>
+    </Button>
   )
 }
 
@@ -78,14 +78,9 @@ export function CardActionButton({
   onClick,
 }: CardActionButtonProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      className={`${cardActionClassName} gap-1.5`}
-    >
+    <Button variant="text" size="xs" onClick={onClick} aria-label={ariaLabel}>
       <Icon aria-hidden className="size-4" strokeWidth={2.2} />
       {label}
-    </button>
+    </Button>
   )
 }

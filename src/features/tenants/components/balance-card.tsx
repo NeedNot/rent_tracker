@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { formatCents } from '../../../utils/currency'
 import { tenantStatusStyles, type TenantStatus } from '../types/tenant-status'
+import Button from '../../../components/ui/button'
 import Card from '../../../components/ui/card'
 
 type BalanceCardProps = {
@@ -56,21 +57,13 @@ export default function BalanceCard({
         </dl>
       )}
       <div className="mt-1 flex gap-2.5">
-        <button
-          type="button"
-          onClick={onLogPayment}
-          className="bg-brand-on-ink text-ink flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
-        >
+        <Button variant="onInk" className="flex-1" onClick={onLogPayment}>
           <Plus aria-hidden className="size-5" strokeWidth={2.4} />
           Log payment
-        </button>
-        <button
-          type="button"
-          onClick={onAddCharge}
-          className="h-12 rounded-full border border-white/25 px-5 font-semibold transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
-        >
+        </Button>
+        <Button variant="onInkOutline" onClick={onAddCharge}>
           Add charge
-        </button>
+        </Button>
       </div>
     </Card>
   )

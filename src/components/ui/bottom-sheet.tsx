@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
 import { X } from 'lucide-react'
+import Button from './button'
 
 type BottomSheetProps = {
   open: boolean
@@ -31,7 +32,7 @@ export default function BottomSheet({
               <Drawer.Content className="flex min-h-0 flex-col">
                 <div className="mb-4 flex shrink-0 items-center justify-between px-5">
                   <div className="flex min-w-0 flex-col">
-                    <Drawer.Title className="font-display truncate text-[22px] leading-8 font-semibold">
+                    <Drawer.Title className="font-display truncate text-[22px] leading-8 font-medium">
                       {title}
                     </Drawer.Title>
                     {subtitle && (
@@ -42,7 +43,8 @@ export default function BottomSheet({
                   </div>
                   <Drawer.Close
                     aria-label="Close"
-                    className="focus-visible:outline-brand -mr-2 flex size-11 items-center justify-center rounded-full focus-visible:outline-2 active:bg-black/5"
+                    className="-mr-2"
+                    render={<Button variant="ghost" size="icon-lg" />}
                   >
                     <X aria-hidden className="size-6" />
                   </Drawer.Close>
