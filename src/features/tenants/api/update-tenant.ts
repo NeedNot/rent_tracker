@@ -23,7 +23,10 @@ export const useUpdateTenant = (id: string) => {
   return useMutation({
     mutationFn: (input: UpdateTenantInput) => updateTenant(id, input),
     onSuccess: (tenant) => {
-      queryClient.setQueryData(['tenants', id], tenant)
+      // PATCH returns the bare row; keep today and the leases from the GET
+      queryClient.setQueryData(['tenants', id], (old: object | undefined) =>
+        old ? { ...old, ...tenant } : old,
+      )
       return Promise.all([
         queryClient.invalidateQueries({
           queryKey: ['tenants', { groupId: tenant.groupId }],
