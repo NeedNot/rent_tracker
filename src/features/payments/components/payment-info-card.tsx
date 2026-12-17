@@ -67,7 +67,7 @@ type InfoRowProps = {
 
 function InfoRow({ icon: Icon, label, value }: InfoRowProps) {
   return (
-    <Item className="py-3.5!">
+    <Item className="py-3.5">
       <Icon aria-hidden className="text-ink-muted size-5 shrink-0" />
       <dt className="shrink-0">{label}</dt>
       <dd className="text-ink-muted ml-auto truncate">{value}</dd>

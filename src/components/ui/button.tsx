@@ -1,5 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
+import { cn } from '../../lib/utils'
 
 const variants = {
   primary:
@@ -23,7 +24,6 @@ const variants = {
     'border border-white/25 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]',
 }
 
-// radius lives here, not in the base, so fab can swap it without a class conflict
 const sizes = {
   lg: 'h-14 gap-2 rounded-full px-5 text-lg',
   md: 'h-12 gap-2 rounded-full px-5',
@@ -45,20 +45,21 @@ export default function Button({
   variant = 'primary',
   size = 'md',
   render,
+  className,
   ...props
 }: ButtonProps) {
-  const sizeClassName =
-    variant === 'ghost' && size === 'sm'
-      ? 'h-11 gap-2 rounded-full px-4'
-      : sizes[size]
-
   return useRender({
     render,
     defaultTagName: 'button',
     props: mergeProps<'button'>(
       {
         type: render ? undefined : 'button',
-        className: `inline-flex shrink-0 items-center justify-center font-semibold transition-transform focus-visible:outline-2 disabled:opacity-60 [&_svg:not([class*='size-'])]:size-5 ${variants[variant]} ${sizeClassName}`,
+        className: cn(
+          "inline-flex shrink-0 items-center justify-center font-semibold transition-transform focus-visible:outline-2 disabled:opacity-60 [&_svg:not([class*='size-'])]:size-5",
+          variants[variant],
+          sizes[size],
+          className,
+        ),
       },
       props,
     ),

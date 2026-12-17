@@ -121,7 +121,7 @@ export default function LedgerRow({
       </div>
     </>
   )
-  const className = 'items-start! py-3.5! tabular-nums'
+  const className = 'items-start py-3.5 tabular-nums'
 
   if (!trigger)
     return (

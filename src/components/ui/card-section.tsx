@@ -56,7 +56,7 @@ export function CardActionLink({ to, label, ariaLabel }: CardActionLinkProps) {
       size="xs"
       render={<Link to={to} />}
       aria-label={ariaLabel}
-      className="gap-1!"
+      className="gap-1"
     >
       {label}
       <ChevronRight aria-hidden className="-mx-0.5 size-4" strokeWidth={2.4} />

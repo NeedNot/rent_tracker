@@ -115,7 +115,7 @@ function StepButton({ label, icon: Icon, ...props }: StepButtonProps) {
       variant="outline"
       size="icon"
       aria-label={label}
-      className="touch-manipulation select-none disabled:opacity-40!"
+      className="touch-manipulation select-none disabled:opacity-40"
       {...props}
     >
       <Icon aria-hidden className="size-5" />

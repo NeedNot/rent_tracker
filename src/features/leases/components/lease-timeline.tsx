@@ -137,7 +137,7 @@ export default function LeaseTimeline({
 }
 
 // bleeds past the content so the press highlight has room around the text
-const stopItemClassName = '-m-2 w-[calc(100%+1rem)]! rounded-xl p-2!'
+const stopItemClassName = '-m-2 w-[calc(100%+1rem)] rounded-xl p-2'
 
 const markerClassNames: Record<Marker, string> = {
   reached: 'border-brand bg-brand',
@@ -189,7 +189,7 @@ function LeaseStop({
     <Item
       render={<button type="button" onClick={onEdit} />}
       aria-label={`Edit lease ${range}`}
-      className={`${stopItemClassName} gap-2!`}
+      className={`${stopItemClassName} gap-2`}
     >
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-ink-muted text-sm leading-6">{range}</span>
@@ -230,7 +230,7 @@ function GapStop({
       <span className="text-warning text-sm leading-6 font-medium">
         No lease {formatDate(firstDay)} – {formatDate(lastDay)}
       </span>
-      <Button variant="warning" size="xs" onClick={onFill} className="h-9!">
+      <Button variant="warning" size="xs" onClick={onFill} className="h-9">
         <TriangleAlert aria-hidden className="size-4" strokeWidth={2.2} />
         Fill gap?
       </Button>

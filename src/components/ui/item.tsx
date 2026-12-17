@@ -5,7 +5,7 @@ import usePart, { type PartProps } from './use-part'
 export default function Item(props: PartProps) {
   return usePart(
     props,
-    'focus-visible:outline-brand flex items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 [&:is(a,button)]:active:bg-black/5 [&:is(button)]:w-full',
+    'focus-visible:outline-brand flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 [&:is(a,button)]:active:bg-black/5',
   )
 }
 
