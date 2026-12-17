@@ -1,10 +1,11 @@
 import { createBrowserRouter, redirect } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import MainLayout from '../components/layouts/main-layout'
+import PaymentSheets from '../features/payments/components/payment-sheets'
 
 const router = createBrowserRouter([
   {
-    Component: MainLayout,
+    Component: AppLayout,
     children: [
       {
         index: true,
@@ -43,6 +44,16 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+// sheets opened from many screens live here, so they outlast the rows that open them
+function AppLayout() {
+  return (
+    <>
+      <MainLayout />
+      <PaymentSheets />
+    </>
+  )
+}
 
 export default function AppRouter() {
   return <RouterProvider router={router} />

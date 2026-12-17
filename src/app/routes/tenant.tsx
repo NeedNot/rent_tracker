@@ -73,6 +73,7 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         onLogPayment={() => setIsLoggingPayment(true)}
       />
       <LedgerCard
+        tenantId={tenantId}
         title="Recent activity"
         actions={
           <CardActionLink

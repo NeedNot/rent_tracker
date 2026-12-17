@@ -7,6 +7,7 @@ import {
   Receipt,
   type LucideIcon,
 } from 'lucide-react'
+import type { ReactElement } from 'react'
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
 import Badge from '../../../components/ui/badge'
 import Item, {
@@ -69,13 +70,14 @@ type LedgerRowProps = {
   row: Ledger
   // replaces the date line
   description?: string
-  onSelect?: () => void
+  // makes the whole row tappable, e.g. a sheet trigger
+  trigger?: ReactElement
 }
 
 export default function LedgerRow({
   row,
   description,
-  onSelect,
+  trigger,
 }: LedgerRowProps) {
   const voided = row.status === 'active' ? null : voidStyles[row.status]
   const {
@@ -121,7 +123,7 @@ export default function LedgerRow({
   )
   const className = 'items-start! py-3.5! tabular-nums'
 
-  if (!onSelect)
+  if (!trigger)
     return (
       <Item render={<li />} className={className}>
         {content}
@@ -130,10 +132,7 @@ export default function LedgerRow({
 
   return (
     <li>
-      <Item
-        render={<button type="button" onClick={onSelect} />}
-        className={className}
-      >
+      <Item render={trigger} className={className}>
         {content}
       </Item>
     </li>

@@ -2,22 +2,23 @@ import type { ReactNode } from 'react'
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
 import CardSection from '../../../components/ui/card-section'
 import Item, { ItemGroup } from '../../../components/ui/item'
+import PaymentRow from '../../payments/components/payment-row'
 import LedgerRow from './ledger-row'
 
 type LedgerCardProps = {
+  tenantId: string
   title: string
   hint?: string
   actions?: ReactNode
   rows: Ledger[]
-  onSelectPayment?: (row: Ledger) => void
 }
 
 export default function LedgerCard({
+  tenantId,
   title,
   hint,
   actions,
   rows,
-  onSelectPayment,
 }: LedgerCardProps) {
   return (
     <CardSection title={title} hint={hint} actions={actions}>
@@ -27,17 +28,18 @@ export default function LedgerCard({
             No activity yet.
           </Item>
         )}
-        {rows.map((row) => (
-          <LedgerRow
-            key={`${row.type}-${row.id ?? row.date}`}
-            row={row}
-            onSelect={
-              onSelectPayment && row.type === 'payment'
-                ? () => onSelectPayment(row)
-                : undefined
-            }
-          />
-        ))}
+        {rows.map((row) =>
+          row.type === 'payment' && row.id ? (
+            <PaymentRow
+              key={`payment-${row.id}`}
+              tenantId={tenantId}
+              paymentId={row.id}
+              row={row}
+            />
+          ) : (
+            <LedgerRow key={`${row.type}-${row.id ?? row.date}`} row={row} />
+          ),
+        )}
       </ItemGroup>
     </CardSection>
   )
