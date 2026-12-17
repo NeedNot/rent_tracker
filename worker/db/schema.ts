@@ -180,3 +180,51 @@ export const paymentsPublic = {
   status: payments.status,
   createdAt: payments.createdAt,
 }
+
+export const chargeTypes = ['charge', 'lateFee', 'refund'] as const
+
+export type ChargeType = (typeof chargeTypes)[number]
+
+export const charges = sqliteTable(
+  'charges',
+  {
+    id: text().primaryKey().$defaultFn(prefixedId('chg')),
+    tenantId: text()
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'restrict' }),
+    type: text({ enum: chargeTypes }).notNull(),
+    amountCents: integer().notNull(),
+    chargedOn: text().notNull(),
+    // YYYY-MM, only on late fees
+    forMonth: text(),
+    note: text(),
+    cancelled: integer({ mode: 'boolean' }).notNull().default(false),
+    createdAt: text().notNull().default(nowIso),
+  },
+  (t) => [
+    index('charges_tenant_id_charged_on_idx').on(t.tenantId, t.chargedOn),
+    check('charges_amount_cents_check', sql`${t.amountCents} > 0`),
+    check('charges_charged_on_check', isCalendarDate(t.chargedOn)),
+    check(
+      'charges_type_check',
+      sql`${t.type} IN (${sql.raw(chargeTypes.map((c) => `'${c}'`).join(', '))})`,
+    ),
+    check(
+      'charges_for_month_check',
+      sql`CASE WHEN ${t.type} = 'lateFee' THEN ${t.forMonth} IS NOT NULL AND ${t.forMonth} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND date(${t.forMonth} || '-01') IS ${t.forMonth} || '-01' ELSE ${t.forMonth} IS NULL END`,
+    ),
+    check('charges_cancelled_check', sql`${t.cancelled} IN (0, 1)`),
+  ],
+)
+
+export const chargesPublic = {
+  id: charges.id,
+  tenantId: charges.tenantId,
+  type: charges.type,
+  amountCents: charges.amountCents,
+  chargedOn: charges.chargedOn,
+  forMonth: charges.forMonth,
+  note: charges.note,
+  cancelled: charges.cancelled,
+  createdAt: charges.createdAt,
+}

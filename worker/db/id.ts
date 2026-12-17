@@ -7,7 +7,7 @@ const nano = customAlphabet(
   ID_LENGTH,
 )
 
-export type IdPrefix = 'grp' | 'ten' | 'lse' | 'pay'
+export type IdPrefix = 'grp' | 'ten' | 'lse' | 'pay' | 'chg'
 
 export const prefixedId = (prefix: IdPrefix) => () => `${prefix}_${nano()}`
 
