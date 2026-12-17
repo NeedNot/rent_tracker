@@ -57,7 +57,7 @@ const dueDateToLedger = (
 const paymentToLedger = (p: Payment): Ledger => ({
   type: 'payment',
   id: p.id,
-  status: 'active',
+  status: p.status,
   amountCents: p.amountCents,
   balanceAfterCents: null,
   date: p.paidOn,
@@ -125,8 +125,10 @@ export function computeLedger({ today, rules, leases, payments }: LedgerInput) {
 
   for (const row of ledger) {
     if (row.type === 'payment') {
-      balanceCents -= row.amountCents
-      open = applyPayment(open, row.amountCents, rules.paymentOrder)
+      if (row.status === 'active') {
+        balanceCents -= row.amountCents
+        open = applyPayment(open, row.amountCents, rules.paymentOrder)
+      }
     } else {
       const fromCredit = Math.min(Math.max(0, -balanceCents), row.amountCents)
       balanceCents += row.amountCents

@@ -23,7 +23,11 @@ const lease: Lease = {
   closedByLeaseId: null,
 } as Lease
 
-const payment = (paidOn: string, amountCents: number): Payment =>
+const payment = (
+  paidOn: string,
+  amountCents: number,
+  status: Payment['status'] = 'active',
+): Payment =>
   ({
     id: `pay_${paidOn}`,
     tenantId: 'ten_1',
@@ -31,6 +35,7 @@ const payment = (paidOn: string, amountCents: number): Payment =>
     paidOn,
     method: 'zelle',
     note: null,
+    status,
     createdAt: `${paidOn}T00:00:00Z`,
   }) as Payment
 
@@ -91,6 +96,21 @@ describe('computeLedger', () => {
     expect(summaryOn('2027-01-06', []).isLate).toBe(false)
     expect(summaryOn('2027-01-07', []).isLate).toBe(true)
   })
+
+  it.each(['cancelled', 'bounced'] as const)(
+    'keeps a %s payment in the ledger without counting it',
+    (status) => {
+      const { rows, summary } = ledgerOn('2027-01-15', [
+        payment('2027-01-03', 100000, status),
+      ])
+
+      expect(rows.map((r) => [r.status, r.balanceAfterCents])).toEqual([
+        ['active', 100000],
+        [status, 100000],
+      ])
+      expect(summary).toMatchObject({ rentOwedCents: 100000, isLate: true })
+    },
+  )
 })
 
 describe('applyPayment', () => {

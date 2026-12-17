@@ -1,15 +1,20 @@
 import {
   Banknote,
   Calendar,
+  CircleDot,
   History,
   Receipt,
   StickyNote,
   User,
   type LucideIcon,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import Badge from '../../../components/ui/badge'
 import Item, { ItemGroup } from '../../../components/ui/item'
 import { formatCents } from '../../../utils/currency'
 import { formatDate, formatMonthDay } from '../../../utils/date'
+import { voidStyles } from '../../ledger/types/void-styles'
 import type { PaymentActor, PaymentDetail } from '../types/payment-detail'
 import { paymentMethods, type PaymentMethod } from '../types/payment-method'
 
@@ -18,6 +23,7 @@ type PaymentInfoCardProps = {
   paidOn: string
   method: PaymentMethod | null
   note: string | null
+  status: Ledger['status']
   detail: PaymentDetail | null
 }
 
@@ -29,12 +35,26 @@ export default function PaymentInfoCard({
   paidOn,
   method,
   note,
+  status,
   detail,
 }: PaymentInfoCardProps) {
   const methodLabel = paymentMethods.find((m) => m.value === method)?.label
+  const voided = status === 'active' ? null : voidStyles[status]
 
   return (
     <ItemGroup render={<dl />} className="tabular-nums">
+      {voided && (
+        <InfoRow
+          icon={CircleDot}
+          label="Status"
+          value={
+            <Badge variant={voided.badge}>
+              <voided.icon aria-hidden />
+              {voided.label}
+            </Badge>
+          }
+        />
+      )}
       <InfoRow
         icon={Banknote}
         label="Amount"
@@ -66,7 +86,7 @@ export default function PaymentInfoCard({
 type InfoRowProps = {
   icon: LucideIcon
   label: string
-  value: string
+  value: ReactNode
 }
 
 function InfoRow({ icon: Icon, label, value }: InfoRowProps) {

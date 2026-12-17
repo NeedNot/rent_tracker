@@ -13,6 +13,7 @@ import {
   paymentsPublic,
   tenants,
   type PaymentMethod,
+  type PaymentStatus,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
 import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
@@ -68,6 +69,7 @@ const app = new Hono<AppEnv>()
             paidOn: sql<string>`${paidOn}`.as('paidOn'),
             method: sql<PaymentMethod>`${method}`.as('method'),
             note: sql<string | null>`${note ?? null}`.as('note'),
+            status: sql<PaymentStatus>`'active'`.as('status'),
             createdAt: sql<string>`${nowIso}`.as('createdAt'),
           })
           .from(tenants)

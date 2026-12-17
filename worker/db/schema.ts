@@ -135,6 +135,11 @@ export const paymentMethods = [
 
 export type PaymentMethod = (typeof paymentMethods)[number]
 
+// cancelled and bounced payments stay in the ledger but no longer count toward the balance
+export const paymentStatuses = ['active', 'cancelled', 'bounced'] as const
+
+export type PaymentStatus = (typeof paymentStatuses)[number]
+
 export const payments = sqliteTable(
   'payments',
   {
@@ -146,6 +151,7 @@ export const payments = sqliteTable(
     paidOn: text().notNull(),
     method: text({ enum: paymentMethods }).notNull(),
     note: text(),
+    status: text({ enum: paymentStatuses }).notNull().default('active'),
     createdAt: text().notNull().default(nowIso),
   },
   (t) => [
@@ -157,6 +163,10 @@ export const payments = sqliteTable(
       'payments_method_check',
       sql`${t.method} IN (${sql.raw(paymentMethods.map((m) => `'${m}'`).join(', '))})`,
     ),
+    check(
+      'payments_status_check',
+      sql`${t.status} IN (${sql.raw(paymentStatuses.map((s) => `'${s}'`).join(', '))})`,
+    ),
   ],
 )
 
@@ -167,5 +177,6 @@ export const paymentsPublic = {
   paidOn: payments.paidOn,
   method: payments.method,
   note: payments.note,
+  status: payments.status,
   createdAt: payments.createdAt,
 }

@@ -1,12 +1,4 @@
-import {
-  Ban,
-  Banknote,
-  CircleX,
-  Clock,
-  House,
-  Receipt,
-  type LucideIcon,
-} from 'lucide-react'
+import { Banknote, Clock, House, Receipt, type LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
 import Badge from '../../../components/ui/badge'
@@ -17,6 +9,7 @@ import Item, {
 } from '../../../components/ui/item'
 import { formatBalance, formatCents } from '../../../utils/currency'
 import { formatMonth, formatMonthDay } from '../../../utils/date'
+import { voidStyles } from '../types/void-styles'
 
 type RowStyle = { icon: LucideIcon; circle: string; amount: string }
 
@@ -34,21 +27,6 @@ const typeStyles: Record<Ledger['type'], RowStyle> = {
     amount: 'text-success',
   },
 }
-
-const voidStyles = {
-  cancelled: {
-    label: 'Cancelled',
-    badge: 'neutral',
-    icon: CircleX,
-    circle: 'bg-line-subtle text-ink-muted',
-  },
-  bounced: {
-    label: 'Bounced',
-    badge: 'danger',
-    icon: Ban,
-    circle: 'bg-danger-soft text-danger',
-  },
-} as const
 
 const title = (row: Ledger) => {
   const month = row.month ? formatMonth(row.month) : ''
