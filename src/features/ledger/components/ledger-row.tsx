@@ -1,17 +1,25 @@
-import { Banknote, Clock, House, Receipt, type LucideIcon } from 'lucide-react'
+import {
+  Ban,
+  Banknote,
+  CircleX,
+  Clock,
+  House,
+  Receipt,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import Badge from '../../../components/ui/badge'
 import Item, {
   ItemContent,
   ItemDescription,
   ItemTitle,
 } from '../../../components/ui/item'
-import { formatCents } from '../../../utils/currency'
+import { formatBalance, formatCents } from '../../../utils/currency'
 import { formatMonth, formatMonthDay } from '../../../utils/date'
 
-const typeStyles: Record<
-  Ledger['type'],
-  { icon: LucideIcon; circle: string; amount: string }
-> = {
+type RowStyle = { icon: LucideIcon; circle: string; amount: string }
+
+const typeStyles: Record<Ledger['type'], RowStyle> = {
   rent: { icon: House, circle: 'bg-line-subtle text-ink', amount: 'text-ink' },
   lateFee: {
     icon: Clock,
@@ -25,6 +33,21 @@ const typeStyles: Record<
     amount: 'text-success',
   },
 }
+
+const voidStyles = {
+  cancelled: {
+    label: 'Cancelled',
+    badge: 'neutral',
+    icon: CircleX,
+    circle: 'bg-line-subtle text-ink-muted',
+  },
+  bounced: {
+    label: 'Bounced',
+    badge: 'danger',
+    icon: Ban,
+    circle: 'bg-danger-soft text-danger',
+  },
+} as const
 
 const title = (row: Ledger) => {
   const month = row.month ? formatMonth(row.month) : ''
@@ -42,15 +65,17 @@ const meta = (row: Ledger) => {
   return date
 }
 
-const balanceAfter = (cents: number | null) => {
-  if (cents === null) return null
-  if (cents > 0) return `Owes ${formatCents(cents)}`
-  if (cents < 0) return `Credit ${formatCents(-cents)}`
-  return 'Settled'
-}
-
 export default function LedgerRow({ row }: { row: Ledger }) {
-  const { icon: Icon, circle, amount } = typeStyles[row.type]
+  const voided = row.status === 'active' ? null : voidStyles[row.status]
+  const {
+    icon: Icon,
+    circle,
+    amount,
+  } = voided
+    ? { ...voided, amount: 'text-ink-muted line-through' }
+    : typeStyles[row.type]
+  // a cancelled entry no longer counts toward the balance
+  const balanceCents = row.status === 'cancelled' ? null : row.balanceAfterCents
 
   return (
     <Item render={<li />} className="items-start! py-3.5! tabular-nums">
@@ -60,14 +85,26 @@ export default function LedgerRow({ row }: { row: Ledger }) {
         <Icon aria-hidden className="size-4.5" />
       </span>
       <ItemContent>
-        <ItemTitle>{title(row)}</ItemTitle>
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <ItemTitle className={voided ? 'text-ink-muted line-through' : ''}>
+            {title(row)}
+          </ItemTitle>
+          {voided && (
+            <Badge variant={voided.badge}>
+              <voided.icon aria-hidden />
+              {voided.label}
+            </Badge>
+          )}
+        </div>
         <ItemDescription>{meta(row)}</ItemDescription>
       </ItemContent>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         <span className={`font-semibold ${amount}`}>
           {formatCents(row.amountCents)}
         </span>
-        <ItemDescription>{balanceAfter(row.balanceAfterCents)}</ItemDescription>
+        {balanceCents !== null && (
+          <ItemDescription>{formatBalance(balanceCents)}</ItemDescription>
+        )}
       </div>
     </Item>
   )

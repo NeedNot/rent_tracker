@@ -1,9 +1,8 @@
-import { ChevronRight, Pencil, Plus, RefreshCw } from 'lucide-react'
-import { Link } from 'react-router'
+import { Pencil, Plus, RefreshCw } from 'lucide-react'
 import type { Lease } from '../../../../worker/api/schemas/leases'
 import CardSection, {
   CardActionButton,
-  cardActionClassName,
+  CardActionLink,
 } from '../../../components/ui/card-section'
 import { formatCents } from '../../../utils/currency'
 import { formatDate } from '../../../utils/date'
@@ -36,18 +35,11 @@ export default function LeaseCard({
       actions={
         <>
           {manageTo && (
-            <Link
+            <CardActionLink
               to={manageTo}
-              aria-label="Manage leases"
-              className={`${cardActionClassName} gap-1`}
-            >
-              Manage
-              <ChevronRight
-                aria-hidden
-                className="-mx-0.5 size-4"
-                strokeWidth={2.4}
-              />
-            </Link>
+              label="Manage"
+              ariaLabel="Manage leases"
+            />
           )}
           {hasLease && onChange && (
             <CardActionButton

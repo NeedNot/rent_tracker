@@ -1,11 +1,24 @@
+import type { ReactNode } from 'react'
 import type { Ledger } from '../../../../worker/api/schemas/ledger'
 import CardSection from '../../../components/ui/card-section'
 import Item, { ItemGroup } from '../../../components/ui/item'
 import LedgerRow from './ledger-row'
 
-export default function RecentActivityCard({ rows }: { rows: Ledger[] }) {
+type LedgerCardProps = {
+  title: string
+  hint?: string
+  actions?: ReactNode
+  rows: Ledger[]
+}
+
+export default function LedgerCard({
+  title,
+  hint,
+  actions,
+  rows,
+}: LedgerCardProps) {
   return (
-    <CardSection title="Recent activity">
+    <CardSection title={title} hint={hint} actions={actions}>
       <ItemGroup render={<ul />}>
         {rows.length === 0 && (
           <Item render={<li />} className="text-ink-muted">

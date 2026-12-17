@@ -1,5 +1,6 @@
-import type { LucideIcon } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import SectionHeading from './section-heading'
 
 type CardSectionProps = {
@@ -41,6 +42,25 @@ export default function CardSection({
       </div>
       {children}
     </section>
+  )
+}
+
+type CardActionLinkProps = {
+  to: string
+  label: string
+  ariaLabel?: string
+}
+
+export function CardActionLink({ to, label, ariaLabel }: CardActionLinkProps) {
+  return (
+    <Link
+      to={to}
+      aria-label={ariaLabel}
+      className={`${cardActionClassName} gap-1`}
+    >
+      {label}
+      <ChevronRight aria-hidden className="-mx-0.5 size-4" strokeWidth={2.4} />
+    </Link>
   )
 }
 

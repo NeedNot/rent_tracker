@@ -6,6 +6,7 @@ import { formatCents } from '../../../utils/currency'
 import { addDays, formatDate, progressBetween } from '../../../utils/date'
 import { ordinal } from '../../../utils/ordinal'
 import { gapBetween, slotBefore, type LeaseSlot } from '../types/lease-slot'
+import Badge from '../../../components/ui/badge'
 import Card, { CardContent } from '../../../components/ui/card'
 
 type LeaseTimelineProps = {
@@ -191,16 +192,8 @@ function LeaseStop({
             {formatCents(lease.rentCents)}
             <span className="text-ink-muted font-normal"> / month</span>
           </span>
-          {current && (
-            <span className="bg-success-soft text-success rounded-full px-2 py-0.5 text-xs font-semibold">
-              Current
-            </span>
-          )}
-          {upcoming && (
-            <span className="bg-line-subtle text-ink-muted rounded-full px-2 py-0.5 text-xs font-semibold">
-              Upcoming
-            </span>
-          )}
+          {current && <Badge variant="success">Current</Badge>}
+          {upcoming && <Badge>Upcoming</Badge>}
         </div>
         <span className="text-ink-muted text-sm">
           Due the {ordinal(lease.dueDay)}

@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, formatDate, progressBetween } from './date'
+import { addDays, formatDate, formatMonthYear, progressBetween } from './date'
 
 describe('formatDate', () => {
   it('formats the calendar day without shifting time zones', () => {
     expect(formatDate('2027-01-01')).toBe('Jan 1, 2027')
+  })
+})
+
+describe('formatMonthYear', () => {
+  it('names the month and year without shifting time zones', () => {
+    expect(formatMonthYear('2027-01')).toBe('January 2027')
   })
 })
 

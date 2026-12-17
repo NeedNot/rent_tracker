@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import AppBar from '../../components/ui/app-bar'
+import { CardActionLink } from '../../components/ui/card-section'
 import { useGroup } from '../../features/groups/api/get-group'
 import { useLedger } from '../../features/ledger/api/get-ledger'
-import RecentActivityCard from '../../features/ledger/components/recent-activity-card'
+import LedgerCard from '../../features/ledger/components/ledger-card'
 import CreateLeaseSheet from '../../features/leases/components/create-lease-sheet'
 import LogPaymentSheet from '../../features/payments/components/log-payment-sheet'
 import { useTenant } from '../../features/tenants/api/get-tenant'
@@ -71,7 +72,16 @@ function TenantPage({ tenantId }: { tenantId: string }) {
         lateFeeCents={summary.lateFeesOwedCents}
         onLogPayment={() => setIsLoggingPayment(true)}
       />
-      <RecentActivityCard rows={rows.slice(-3).reverse()} />
+      <LedgerCard
+        title="Recent activity"
+        actions={
+          <CardActionLink
+            to={`/tenants/${tenantId}/ledger`}
+            label="See full ledger"
+          />
+        }
+        rows={rows.slice(-3).reverse()}
+      />
       <LeaseCard
         lease={currentLease}
         nextLease={nextLease}
