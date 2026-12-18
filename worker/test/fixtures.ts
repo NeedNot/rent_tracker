@@ -1,4 +1,5 @@
 import type { TenantRules } from '../db/schema.ts'
+import type { setupApi } from './client.ts'
 
 export const defaultRules = {
   paymentOrder: 'rentFirst',
@@ -6,3 +7,15 @@ export const defaultRules = {
   lateFeeAmount: 5000,
   lateFeeUnit: 'cents',
 } satisfies TenantRules
+
+export const createTenant = async (
+  api: Awaited<ReturnType<typeof setupApi>>['api'],
+) => {
+  const group = await api.groups.$post({
+    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
+  })
+  const res = await api.tenants.$post({
+    json: { groupId: (await group.json()).id, name: 'Ann' },
+  })
+  return res.json()
+}
