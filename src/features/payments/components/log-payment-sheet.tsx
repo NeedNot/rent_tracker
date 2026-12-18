@@ -4,9 +4,8 @@ import BottomSheet from '../../../components/ui/bottom-sheet'
 import ChipGroup from '../../../components/ui/chip-group'
 import SectionHeading from '../../../components/ui/section-heading'
 import SubmitFooter from '../../../components/ui/submit-footer'
-import { formatCents } from '../../../utils/currency'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
-import { balanceHint } from '../../tenants/types/balance-hint'
+import { balanceHint, balanceSubtitle } from '../../tenants/types/balance-hint'
 import { useCreatePayment } from '../api/create-payment'
 import { paymentMethods, type PaymentMethod } from '../types/payment-method'
 import DetailsSection from './details-section'
@@ -87,12 +86,7 @@ export default function LogPaymentSheet({
       open={open}
       onOpenChange={handleOpenChange}
       title="Log payment"
-      subtitle={[
-        tenantName,
-        balanceCents > 0 && `Owes ${formatCents(balanceCents)}`,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
+      subtitle={balanceSubtitle(tenantName, balanceCents)}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <AmountField

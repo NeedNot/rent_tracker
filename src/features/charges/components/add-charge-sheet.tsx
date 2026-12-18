@@ -8,11 +8,10 @@ import SectionHeading from '../../../components/ui/section-heading'
 import SelectRow from '../../../components/ui/select-row'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import TextareaRow from '../../../components/ui/textarea-row'
-import { formatCents } from '../../../utils/currency'
 import { formatMonthYear, recentMonths } from '../../../utils/date'
 import { fromHundredths, toHundredths } from '../../../utils/hundredths'
 import type { TenantRules } from '../../../../worker/db/schema'
-import { balanceHint } from '../../tenants/types/balance-hint'
+import { balanceHint, balanceSubtitle } from '../../tenants/types/balance-hint'
 import { lateFeeCents } from '../../tenants/types/late-fee'
 import { useCreateCharge } from '../api/create-charge'
 import { chargeTypes, type ChargeType } from '../types/charge-type'
@@ -111,12 +110,7 @@ export default function AddChargeSheet({
       open={open}
       onOpenChange={handleOpenChange}
       title="Add charge"
-      subtitle={[
-        tenantName,
-        balanceCents > 0 && `Owes ${formatCents(balanceCents)}`,
-      ]
-        .filter(Boolean)
-        .join(' · ')}
+      subtitle={balanceSubtitle(tenantName, balanceCents)}
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <section className="flex flex-col gap-2.5">
