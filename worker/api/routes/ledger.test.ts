@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
-import { defaultRules } from '../../test/fixtures.ts'
+import { createTenant, defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
 
@@ -12,17 +12,9 @@ const createGroup = async () => {
   return res.json()
 }
 
-const createTenant = async () => {
-  const group = await createGroup()
-  const res = await api.tenants.$post({
-    json: { groupId: group.id, name: 'Ann' },
-  })
-  return res.json()
-}
-
 describe('GET /api/ledger', () => {
   it("returns the tenant's rent and payments", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.leases.$post({
       json: {
         tenantId: tenant.id,
@@ -53,7 +45,7 @@ describe('GET /api/ledger', () => {
   })
 
   it("counts the tenant's charges", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.charges.$post({
       json: {
         tenantId: tenant.id,
@@ -86,7 +78,7 @@ describe('GET /api/ledger', () => {
 
   it("returns 404 for a tenant in another user's group while the user owns a different group", async () => {
     await createGroup()
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await expectOtherOwner({
       d1,
       groupId: tenant.groupId,
