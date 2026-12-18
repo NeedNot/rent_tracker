@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
-import { defaultRules } from '../../test/fixtures.ts'
+import { createTenant } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
-
-const createTenant = async () => {
-  const group = await api.groups.$post({
-    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
-  })
-  const res = await api.tenants.$post({
-    json: { groupId: (await group.json()).id, name: 'Ann' },
-  })
-  return res.json()
-}
 
 const createPayment = async (tenantId: string) => {
   const res = await api.payments.$post({
@@ -29,7 +19,7 @@ const createPayment = async (tenantId: string) => {
 
 describe('POST /api/payments', () => {
   it('starts the payment as active', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const payment = await createPayment(tenant.id)
 
@@ -41,7 +31,7 @@ describe('PATCH /api/payments/:id', () => {
   it.each(['cancelled', 'bounced', 'active'] as const)(
     'sets the status to %s',
     async (status) => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const payment = await createPayment(tenant.id)
 
       const res = await api.payments[':id'].$patch({
@@ -55,7 +45,7 @@ describe('PATCH /api/payments/:id', () => {
   )
 
   it('rejects an unknown status', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const payment = await createPayment(tenant.id)
 
     const res = await api.payments[':id'].$patch({
@@ -67,7 +57,7 @@ describe('PATCH /api/payments/:id', () => {
   })
 
   it("returns 404 for a payment in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const payment = await createPayment(tenant.id)
 
     await expectOtherOwner({
