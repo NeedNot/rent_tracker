@@ -33,8 +33,6 @@ export const tenantSchema = schemaWithIds({
   createdAt: z.string(),
 })
 
-export type Tenant = z.infer<typeof tenantSchema>
-
 export const createTenantSchema = tenantSchema
   .pick({
     groupId: true,
