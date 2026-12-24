@@ -24,6 +24,9 @@ type LedgerResult = {
   }
 }
 
+// a ledger row before its running balance is known
+type LedgerEntry = Omit<Ledger, 'balanceAfterCents'>
+
 function* dueDates(lease: Lease, today: Temporal.PlainDate) {
   const first = Temporal.PlainDate.from(lease.firstDay)
   const end =
@@ -44,36 +47,33 @@ function* dueDates(lease: Lease, today: Temporal.PlainDate) {
 const dueDateToLedger = (
   d: Temporal.PlainDate,
   amountCents: number,
-): Ledger => ({
+): LedgerEntry => ({
   type: 'rent',
   id: null,
   status: 'active',
   amountCents: amountCents,
-  balanceAfterCents: null,
   date: d.toString(),
   month: d.toPlainYearMonth().toString(),
   method: null,
   note: null,
 })
 
-const paymentToLedger = (p: Payment): Ledger => ({
+const paymentToLedger = (p: Payment): LedgerEntry => ({
   type: 'payment',
   id: p.id,
   status: p.status,
   amountCents: p.amountCents,
-  balanceAfterCents: null,
   date: p.paidOn,
   method: p.method,
   note: p.note,
   month: p.paidOn.slice(0, 7),
 })
 
-const chargeToLedger = (c: Charge): Ledger => ({
+const chargeToLedger = (c: Charge): LedgerEntry => ({
   type: c.type,
   id: c.id,
   status: c.cancelled ? 'cancelled' : 'active',
   amountCents: c.amountCents,
-  balanceAfterCents: null,
   date: c.chargedOn,
   method: null,
   note: c.note,
@@ -145,20 +145,23 @@ export function computeLedger({
     ...charges.map((c) => ({ row: chargeToLedger(c), createdAt: c.createdAt })),
   ]
 
-  // oldest first, and entries on the same day in the order they were made
+  // oldest first, and entries on the same day in the order they were made; id settles exact ties
   // YYYY-MM-DD and ISO timestamps sort in time order, so skip parsing them
-  const ledger = entries
+  const sorted = entries
     .sort(
       (a, b) =>
-        compare(a.row.date, b.row.date) || compare(a.createdAt, b.createdAt),
+        compare(a.row.date, b.row.date) ||
+        compare(a.createdAt, b.createdAt) ||
+        compare(a.row.id ?? '', b.row.id ?? ''),
     )
     .map((e) => e.row)
 
   // a negative balance is credit; credit and open charges never exist together
   let balanceCents = 0
   let open: OpenCharge[] = []
+  const rows: Ledger[] = []
 
-  for (const row of ledger) {
+  for (const row of sorted) {
     // cancelled and bounced entries stay listed without counting
     if (row.status === 'active') {
       if (row.type === 'payment') {
@@ -176,7 +179,7 @@ export function computeLedger({
         }
       }
     }
-    row.balanceAfterCents = balanceCents
+    rows.push({ ...row, balanceAfterCents: balanceCents })
   }
 
   const lateAfter = today.subtract({ days: rules.gracePeriodDays }).toString()
@@ -194,6 +197,6 @@ export function computeLedger({
       otherOwedCents: owed('charge'),
       isLate: open.some((c) => c.type === 'rent' && c.date < lateAfter),
     },
-    rows: ledger,
+    rows,
   } satisfies LedgerResult
 }
