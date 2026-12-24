@@ -106,7 +106,7 @@ const app = new Hono<AppEnv>()
         )
         .returning(chargesPublic)
         .catch((err) => {
-          if (isCheckError(err))
+          if (isCheckError(err, 'charges_for_month_check'))
             throw new HTTPException(400, { message: forMonthMessage })
           throw err
         })

@@ -1,7 +1,7 @@
 import type { ValidationTargets } from 'hono'
-import { HTTPException } from 'hono/http-exception'
 import { zValidator as zv } from '@hono/zod-validator'
 import * as z from 'zod'
+import { ValidationError } from './errors.ts'
 
 export const zValidator = <
   S extends z.ZodType,
@@ -12,9 +12,6 @@ export const zValidator = <
 ) =>
   zv(target, schema, (result) => {
     if (!result.success) {
-      throw new HTTPException(400, {
-        message: 'Invalid request',
-        cause: z.treeifyError(result.error),
-      })
+      throw new ValidationError(z.treeifyError(result.error))
     }
   })

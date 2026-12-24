@@ -163,7 +163,7 @@ const app = new Hono<AppEnv>()
       const [result] = await update.catch((err) => {
         if (isLeaseOverlapError(err))
           throw new HTTPException(409, { message: overlapMessage })
-        if (isCheckError(err))
+        if (isCheckError(err, 'leases_last_day_check'))
           throw new HTTPException(400, {
             message: 'lastDay must be on or after firstDay',
           })

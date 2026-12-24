@@ -7,11 +7,13 @@ import charges from './routes/charges.ts'
 import ledger from './routes/ledger.ts'
 import type { AppEnv } from './type.ts'
 import { onError } from './lib/errors.ts'
+import { limitBody } from './middleware/body-limit.ts'
 import { auth } from './middleware/auth.ts'
 import { db } from './middleware/db.ts'
 
 const app = new Hono<AppEnv>()
   .basePath('/api')
+  .use(limitBody)
   .use(auth)
   .use(db)
   .route('/groups', groups)
