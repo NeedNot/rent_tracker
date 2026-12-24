@@ -17,6 +17,7 @@ import {
 import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
 import { and, eq } from 'drizzle-orm'
 import { computeLedger } from '../../utils/ledger.ts'
+import { today } from '../../utils/today.ts'
 
 const app = new Hono<AppEnv>().get(
   '/',
@@ -62,7 +63,7 @@ const app = new Hono<AppEnv>().get(
     if (!tenant) throw notFound('Tenant')
     return c.json(
       computeLedger({
-        today: Temporal.Now.plainDateISO(tenant.settings.timeZone),
+        today: Temporal.PlainDate.from(today(tenant.settings.timeZone)),
         leases: leaseRows,
         payments: paymentRows,
         charges: chargeRows,
