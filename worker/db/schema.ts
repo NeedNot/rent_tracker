@@ -23,6 +23,11 @@ export type TenantRules = {
   lateFeeUnit: 'cents' | 'basisPoints'
 }
 
+const isInteger = (column: SQLiteColumn) => sql`typeof(${column}) = 'integer'`
+
+const isJsonObject = (column: SQLiteColumn) =>
+  sql`json_valid(${column}) AND json_type(${column}) = 'object'`
+
 export const groups = sqliteTable(
   'groups',
   {
@@ -33,7 +38,14 @@ export const groups = sqliteTable(
     defaultRules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
     createdAt: text().notNull().default(nowIso),
   },
-  (t) => [index('groups_owner_id_idx').on(t.ownerId)],
+  (t) => [
+    index('groups_owner_id_idx').on(t.ownerId),
+    check(
+      'groups_settings_check',
+      sql`${isJsonObject(t.settings)} AND json_type(${t.settings}, '$.timeZone') IS 'text'`,
+    ),
+    check('groups_default_rules_check', isJsonObject(t.defaultRules)),
+  ],
 )
 
 export const groupsPublic = {
@@ -70,7 +82,15 @@ export const tenants = sqliteTable(
   },
   (t) => [
     index('tenants_group_id_idx').on(t.groupId),
-    check('tenants_deposit_cents_check', sql`${t.depositCents} >= 0`),
+    check(
+      'tenants_contact_check',
+      sql`${t.contact} IS NULL OR (${isJsonObject(t.contact)})`,
+    ),
+    check('tenants_rules_check', isJsonObject(t.rules)),
+    check(
+      'tenants_deposit_cents_check',
+      sql`${t.depositCents} IS NULL OR (${isInteger(t.depositCents)} AND ${t.depositCents} >= 0)`,
+    ),
   ],
 )
 
@@ -104,12 +124,25 @@ export const leases = sqliteTable(
   (t) => [
     index('leases_closed_by_lease_id_idx').on(t.closedByLeaseId),
     index('leases_tenant_id_first_day_idx').on(t.tenantId, t.firstDay),
-    check('leases_rent_cents_check', sql`${t.rentCents} >= 0`),
-    check('leases_due_day_check', sql`${t.dueDay} BETWEEN 1 AND 31`),
-    check('leases_first_day_check', isCalendarDate(t.firstDay)),
+    check(
+      'leases_rent_cents_check',
+      sql`${isInteger(t.rentCents)} AND ${t.rentCents} >= 0`,
+    ),
+    check(
+      'leases_due_day_check',
+      sql`${isInteger(t.dueDay)} AND ${t.dueDay} BETWEEN 1 AND 31`,
+    ),
+    check(
+      'leases_first_day_check',
+      sql`${isCalendarDate(t.firstDay)} AND ${t.firstDay} >= '2000-01-01'`,
+    ),
     check(
       'leases_last_day_check',
       sql`${t.lastDay} IS NULL OR (${isCalendarDate(t.lastDay)} AND ${t.lastDay} >= ${t.firstDay})`,
+    ),
+    check(
+      'leases_closed_by_lease_id_check',
+      sql`${t.closedByLeaseId} IS NULL OR (${t.lastDay} IS NOT NULL AND ${t.closedByLeaseId} <> ${t.id})`,
     ),
   ],
 )
@@ -156,7 +189,10 @@ export const payments = sqliteTable(
   },
   (t) => [
     index('payments_tenant_id_paid_on_idx').on(t.tenantId, t.paidOn),
-    check('payments_amount_cents_check', sql`${t.amountCents} > 0`),
+    check(
+      'payments_amount_cents_check',
+      sql`${isInteger(t.amountCents)} AND ${t.amountCents} > 0`,
+    ),
     check('payments_paid_on_check', isCalendarDate(t.paidOn)),
     // literals, since D1 rejects bound parameters in a CHECK
     check(
@@ -203,7 +239,10 @@ export const charges = sqliteTable(
   },
   (t) => [
     index('charges_tenant_id_charged_on_idx').on(t.tenantId, t.chargedOn),
-    check('charges_amount_cents_check', sql`${t.amountCents} > 0`),
+    check(
+      'charges_amount_cents_check',
+      sql`${isInteger(t.amountCents)} AND ${t.amountCents} > 0`,
+    ),
     check('charges_charged_on_check', isCalendarDate(t.chargedOn)),
     check(
       'charges_type_check',
