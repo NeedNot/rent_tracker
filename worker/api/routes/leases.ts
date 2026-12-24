@@ -165,7 +165,7 @@ const app = new Hono<AppEnv>()
           throw new HTTPException(409, { message: overlapMessage })
         if (isCheckError(err))
           throw new HTTPException(400, {
-            message: 'lastDay must be on or after firstDay',
+            message: 'firstDay must be on or before lastDay',
           })
         throw err
       })

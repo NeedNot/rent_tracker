@@ -25,8 +25,6 @@ export const groupSchema = schemaWithIds({
   createdAt: z.string(),
 })
 
-export type Group = z.infer<typeof groupSchema>
-
 export const createGroupSchema = groupSchema.pick({
   name: true,
   settings: true,

@@ -13,7 +13,7 @@ export const chargeSchema = schemaWithIds({
   chargedOn: z.iso.date(),
   forMonth: z
     .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Expected YYYY-MM')
     .nullable(),
   note: z.string().trim().max(256).nullable(),
   cancelled: z.boolean(),
@@ -23,7 +23,7 @@ export const chargeSchema = schemaWithIds({
 export type Charge = z.infer<typeof chargeSchema>
 
 export const forMonthMessage =
-  'forMonth is required for late fees and must be empty otherwise'
+  'forMonth is required for late fees and must be null otherwise'
 
 export const createChargeSchema = chargeSchema
   .pick({

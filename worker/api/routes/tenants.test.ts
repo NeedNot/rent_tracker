@@ -514,4 +514,24 @@ describe('DELETE /api/tenants/:id', () => {
     const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
     expect(after.status).toBe(200)
   })
+
+  it('names charges when refusing to delete a tenant that only has a charge', async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 5000,
+        chargedOn: '2026-01-05',
+      },
+    })
+
+    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({
+      error: { message: 'Tenant still has leases, payments or charges' },
+    })
+  })
 })
