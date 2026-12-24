@@ -16,7 +16,10 @@ const statements = Object.keys(migrations)
   .filter(Boolean)
 
 export async function setupApi() {
-  const proxy = await getPlatformProxy<Env>({ persist: false })
+  const proxy = await getPlatformProxy<Env>({
+    persist: false,
+    remoteBindings: false,
+  })
   const d1 = proxy.env.db
 
   for (const statement of statements) await d1.prepare(statement).run()
