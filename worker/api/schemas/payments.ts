@@ -1,6 +1,7 @@
 import z from 'zod'
 import { tenantSchema } from './tenants.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
+import { from2000 } from './leases.ts'
 import { paymentMethods, paymentStatuses } from '../../db/schema.ts'
 
 export const paymentMethodSchema = z.enum(paymentMethods)
@@ -11,7 +12,7 @@ export const paymentSchema = schemaWithIds({
   id: prefixedIdSchema('pay'),
   tenantId: prefixedIdSchema('ten'),
   amountCents: z.int().positive(),
-  paidOn: z.iso.date(),
+  paidOn: z.iso.date().refine(from2000, 'paidOn must be in 2000 or later'),
   method: paymentMethodSchema,
   note: z.string().trim().max(256).nullable(),
   status: paymentStatusSchema,
