@@ -1,6 +1,7 @@
 import z from 'zod'
 import { tenantSchema } from './tenants.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
+import { noteSchema } from './note.ts'
 import { paymentMethods, paymentStatuses } from '../../db/schema.ts'
 
 export const paymentMethodSchema = z.enum(paymentMethods)
@@ -13,7 +14,7 @@ export const paymentSchema = schemaWithIds({
   amountCents: z.int().positive(),
   paidOn: z.iso.date(),
   method: paymentMethodSchema,
-  note: z.string().trim().max(256).nullable(),
+  note: noteSchema(256),
   status: paymentStatusSchema,
   createdAt: z.string(),
 })

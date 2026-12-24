@@ -114,6 +114,23 @@ describe('POST /api/charges', () => {
       stored: () => d1.prepare('SELECT COUNT(*) AS count FROM charges').first(),
     })
   })
+
+  it.each(['', '   '])('stores a blank note %j as null', async (note) => {
+    const tenant = await createTenant()
+
+    const res = await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 7500,
+        chargedOn: '2026-01-05',
+        note,
+      },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ note: null })
+  })
 })
 
 describe('PATCH /api/charges/:id', () => {
@@ -175,6 +192,60 @@ describe('PATCH /api/charges/:id', () => {
           .prepare('SELECT cancelled FROM charges WHERE id = ?')
           .bind(charge.id)
           .first(),
+    })
+  })
+
+  it.each(['', '   ', null])('clears the note when given %j', async (note) => {
+    const tenant = await createTenant()
+
+    const created = await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 7500,
+        chargedOn: '2026-01-05',
+        note: 'Old',
+      },
+    })
+    const charge = await created.json()
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { note },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...charge, note: null })
+  })
+
+  it('trims the note and keeps it when omitted', async () => {
+    const tenant = await createTenant()
+
+    const created = await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 7500,
+        chargedOn: '2026-01-05',
+      },
+    })
+    const charge = await created.json()
+    const param = { id: charge.id }
+
+    const updated = await api.charges[':id'].$patch({
+      param,
+      json: { note: '  New  ' },
+    })
+    expect(await updated.json()).toEqual({ ...charge, note: 'New' })
+
+    const res = await api.charges[':id'].$patch({
+      param,
+      json: { amountCents: 8000 },
+    })
+    expect(await res.json()).toEqual({
+      ...charge,
+      note: 'New',
+      amountCents: 8000,
     })
   })
 })
