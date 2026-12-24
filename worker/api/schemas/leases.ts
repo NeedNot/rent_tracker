@@ -7,10 +7,13 @@ const lastDayAfterFirstDay = (data: {
   lastDay?: string | null
 }) => !data.firstDay || !data.lastDay || data.lastDay >= data.firstDay
 
-// an early typo like 0026-01-01 would make the ledger walk ~24,000 months
+// works for dates and months; catches year typos like 0026-01-01
+export const from2000 = (value: string) => value >= '2000'
+
+// an early typo would make the ledger walk ~24,000 months
 const firstDaySchema = z.iso
   .date()
-  .refine((d) => d >= '2000-01-01', 'firstDay must be in 2000 or later')
+  .refine(from2000, 'firstDay must be in 2000 or later')
 
 const lastDayMessage = {
   message: 'lastDay must be on or after firstDay',
