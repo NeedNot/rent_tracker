@@ -2,6 +2,7 @@ import type { ValidationTargets } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { zValidator as zv } from '@hono/zod-validator'
 import * as z from 'zod'
+import { ValidationError } from './errors.ts'
 
 // Same media types Hono parses as JSON. For anything else it validates {}.
 const jsonMediaType = /^application\/([\w.-]+\+)?json$/i
@@ -23,9 +24,6 @@ export const zValidator = <
       })
     }
     if (!result.success) {
-      throw new HTTPException(400, {
-        message: 'Invalid request',
-        cause: z.treeifyError(result.error),
-      })
+      throw new ValidationError(z.treeifyError(result.error))
     }
   })
