@@ -115,6 +115,17 @@ describe('POST /api/tenants', () => {
 
     expect(res.status).toBe(400)
   })
+
+  it.each(['', '   '])('stores blank notes %j as null', async (notes) => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', notes },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ notes: null })
+  })
 })
 
 describe('GET /api/tenants', () => {
@@ -460,6 +471,48 @@ describe('PATCH /api/tenants/:id', () => {
           .bind(tenant.id)
           .first(),
     })
+  })
+
+  it.each(['', '   ', null])(
+    'clears the notes when given %j',
+    async (notes) => {
+      const group = await createGroup()
+
+      const created = await api.tenants.$post({
+        json: { groupId: group.id, name: 'Ann', notes: 'Old' },
+      })
+      const tenant = await created.json()
+
+      const res = await api.tenants[':id'].$patch({
+        param: { id: tenant.id },
+        json: { notes },
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ ...tenant, notes: null })
+    },
+  )
+
+  it('trims the notes and keeps them when omitted', async () => {
+    const group = await createGroup()
+
+    const created = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann' },
+    })
+    const tenant = await created.json()
+    const param = { id: tenant.id }
+
+    const updated = await api.tenants[':id'].$patch({
+      param,
+      json: { notes: '  New  ' },
+    })
+    expect(await updated.json()).toEqual({ ...tenant, notes: 'New' })
+
+    const res = await api.tenants[':id'].$patch({
+      param,
+      json: { name: 'Bea' },
+    })
+    expect(await res.json()).toEqual({ ...tenant, notes: 'New', name: 'Bea' })
   })
 })
 

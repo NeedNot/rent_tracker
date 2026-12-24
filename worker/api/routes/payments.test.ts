@@ -35,6 +35,23 @@ describe('POST /api/payments', () => {
 
     expect(payment.status).toBe('active')
   })
+
+  it.each(['', '   '])('stores a blank note %j as null', async (note) => {
+    const tenant = await createTenant()
+
+    const res = await api.payments.$post({
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+        note,
+      },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ note: null })
+  })
 })
 
 describe('PATCH /api/payments/:id', () => {
@@ -83,6 +100,60 @@ describe('PATCH /api/payments/:id', () => {
           .prepare('SELECT status FROM payments WHERE id = ?')
           .bind(payment.id)
           .first(),
+    })
+  })
+
+  it.each(['', '   ', null])('clears the note when given %j', async (note) => {
+    const tenant = await createTenant()
+
+    const created = await api.payments.$post({
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+        note: 'Old',
+      },
+    })
+    const payment = await created.json()
+
+    const res = await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: { note },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...payment, note: null })
+  })
+
+  it('trims the note and keeps it when omitted', async () => {
+    const tenant = await createTenant()
+
+    const created = await api.payments.$post({
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+      },
+    })
+    const payment = await created.json()
+    const param = { id: payment.id }
+
+    const updated = await api.payments[':id'].$patch({
+      param,
+      json: { note: '  New  ' },
+    })
+    expect(await updated.json()).toEqual({ ...payment, note: 'New' })
+
+    const res = await api.payments[':id'].$patch({
+      param,
+      json: { amountCents: 60000 },
+    })
+    expect(await res.json()).toEqual({
+      ...payment,
+      note: 'New',
+      amountCents: 60000,
     })
   })
 })
