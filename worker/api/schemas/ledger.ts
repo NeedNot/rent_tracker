@@ -7,10 +7,10 @@ import { chargeTypes } from '../../db/schema.ts'
 export const ledgerSchema = z.object({
   type: z.enum(['rent', 'payment', ...chargeTypes]),
   id: z.string().nullable(),
-  month: z.string().optional(),
+  month: z.string(),
   date: z.iso.date(),
   amountCents: z.int(),
-  balanceAfterCents: z.int().nullable(),
+  balanceAfterCents: z.int(),
   status: z.enum(['active', 'cancelled', 'bounced']),
   method: paymentMethodSchema.nullable(),
   note: z.string().nullable(),
