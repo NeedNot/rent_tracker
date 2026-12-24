@@ -1,0 +1,535 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "3e268eb6-0c7b-481b-afed-1074e7cd4755",
+  "prevId": "63a0e231-e4f4-42df-af18-15e0ba95136a",
+  "tables": {
+    "charges": {
+      "name": "charges",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenantId": {
+          "name": "tenantId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amountCents": {
+          "name": "amountCents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "chargedOn": {
+          "name": "chargedOn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "forMonth": {
+          "name": "forMonth",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cancelled": {
+          "name": "cancelled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "charges_tenant_id_charged_on_idx": {
+          "name": "charges_tenant_id_charged_on_idx",
+          "columns": [
+            "tenantId",
+            "chargedOn"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "charges_tenantId_tenants_id_fk": {
+          "name": "charges_tenantId_tenants_id_fk",
+          "tableFrom": "charges",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenantId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "charges_amount_cents_check": {
+          "name": "charges_amount_cents_check",
+          "value": "typeof(\"charges\".\"amountCents\") = 'integer' AND \"charges\".\"amountCents\" > 0"
+        },
+        "charges_charged_on_check": {
+          "name": "charges_charged_on_check",
+          "value": "\"charges\".\"chargedOn\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(\"charges\".\"chargedOn\") IS \"charges\".\"chargedOn\""
+        },
+        "charges_type_check": {
+          "name": "charges_type_check",
+          "value": "\"charges\".\"type\" IN ('charge', 'lateFee')"
+        },
+        "charges_for_month_check": {
+          "name": "charges_for_month_check",
+          "value": "CASE WHEN \"charges\".\"type\" = 'lateFee' THEN \"charges\".\"forMonth\" IS NOT NULL AND \"charges\".\"forMonth\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND date(\"charges\".\"forMonth\" || '-01') IS \"charges\".\"forMonth\" || '-01' ELSE \"charges\".\"forMonth\" IS NULL END"
+        },
+        "charges_cancelled_check": {
+          "name": "charges_cancelled_check",
+          "value": "\"charges\".\"cancelled\" IN (0, 1)"
+        }
+      }
+    },
+    "groups": {
+      "name": "groups",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ownerId": {
+          "name": "ownerId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "settings": {
+          "name": "settings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "defaultRules": {
+          "name": "defaultRules",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "groups_owner_id_idx": {
+          "name": "groups_owner_id_idx",
+          "columns": [
+            "ownerId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "groups_settings_check": {
+          "name": "groups_settings_check",
+          "value": "json_valid(\"groups\".\"settings\") AND json_type(\"groups\".\"settings\") = 'object' AND json_type(\"groups\".\"settings\", '$.timeZone') IS 'text'"
+        },
+        "groups_default_rules_check": {
+          "name": "groups_default_rules_check",
+          "value": "json_valid(\"groups\".\"defaultRules\") AND json_type(\"groups\".\"defaultRules\") = 'object'"
+        }
+      }
+    },
+    "leases": {
+      "name": "leases",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenantId": {
+          "name": "tenantId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rentCents": {
+          "name": "rentCents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dueDay": {
+          "name": "dueDay",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "firstDay": {
+          "name": "firstDay",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lastDay": {
+          "name": "lastDay",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closedByLeaseId": {
+          "name": "closedByLeaseId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "leases_closed_by_lease_id_idx": {
+          "name": "leases_closed_by_lease_id_idx",
+          "columns": [
+            "closedByLeaseId"
+          ],
+          "isUnique": false
+        },
+        "leases_tenant_id_first_day_idx": {
+          "name": "leases_tenant_id_first_day_idx",
+          "columns": [
+            "tenantId",
+            "firstDay"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "leases_tenantId_tenants_id_fk": {
+          "name": "leases_tenantId_tenants_id_fk",
+          "tableFrom": "leases",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenantId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "leases_rent_cents_check": {
+          "name": "leases_rent_cents_check",
+          "value": "typeof(\"leases\".\"rentCents\") = 'integer' AND \"leases\".\"rentCents\" >= 0"
+        },
+        "leases_due_day_check": {
+          "name": "leases_due_day_check",
+          "value": "typeof(\"leases\".\"dueDay\") = 'integer' AND \"leases\".\"dueDay\" BETWEEN 1 AND 31"
+        },
+        "leases_first_day_check": {
+          "name": "leases_first_day_check",
+          "value": "\"leases\".\"firstDay\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(\"leases\".\"firstDay\") IS \"leases\".\"firstDay\" AND \"leases\".\"firstDay\" >= '2000-01-01'"
+        },
+        "leases_last_day_check": {
+          "name": "leases_last_day_check",
+          "value": "\"leases\".\"lastDay\" IS NULL OR (\"leases\".\"lastDay\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(\"leases\".\"lastDay\") IS \"leases\".\"lastDay\" AND \"leases\".\"lastDay\" >= \"leases\".\"firstDay\")"
+        },
+        "leases_closed_by_lease_id_check": {
+          "name": "leases_closed_by_lease_id_check",
+          "value": "\"leases\".\"closedByLeaseId\" IS NULL OR (\"leases\".\"lastDay\" IS NOT NULL AND \"leases\".\"closedByLeaseId\" <> \"leases\".\"id\")"
+        }
+      }
+    },
+    "payments": {
+      "name": "payments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tenantId": {
+          "name": "tenantId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amountCents": {
+          "name": "amountCents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "paidOn": {
+          "name": "paidOn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "payments_tenant_id_paid_on_idx": {
+          "name": "payments_tenant_id_paid_on_idx",
+          "columns": [
+            "tenantId",
+            "paidOn"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "payments_tenantId_tenants_id_fk": {
+          "name": "payments_tenantId_tenants_id_fk",
+          "tableFrom": "payments",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenantId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "payments_amount_cents_check": {
+          "name": "payments_amount_cents_check",
+          "value": "typeof(\"payments\".\"amountCents\") = 'integer' AND \"payments\".\"amountCents\" > 0"
+        },
+        "payments_paid_on_check": {
+          "name": "payments_paid_on_check",
+          "value": "\"payments\".\"paidOn\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND date(\"payments\".\"paidOn\") IS \"payments\".\"paidOn\""
+        },
+        "payments_method_check": {
+          "name": "payments_method_check",
+          "value": "\"payments\".\"method\" IN ('zelle', 'check', 'cash', 'bankTransfer', 'other')"
+        },
+        "payments_status_check": {
+          "name": "payments_status_check",
+          "value": "\"payments\".\"status\" IN ('active', 'cancelled', 'bounced')"
+        }
+      }
+    },
+    "tenants": {
+      "name": "tenants",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "contact": {
+          "name": "contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rules": {
+          "name": "rules",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "depositCents": {
+          "name": "depositCents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "tenants_group_id_idx": {
+          "name": "tenants_group_id_idx",
+          "columns": [
+            "groupId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "tenants_groupId_groups_id_fk": {
+          "name": "tenants_groupId_groups_id_fk",
+          "tableFrom": "tenants",
+          "tableTo": "groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "tenants_contact_check": {
+          "name": "tenants_contact_check",
+          "value": "\"tenants\".\"contact\" IS NULL OR (json_valid(\"tenants\".\"contact\") AND json_type(\"tenants\".\"contact\") = 'object')"
+        },
+        "tenants_rules_check": {
+          "name": "tenants_rules_check",
+          "value": "json_valid(\"tenants\".\"rules\") AND json_type(\"tenants\".\"rules\") = 'object'"
+        },
+        "tenants_deposit_cents_check": {
+          "name": "tenants_deposit_cents_check",
+          "value": "\"tenants\".\"depositCents\" IS NULL OR (typeof(\"tenants\".\"depositCents\") = 'integer' AND \"tenants\".\"depositCents\" >= 0)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
