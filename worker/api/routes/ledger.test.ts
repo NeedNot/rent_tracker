@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
 import { defaultRules } from '../../test/fixtures.ts'
@@ -74,6 +74,35 @@ describe('GET /api/ledger', () => {
       balanceCents: 5000,
       lateFeesOwedCents: 5000,
     })
+  })
+
+  // Intl accepts PST but Temporal does not
+  it.each([
+    ['UTC', ['2030-01-01', '2030-02-01']],
+    ['PST', ['2030-01-01']],
+  ])("counts rent due by today's date in %s", async (timeZone, dates) => {
+    const group = await api.groups.$post({
+      json: { name: 'Maple St', settings: { timeZone }, defaultRules },
+    })
+    const tenant = await api.tenants.$post({
+      json: { groupId: (await group.json()).id, name: 'Ann' },
+    })
+    const tenantId = (await tenant.json()).id
+    await api.leases.$post({
+      json: { tenantId, rentCents: 100000, dueDay: 1, firstDay: '2030-01-01' },
+    })
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2030-02-01T02:00:00Z'),
+    })
+
+    const res = await api.ledger
+      .$get({ query: { tenantId } })
+      .finally(() => vi.useRealTimers())
+
+    expect(res.status).toBe(200)
+    const { rows } = await res.json()
+    expect(rows.map((row) => row.date)).toEqual(dates)
   })
 
   it('returns 404 for an unknown tenant', async () => {
