@@ -17,7 +17,7 @@ export const chargeSchema = schemaWithIds({
     .refine(from2000, 'chargedOn must be in 2000 or later'),
   forMonth: z
     .string()
-    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Expected YYYY-MM')
     .refine(from2000, 'forMonth must be in 2000 or later')
     .nullable(),
   note: noteSchema(256),
@@ -28,7 +28,7 @@ export const chargeSchema = schemaWithIds({
 export type Charge = z.infer<typeof chargeSchema>
 
 export const forMonthMessage =
-  'forMonth is required for late fees and must be empty otherwise'
+  'forMonth is required for late fees and must be null otherwise'
 
 export const createChargeSchema = chargeSchema
   .pick({

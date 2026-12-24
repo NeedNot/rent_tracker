@@ -5,6 +5,7 @@ import {
   updateGroupSchema,
 } from '../schemas/groups.ts'
 import type { AppEnv } from '../type.ts'
+import { notFound } from '../lib/errors.ts'
 import { zValidator } from '../lib/validator.ts'
 import { isForeignKeyError } from '../../db/errors.ts'
 import { HTTPException } from 'hono/http-exception'
@@ -48,8 +49,7 @@ const app = new Hono<AppEnv>()
       .from(groups)
       .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Group with that id not found' })
+    if (!result) throw notFound('Group')
     return c.json(result)
   })
   // update group by id
@@ -67,10 +67,7 @@ const app = new Hono<AppEnv>()
         .where(and(eq(groups.id, id), eq(groups.ownerId, userId)))
         .returning(groupsPublic)
 
-      if (!result)
-        throw new HTTPException(404, {
-          message: 'Group with that id not found',
-        })
+      if (!result) throw notFound('Group')
       return c.json(result)
     },
   )
@@ -90,8 +87,7 @@ const app = new Hono<AppEnv>()
         throw err
       })
 
-    if (!result)
-      throw new HTTPException(404, { message: 'Group with that id not found' })
+    if (!result) throw notFound('Group')
     return c.body(null, 204)
   })
 
