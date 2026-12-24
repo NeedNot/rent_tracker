@@ -550,6 +550,9 @@ describe('PATCH /api/leases/:id', () => {
     })
 
     expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({
+      error: { message: 'firstDay must be on or before lastDay' },
+    })
   })
 
   it('returns 404 for an unknown id', async () => {

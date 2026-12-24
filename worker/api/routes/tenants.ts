@@ -162,7 +162,7 @@ const app = new Hono<AppEnv>()
       .catch((err) => {
         if (isForeignKeyError(err))
           throw new HTTPException(409, {
-            message: 'Tenant still has leases or payments',
+            message: 'Tenant still has leases, payments or charges',
           })
         throw err
       })

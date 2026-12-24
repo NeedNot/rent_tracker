@@ -57,7 +57,7 @@ const isCalendarDate = (column: SQLiteColumn) =>
 export const tenants = sqliteTable(
   'tenants',
   {
-    id: text().primaryKey().$defaultFn(prefixedId('ten')),
+    id: text().primaryKey(),
     groupId: text()
       .notNull()
       .references(() => groups.id, { onDelete: 'restrict' }),
@@ -85,11 +85,12 @@ export const tenantsPublic = {
   createdAt: tenants.createdAt,
 }
 
-// overlap is blocked by the leases_no_overlap triggers in migrations/0000
+// overlap is blocked by the leases_no_overlap triggers, last created in migrations/0002;
+// drizzle does not know about them, so copy them into any migration that rebuilds leases
 export const leases = sqliteTable(
   'leases',
   {
-    id: text().primaryKey().$defaultFn(prefixedId('lse')),
+    id: text().primaryKey(),
     tenantId: text()
       .notNull()
       .references(() => tenants.id, { onDelete: 'restrict' }),
@@ -97,7 +98,8 @@ export const leases = sqliteTable(
     dueDay: integer().notNull(),
     firstDay: text().notNull(),
     lastDay: text(),
-    // the lease whose creation set this lastDay; no FK so a delete can reopen this lease after the closer is gone
+    // the next lease, when this lease ends automatically the day before it; null when lastDay was set by hand or the lease is open-ended;
+    // no FK so a delete can reopen this lease after the closer is gone
     closedByLeaseId: text(),
     createdAt: text().notNull().default(nowIso),
   },
@@ -143,7 +145,7 @@ export type PaymentStatus = (typeof paymentStatuses)[number]
 export const payments = sqliteTable(
   'payments',
   {
-    id: text().primaryKey().$defaultFn(prefixedId('pay')),
+    id: text().primaryKey(),
     tenantId: text()
       .notNull()
       .references(() => tenants.id, { onDelete: 'restrict' }),
@@ -188,7 +190,7 @@ export type ChargeType = (typeof chargeTypes)[number]
 export const charges = sqliteTable(
   'charges',
   {
-    id: text().primaryKey().$defaultFn(prefixedId('chg')),
+    id: text().primaryKey(),
     tenantId: text()
       .notNull()
       .references(() => tenants.id, { onDelete: 'restrict' }),
