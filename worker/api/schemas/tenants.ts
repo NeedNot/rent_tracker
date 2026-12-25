@@ -12,7 +12,7 @@ const contactField = z
 
 // blank fields are dropped and a contact with no fields is stored as null
 export const tenantContactSchema = z
-  .object({
+  .strictObject({
     name: contactField,
     email: contactField,
     phone: contactField,

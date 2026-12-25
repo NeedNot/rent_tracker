@@ -90,6 +90,21 @@ describe('POST /api/tenants', () => {
     expect(await res.json()).toMatchObject({ contact: null })
   })
 
+  it('rejects an unknown contact key', async () => {
+    const group = await createGroup()
+
+    const res = await api.tenants.$post({
+      json: {
+        groupId: group.id,
+        name: 'Ann',
+        // @ts-expect-error misspelled key
+        contact: { emial: 'ann@example.com' },
+      },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it('returns 404 for an unknown group', async () => {
     const res = await api.tenants.$post({
       json: { groupId: 'grp_000000000000', name: 'Ann' },
@@ -408,6 +423,25 @@ describe('PATCH /api/tenants/:id', () => {
 
     expect(await res.json()).toEqual({ ...tenant, contact: null })
     expect(await cleared.json()).toEqual({ ...tenant, contact: null })
+  })
+
+  it('rejects an unknown contact key and keeps the contact', async () => {
+    const group = await createGroup()
+    const contact = { email: 'a@b.c' }
+    const created = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', contact },
+    })
+    const tenant = await created.json()
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      // @ts-expect-error misspelled key
+      json: { contact: { emial: 'new@b.c' } },
+    })
+
+    expect(res.status).toBe(400)
+    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    expect(await after.json()).toMatchObject({ contact })
   })
 
   it('updates the deposit', async () => {
