@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
+import type { TenantRules } from '../../db/schema.ts'
+import { today } from '../../utils/today.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
 import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
 
-const createGroup = async () => {
+const createGroup = async (timeZone = 'UTC') => {
   const res = await api.groups.$post({
-    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
+    json: { name: 'Maple St', settings: { timeZone }, defaultRules },
   })
   return res.json()
 }
@@ -92,5 +94,169 @@ describe('GET /api/ledger', () => {
       groupId: tenant.groupId,
       call: () => api.ledger.$get({ query: { tenantId: tenant.id } }),
     })
+  })
+})
+
+const createTenantIn = async (groupId: string, rules?: TenantRules) => {
+  const res = await api.tenants.$post({ json: { groupId, name: 'Ann', rules } })
+  return res.json()
+}
+
+const january = { firstDay: '2026-01-01', lastDay: '2026-01-31' }
+
+const createLease = (
+  tenantId: string,
+  rentCents: number,
+  fields: { firstDay: string; lastDay?: string; dueDay?: number } = january,
+) => api.leases.$post({ json: { tenantId, rentCents, dueDay: 1, ...fields } })
+
+const createPayment = async (
+  tenantId: string,
+  amountCents: number,
+  paidOn = '2026-01-05',
+) => {
+  const res = await api.payments.$post({
+    json: { tenantId, amountCents, paidOn, method: 'check' },
+  })
+  return res.json()
+}
+
+const createCharge = async (
+  tenantId: string,
+  amountCents: number,
+  chargedOn = '2026-01-10',
+) => {
+  const res = await api.charges.$post({
+    json: { tenantId, type: 'charge', amountCents, chargedOn },
+  })
+  return res.json()
+}
+
+const getLedger = async (tenantId: string) => {
+  const res = await api.ledger.$get({ query: { tenantId } })
+  return res.json()
+}
+
+describe('GET /api/ledger rows and rules', () => {
+  it('leaves out the rows of another tenant in the same group', async () => {
+    const group = await createGroup()
+    const ann = await createTenantIn(group.id)
+    const bo = await createTenantIn(group.id)
+    await createLease(ann.id, 100000)
+    await createPayment(ann.id, 60000)
+    await createCharge(ann.id, 7500)
+    await createLease(bo.id, 200000)
+    await createPayment(bo.id, 90000)
+    await createCharge(bo.id, 3000)
+
+    const rowsOf = async (tenantId: string) =>
+      (await getLedger(tenantId)).rows.map((r) => [r.type, r.amountCents])
+
+    expect(await rowsOf(ann.id)).toEqual([
+      ['rent', 100000],
+      ['payment', 60000],
+      ['charge', 7500],
+    ])
+    expect(await rowsOf(bo.id)).toEqual([
+      ['rent', 200000],
+      ['payment', 90000],
+      ['charge', 3000],
+    ])
+  })
+
+  it('lists bounced and cancelled entries without counting them', async () => {
+    const tenant = await createTenantIn((await createGroup()).id)
+    await createLease(tenant.id, 100000)
+    const bounced = await createPayment(tenant.id, 100000, '2026-01-05')
+    const cancelled = await createPayment(tenant.id, 40000, '2026-01-06')
+    const charge = await createCharge(tenant.id, 7500, '2026-01-07')
+    await api.payments[':id'].$patch({
+      param: { id: bounced.id },
+      json: { status: 'bounced' },
+    })
+    await api.payments[':id'].$patch({
+      param: { id: cancelled.id },
+      json: { status: 'cancelled' },
+    })
+    await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { cancelled: true },
+    })
+
+    const { rows, summary } = await getLedger(tenant.id)
+
+    expect(rows.map((r) => [r.id, r.status, r.balanceAfterCents])).toEqual([
+      [null, 'active', 100000],
+      [bounced.id, 'bounced', 100000],
+      [cancelled.id, 'cancelled', 100000],
+      [charge.id, 'cancelled', 100000],
+    ])
+    expect(summary).toEqual({
+      balanceCents: 100000,
+      rentOwedCents: 100000,
+      lateFeesOwedCents: 0,
+      otherOwedCents: 0,
+      isLate: true,
+    })
+  })
+
+  it.each([
+    ['rentFirst', { rentOwedCents: 0, otherOwedCents: 7500 }],
+    ['oldestFirst', { rentOwedCents: 7500, otherOwedCents: 0 }],
+  ] as const)(
+    "uses the tenant's %s payment order",
+    async (paymentOrder, owed) => {
+      const group = await createGroup()
+      const tenant = await createTenantIn(group.id, {
+        ...defaultRules,
+        paymentOrder,
+      })
+      await createCharge(tenant.id, 7500, '2025-12-20')
+      await createLease(tenant.id, 100000)
+      await createPayment(tenant.id, 100000)
+
+      expect((await getLedger(tenant.id)).summary).toMatchObject(owed)
+    },
+  )
+
+  it("uses the tenant's grace period", async () => {
+    const group = await createGroup()
+    const isLateWith = async (gracePeriodDays: number) => {
+      const tenant = await createTenantIn(group.id, {
+        ...defaultRules,
+        gracePeriodDays,
+      })
+      await createLease(tenant.id, 100000)
+      return (await getLedger(tenant.id)).summary.isLate
+    }
+
+    expect(await isLateWith(5)).toBe(true)
+    // about 100 years, so rent due in January 2026 stays inside it
+    expect(await isLateWith(36500)).toBe(false)
+  })
+
+  // Kiritimati (UTC+14) is 26 hours ahead of Etc/GMT+12, so its date is always later
+  it("charges rent by the date in the group's time zone", async () => {
+    const firstDay = today('Pacific/Kiritimati')
+    const rentRowsIn = async (timeZone: string) => {
+      const tenant = await createTenantIn((await createGroup(timeZone)).id)
+      await createLease(tenant.id, 100000, {
+        firstDay,
+        dueDay: Number(firstDay.slice(8)),
+      })
+      return (await getLedger(tenant.id)).rows.map((r) => r.date)
+    }
+
+    expect(await rentRowsIn('Pacific/Kiritimati')).toEqual([firstDay])
+    expect(await rentRowsIn('Etc/GMT+12')).toEqual([])
+  })
+
+  it.each([
+    ['missing', {}],
+    ['malformed', { tenantId: 'grp_000000000000' }],
+  ])('rejects a %s tenantId', async (_, query) => {
+    const res = await api.ledger.$get({ query: query as { tenantId: string } })
+
+    expect(res.status).toBe(400)
   })
 })
