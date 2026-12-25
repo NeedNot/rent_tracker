@@ -15,17 +15,71 @@ const createTenant = async () => {
   return res.json()
 }
 
-const createPayment = async (tenantId: string) => {
+const createPayment = async (tenantId: string, paidOn = '2026-01-05') => {
   const res = await api.payments.$post({
     json: {
       tenantId,
       amountCents: 50000,
-      paidOn: '2026-01-05',
+      paidOn,
       method: 'check',
     },
   })
   return res.json()
 }
+
+const invalidFields = [
+  ['a zero amount', 'amountCents', 0],
+  ['a negative amount', 'amountCents', -100],
+  ['a fractional amount', 'amountCents', 100.5],
+  ['an impossible date', 'paidOn', '2026-02-30'],
+  ['an unknown method', 'method', 'barter'],
+  ['a note over 256 characters', 'note', 'a'.repeat(257)],
+] as const
+
+describe('GET /api/payments', () => {
+  it("lists the tenant's payments, newest first", async () => {
+    const tenant = await createTenant()
+    const middle = await createPayment(tenant.id, '2026-02-05')
+    const newest = await createPayment(tenant.id, '2026-03-05')
+    const oldest = await createPayment(tenant.id, '2026-01-05')
+
+    const res = await api.payments.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([newest, middle, oldest])
+  })
+
+  it('lists payments from the same day by when they were recorded, newest first', async () => {
+    const tenant = await createTenant()
+    const payments = [
+      await createPayment(tenant.id),
+      await createPayment(tenant.id),
+      await createPayment(tenant.id),
+    ]
+    // recorded in the opposite order to their ids, so sorting by id alone fails
+    const ids = payments.map((payment) => payment.id).sort()
+    await d1.batch(
+      ids.map((id, i) =>
+        d1
+          .prepare('UPDATE payments SET createdAt = ? WHERE id = ?')
+          .bind(`2026-01-05T0${9 - i}:00:00.000Z`, id),
+      ),
+    )
+
+    const res = await api.payments.$get({ query: { tenantId: tenant.id } })
+
+    const list = await res.json()
+    expect(list.map((payment) => payment.id)).toEqual(ids)
+  })
+
+  it('returns 404 for an unknown tenant', async () => {
+    const res = await api.payments.$get({
+      query: { tenantId: 'ten_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+})
 
 describe('POST /api/payments', () => {
   it('starts the payment as active', async () => {
@@ -34,6 +88,60 @@ describe('POST /api/payments', () => {
     const payment = await createPayment(tenant.id)
 
     expect(payment.status).toBe('active')
+  })
+
+  it('stores the submitted fields', async () => {
+    const tenant = await createTenant()
+    const json = {
+      tenantId: tenant.id,
+      amountCents: 12345,
+      paidOn: '2026-02-03',
+      method: 'zelle',
+      note: 'February rent',
+    } as const
+
+    const res = await api.payments.$post({ json })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject(json)
+  })
+
+  it('stores a missing note as null', async () => {
+    const tenant = await createTenant()
+
+    const payment = await createPayment(tenant.id)
+
+    expect(payment.note).toBeNull()
+  })
+
+  it.each(invalidFields)('rejects %s', async (_, field, value) => {
+    const tenant = await createTenant()
+
+    const res = await api.payments.$post({
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+        [field]: value,
+      },
+    })
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toHaveProperty(`error.issues.properties.${field}`)
+  })
+
+  it('returns 404 for an unknown tenant', async () => {
+    const res = await api.payments.$post({
+      json: {
+        tenantId: 'ten_000000000000',
+        amountCents: 50000,
+        paidOn: '2026-01-05',
+        method: 'check',
+      },
+    })
+
+    expect(res.status).toBe(404)
   })
 
   it.each([
@@ -89,6 +197,79 @@ describe('PATCH /api/payments/:id', () => {
     expect(res.status).toBe(status)
   })
 
+  it.each(['cancelled', 'bounced'] as const)(
+    'restores a %s payment',
+    async (status) => {
+      const tenant = await createTenant()
+      const payment = await createPayment(tenant.id)
+      await api.payments[':id'].$patch({
+        param: { id: payment.id },
+        json: { status },
+      })
+
+      const res = await api.payments[':id'].$patch({
+        param: { id: payment.id },
+        json: { status: 'active' },
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual(payment)
+    },
+  )
+
+  it('updates the amount, date, method and note', async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+    const updates = {
+      amountCents: 60000,
+      paidOn: '2026-01-09',
+      method: 'cash',
+      note: 'Paid in person',
+    } as const
+
+    const res = await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: updates,
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...payment, ...updates })
+  })
+
+  it.each(invalidFields)('rejects %s', async (_, field, value) => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+
+    const res = await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: { [field]: value },
+    })
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toHaveProperty(`error.issues.properties.${field}`)
+  })
+
+  it('rejects an empty update', async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+
+    const res = await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: {},
+    })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 404 for an unknown payment', async () => {
+    const res = await api.payments[':id'].$patch({
+      param: { id: 'pay_000000000000' },
+      json: { status: 'cancelled' },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
   it('rejects an unknown status', async () => {
     const tenant = await createTenant()
     const payment = await createPayment(tenant.id)
@@ -119,5 +300,26 @@ describe('PATCH /api/payments/:id', () => {
           .bind(payment.id)
           .first(),
     })
+  })
+})
+
+describe('DELETE /api/payments/:id', () => {
+  it('deletes the payment', async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+
+    const res = await api.payments[':id'].$delete({ param: { id: payment.id } })
+
+    expect(res.status).toBe(204)
+    const list = await api.payments.$get({ query: { tenantId: tenant.id } })
+    expect(await list.json()).toEqual([])
+  })
+
+  it('returns 404 for an unknown payment', async () => {
+    const res = await api.payments[':id'].$delete({
+      param: { id: 'pay_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
   })
 })
