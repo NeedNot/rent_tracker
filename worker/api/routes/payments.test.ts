@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -24,8 +25,33 @@ const createPayment = async (tenantId: string) => {
       method: 'check',
     },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
+
+describe('GET /api/payments', () => {
+  it("leaves out another tenant's payments", async () => {
+    const tenant = await createTenant()
+    const other = await createSecondTenant(api, tenant.groupId)
+    const payment = await createPayment(tenant.id)
+    await createPayment(other.id)
+
+    const res = await api.payments.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([payment])
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant()
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.payments.$get({ query: { tenantId: tenant.id } }),
+    })
+  })
+})
 
 describe('POST /api/payments', () => {
   it('starts the payment as active', async () => {
@@ -53,6 +79,26 @@ describe('POST /api/payments', () => {
     })
 
     expect(res.status).toBe(status)
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant()
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.payments.$post({
+          json: {
+            tenantId: tenant.id,
+            amountCents: 100,
+            paidOn: '2026-01-05',
+            method: 'cash',
+          },
+        }),
+      stored: () =>
+        d1.prepare('SELECT COUNT(*) AS count FROM payments').first(),
+    })
   })
 })
 
@@ -89,6 +135,20 @@ describe('PATCH /api/payments/:id', () => {
     expect(res.status).toBe(status)
   })
 
+  it("leaves the tenant's other payments alone", async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+    const other = await createPayment(tenant.id)
+
+    await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: { status: 'bounced' },
+    })
+
+    const list = await api.payments.$get({ query: { tenantId: tenant.id } })
+    expect(await list.json()).toContainEqual(other)
+  })
+
   it('rejects an unknown status', async () => {
     const tenant = await createTenant()
     const payment = await createPayment(tenant.id)
@@ -116,6 +176,36 @@ describe('PATCH /api/payments/:id', () => {
       stored: () =>
         d1
           .prepare('SELECT status FROM payments WHERE id = ?')
+          .bind(payment.id)
+          .first(),
+    })
+  })
+})
+
+describe('DELETE /api/payments/:id', () => {
+  it('deletes only that payment', async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+    const other = await createPayment(tenant.id)
+
+    const res = await api.payments[':id'].$delete({ param: { id: payment.id } })
+
+    expect(res.status).toBe(204)
+    const list = await api.payments.$get({ query: { tenantId: tenant.id } })
+    expect(await list.json()).toEqual([other])
+  })
+
+  it("returns 404 for a payment in another user's group", async () => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.payments[':id'].$delete({ param: { id: payment.id } }),
+      stored: () =>
+        d1
+          .prepare('SELECT id FROM payments WHERE id = ?')
           .bind(payment.id)
           .first(),
     })

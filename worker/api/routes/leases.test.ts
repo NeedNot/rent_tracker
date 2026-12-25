@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -125,6 +126,33 @@ describe('POST /api/leases', () => {
         { id: newest.id, lastDay: '2026-12-31' },
       ]),
     )
+  })
+
+  it("leaves another tenant's open lease alone", async () => {
+    const tenant = await createTenant()
+    const other = await createSecondTenant(api, tenant.groupId)
+    await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const otherLease = await createLease(other.id, { firstDay: '2026-01-01' })
+
+    await createLease(tenant.id, { firstDay: '2027-01-01' })
+
+    expect(await storedLease(otherLease.id)).toEqual({
+      lastDay: null,
+      closedByLeaseId: null,
+    })
+  })
+
+  it("does not end a lease at another tenant's next lease", async () => {
+    const tenant = await createTenant()
+    const other = await createSecondTenant(api, tenant.groupId)
+    await createLease(other.id, { firstDay: '2027-01-01' })
+
+    const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
+
+    expect(await storedLease(lease.id)).toEqual({
+      lastDay: null,
+      closedByLeaseId: null,
+    })
   })
 
   it('returns 409 and keeps the end of a newest lease that ends after the new lease starts', async () => {
@@ -362,6 +390,7 @@ const createLease = async (
   days: { firstDay: string; lastDay?: string },
 ) => {
   const res = await api.leases.$post({ json: { tenantId, ...terms, ...days } })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -575,6 +604,22 @@ describe('PATCH /api/leases/:id', () => {
       stored: () => storedLease(lease.id),
     })
   })
+
+  it("does not move the end of a closed lease in another user's group", async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.leases[':id'].$patch({
+          param: { id: second.id },
+          json: { firstDay: '2026-06-01' },
+        }),
+      stored: () => storedLease(first.id),
+    })
+  })
 })
 
 describe('DELETE /api/leases/:id', () => {
@@ -599,6 +644,20 @@ describe('DELETE /api/leases/:id', () => {
       lastDay: null,
       closedByLeaseId: null,
     })
+  })
+
+  it("ignores another tenant's leases when it reopens a lease", async () => {
+    const tenant = await createTenant()
+    const other = await createSecondTenant(api, tenant.groupId)
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
+    const otherLease = await createLease(other.id, { firstDay: '2027-01-01' })
+
+    await api.leases[':id'].$delete({ param: { id: second.id } })
+
+    const open = { lastDay: null, closedByLeaseId: null }
+    expect(await storedLease(first.id)).toEqual(open)
+    expect(await storedLease(otherLease.id)).toEqual(open)
   })
 
   it('reopens a lease that was ended at the deleted next lease', async () => {
