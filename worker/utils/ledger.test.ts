@@ -58,11 +58,16 @@ const charge = (
     ...fields,
   }) as Charge
 
-const ledgerOn = (today: string, payments: Payment[], charges: Charge[] = []) =>
+const ledgerOn = (
+  today: string,
+  payments: Payment[],
+  charges: Charge[] = [],
+  overrides: { rules?: Partial<TenantRules>; leases?: Lease[] } = {},
+) =>
   computeLedger({
     today: Temporal.PlainDate.from(today),
-    rules,
-    leases: [lease],
+    rules: { ...rules, ...overrides.rules },
+    leases: overrides.leases ?? [lease],
     payments,
     charges,
   })
@@ -234,5 +239,110 @@ describe('applyPayment', () => {
 
   it('drops every charge when the payment covers them all', () => {
     expect(applyPayment(open, 200000, 'oldestFirst')).toEqual([])
+  })
+})
+
+describe('computeLedger with tenant rules', () => {
+  it.each([
+    ['rentFirst', { rentOwedCents: 0, lateFeesOwedCents: 5000 }],
+    ['oldestFirst', { rentOwedCents: 5000, lateFeesOwedCents: 0 }],
+  ] as const)('pays open charges in %s order', (paymentOrder, owed) => {
+    const { summary } = ledgerOn(
+      '2027-02-02',
+      [payment('2027-01-03', 100000), payment('2027-02-02', 100000)],
+      [charge('2027-01-10', 5000, { type: 'lateFee', forMonth: '2027-01' })],
+      { rules: { paymentOrder } },
+    )
+
+    expect(summary).toMatchObject({ balanceCents: 5000, ...owed })
+  })
+
+  // which of the two rentFirst should pay first is undecided; this records what it does today
+  it.each([
+    ['rentFirst', { lateFeesOwedCents: 0, otherOwedCents: 7500 }],
+    ['oldestFirst', { lateFeesOwedCents: 5000, otherOwedCents: 2500 }],
+  ] as const)(
+    'splits money left after rent between a charge and a newer late fee in %s order',
+    (paymentOrder, owed) => {
+      const { summary } = ledgerOn(
+        '2027-01-15',
+        [payment('2027-01-10', 105000)],
+        [
+          charge('2027-01-05', 7500),
+          charge('2027-01-07', 5000, { type: 'lateFee', forMonth: '2027-01' }),
+        ],
+        { rules: { paymentOrder } },
+      )
+
+      expect(summary).toMatchObject({ rentOwedCents: 0, ...owed })
+    },
+  )
+
+  it("uses the tenant's grace period", () => {
+    const isLateOn = (today: string) =>
+      ledgerOn(today, [], [], { rules: { gracePeriodDays: 10 } }).summary.isLate
+
+    expect(isLateOn('2027-01-11')).toBe(false)
+    expect(isLateOn('2027-01-12')).toBe(true)
+  })
+})
+
+describe('computeLedger entries', () => {
+  it('uses credit for a charge', () => {
+    const { rows, summary } = ledgerOn(
+      '2027-01-15',
+      [payment('2027-01-03', 107500)],
+      [charge('2027-01-10', 10000)],
+    )
+
+    expect(rows.map((r) => r.balanceAfterCents)).toEqual([100000, -7500, 2500])
+    expect(summary).toMatchObject({ balanceCents: 2500, otherOwedCents: 2500 })
+  })
+
+  it('is not late for unpaid late fees and charges once rent is paid', () => {
+    expect(
+      summaryOn(
+        '2027-01-31',
+        [payment('2027-01-01', 100000)],
+        [
+          charge('2027-01-07', 5000, { type: 'lateFee', forMonth: '2027-01' }),
+          charge('2027-01-08', 7500),
+        ],
+      ),
+    ).toMatchObject({
+      rentOwedCents: 0,
+      lateFeesOwedCents: 5000,
+      otherOwedCents: 7500,
+      isLate: false,
+    })
+  })
+
+  it('lists the first rent on the first due day inside the lease', () => {
+    const { rows } = ledgerOn('2027-02-15', [], [], {
+      leases: [{ ...lease, firstDay: '2027-01-10' }],
+    })
+
+    expect(rows.map((r) => r.date)).toEqual(['2027-02-01'])
+  })
+
+  it('names payments and charges by their own month and keeps their notes', () => {
+    const { rows } = ledgerOn(
+      '2027-01-15',
+      [{ ...payment('2027-01-03', 100000), note: 'Paid at the door' }],
+      [charge('2027-01-10', 7500, { note: 'Broken window' })],
+    )
+
+    expect(rows.slice(1)).toEqual([
+      expect.objectContaining({
+        type: 'payment',
+        month: '2027-01',
+        note: 'Paid at the door',
+      }),
+      expect.objectContaining({
+        type: 'charge',
+        month: '2027-01',
+        note: 'Broken window',
+      }),
+    ])
   })
 })

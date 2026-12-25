@@ -204,6 +204,59 @@ describe('PATCH /api/charges/:id', () => {
     },
   )
 
+  describe('with a note and a month set', () => {
+    const createLateFee = async () => {
+      const tenant = await createTenant()
+      const res = await api.charges.$post({
+        json: {
+          tenantId: tenant.id,
+          type: 'lateFee',
+          amountCents: 5000,
+          chargedOn: '2026-01-07',
+          forMonth: '2026-01',
+          note: 'Second notice',
+        },
+      })
+      const charge = await res.json()
+      expect(charge).toMatchObject({
+        note: 'Second notice',
+        forMonth: '2026-01',
+      })
+      return charge
+    }
+
+    it.each([
+      { note: null },
+      { amountCents: 6000 },
+      { type: 'charge' as const, forMonth: null },
+    ])('changes only the given fields for %o', async (json) => {
+      const charge = await createLateFee()
+
+      const res = await api.charges[':id'].$patch({
+        param: { id: charge.id },
+        json,
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ ...charge, ...json })
+    })
+  })
+
+  it.each(['type', 'amountCents', 'chargedOn', 'cancelled'])(
+    'rejects null for %s',
+    async (field) => {
+      const tenant = await createTenant()
+      const charge = await createCharge(tenant.id)
+
+      const res = await api.charges[':id'].$patch({
+        param: { id: charge.id },
+        json: { [field]: null },
+      })
+
+      expect(res.status).toBe(400)
+    },
+  )
+
   it("returns 404 for a charge in another user's group", async () => {
     const tenant = await createTenant()
     const charge = await createCharge(tenant.id)

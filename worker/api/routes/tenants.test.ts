@@ -456,6 +456,53 @@ describe('PATCH /api/tenants/:id', () => {
     expect(await res.json()).toEqual({ ...tenant, depositCents: 75000 })
   })
 
+  describe('with every field set', () => {
+    const fields = {
+      contact: { email: 'ann@example.com' },
+      rules: { ...defaultRules, gracePeriodDays: 3 },
+      notes: 'Has a dog',
+      depositCents: 50000,
+    }
+
+    it.each([
+      { notes: null },
+      { depositCents: null },
+      { rules: { ...defaultRules, paymentOrder: 'oldestFirst' as const } },
+      { name: 'Bea' },
+    ])('changes only the given field for %o', async (json) => {
+      const group = await createGroup()
+      const created = await api.tenants.$post({
+        json: { groupId: group.id, name: 'Ann', ...fields },
+      })
+      const tenant = await created.json()
+      expect(tenant).toMatchObject(fields)
+
+      const res = await api.tenants[':id'].$patch({
+        param: { id: tenant.id },
+        json,
+      })
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ ...tenant, ...json })
+    })
+  })
+
+  it.each([
+    ['null for name', { name: null }],
+    ['null for rules', { rules: null }],
+    ['rules with fields missing', { rules: { gracePeriodDays: 3 } }],
+  ])('rejects %s', async (_, json) => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: json as never,
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it('rejects an empty body', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)

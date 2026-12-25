@@ -101,6 +101,53 @@ describe('PATCH /api/payments/:id', () => {
     expect(res.status).toBe(400)
   })
 
+  describe('with a note and a status set', () => {
+    const createBounced = async () => {
+      const tenant = await createTenant()
+      const { id } = await createPayment(tenant.id)
+      const res = await api.payments[':id'].$patch({
+        param: { id },
+        json: { note: 'Paid at the door', status: 'bounced' },
+      })
+      const payment = await res.json()
+      expect(payment).toMatchObject({
+        note: 'Paid at the door',
+        status: 'bounced',
+      })
+      return payment
+    }
+
+    it.each([{ note: null }, { amountCents: 60000 }])(
+      'changes only the given field for %o',
+      async (json) => {
+        const payment = await createBounced()
+
+        const res = await api.payments[':id'].$patch({
+          param: { id: payment.id },
+          json,
+        })
+
+        expect(res.status).toBe(200)
+        expect(await res.json()).toEqual({ ...payment, ...json })
+      },
+    )
+  })
+
+  it.each(['amountCents', 'paidOn', 'method', 'status'])(
+    'rejects null for %s',
+    async (field) => {
+      const tenant = await createTenant()
+      const payment = await createPayment(tenant.id)
+
+      const res = await api.payments[':id'].$patch({
+        param: { id: payment.id },
+        json: { [field]: null },
+      })
+
+      expect(res.status).toBe(400)
+    },
+  )
+
   it("returns 404 for a payment in another user's group", async () => {
     const tenant = await createTenant()
     const payment = await createPayment(tenant.id)
