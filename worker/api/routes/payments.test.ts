@@ -143,6 +143,25 @@ describe('POST /api/payments', () => {
 
     expect(res.status).toBe(404)
   })
+
+  it.each([
+    ['0026-01-05', 400],
+    ['1999-12-31', 400],
+    ['2000-01-01', 201],
+  ])('answers a paidOn of %s with %i', async (paidOn, status) => {
+    const tenant = await createTenant()
+
+    const res = await api.payments.$post({
+      json: {
+        tenantId: tenant.id,
+        amountCents: 50000,
+        paidOn,
+        method: 'check',
+      },
+    })
+
+    expect(res.status).toBe(status)
+  })
 })
 
 describe('PATCH /api/payments/:id', () => {
@@ -161,6 +180,22 @@ describe('PATCH /api/payments/:id', () => {
       expect(await res.json()).toEqual({ ...payment, status })
     },
   )
+
+  it.each([
+    ['0026-01-05', 400],
+    ['1999-12-31', 400],
+    ['2000-01-01', 200],
+  ])('answers a paidOn of %s with %i', async (paidOn, status) => {
+    const tenant = await createTenant()
+    const payment = await createPayment(tenant.id)
+
+    const res = await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: { paidOn },
+    })
+
+    expect(res.status).toBe(status)
+  })
 
   it.each(['cancelled', 'bounced'] as const)(
     'restores a %s payment',

@@ -118,6 +118,31 @@ describe('POST /api/charges', () => {
     expect(res.status).toBe(400)
   })
 
+  it.each([
+    ['0026-01-05', '2026-01', 400],
+    ['1999-12-31', '2026-01', 400],
+    ['2026-01-05', '0026-01', 400],
+    ['2026-01-05', '1999-12', 400],
+    ['2000-01-01', '2000-01', 201],
+  ])(
+    'answers a late fee charged on %s for %s with %i',
+    async (chargedOn, forMonth, status) => {
+      const tenant = await createTenant()
+
+      const res = await api.charges.$post({
+        json: {
+          tenantId: tenant.id,
+          type: 'lateFee',
+          amountCents: 5000,
+          chargedOn,
+          forMonth,
+        },
+      })
+
+      expect(res.status).toBe(status)
+    },
+  )
+
   it('stores the note', async () => {
     const tenant = await createTenant()
 
@@ -336,6 +361,27 @@ describe('PATCH /api/charges/:id', () => {
 
     expect(res.status).toBe(400)
   })
+
+  it.each([
+    ['0026-01-05', '2026-01', 400],
+    ['1999-12-31', '2026-01', 400],
+    ['2026-01-05', '0026-01', 400],
+    ['2026-01-05', '1999-12', 400],
+    ['2000-01-01', '2000-01', 200],
+  ])(
+    'answers a late fee charged on %s for %s with %i',
+    async (chargedOn, forMonth, status) => {
+      const tenant = await createTenant()
+      const charge = await createCharge(tenant.id)
+
+      const res = await api.charges[':id'].$patch({
+        param: { id: charge.id },
+        json: { type: 'lateFee', chargedOn, forMonth },
+      })
+
+      expect(res.status).toBe(status)
+    },
+  )
 
   it("returns 404 for a charge in another user's group", async () => {
     const tenant = await createTenant()

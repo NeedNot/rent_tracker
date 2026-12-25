@@ -1,6 +1,7 @@
-import z from 'zod'
+import * as z from 'zod'
 import { tenantSchema } from './tenants.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
+import { from2000 } from './leases.ts'
 import { chargeTypes } from '../../db/schema.ts'
 
 export const chargeTypeSchema = z.enum(chargeTypes)
@@ -10,10 +11,13 @@ export const chargeSchema = schemaWithIds({
   tenantId: prefixedIdSchema('ten'),
   type: chargeTypeSchema,
   amountCents: z.int().positive(),
-  chargedOn: z.iso.date(),
+  chargedOn: z.iso
+    .date()
+    .refine(from2000, 'chargedOn must be in 2000 or later'),
   forMonth: z
     .string()
     .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .refine(from2000, 'forMonth must be in 2000 or later')
     .nullable(),
   note: z.string().trim().max(256).nullable(),
   cancelled: z.boolean(),
