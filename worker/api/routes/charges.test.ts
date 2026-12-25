@@ -22,6 +22,28 @@ const createCharge = async (tenantId: string, chargedOn = '2026-01-05') => {
   return res.json()
 }
 
+const createLateFee = async (tenantId: string) => {
+  const res = await api.charges.$post({
+    json: {
+      tenantId,
+      type: 'lateFee',
+      amountCents: 5000,
+      chargedOn: '2026-01-07',
+      forMonth: '2026-01',
+    },
+  })
+  return res.json()
+}
+
+const invalidFields = [
+  ['a zero amount', 'amountCents', 0],
+  ['a negative amount', 'amountCents', -100],
+  ['a fractional amount', 'amountCents', 100.5],
+  ['an impossible date', 'chargedOn', '2026-02-30'],
+  ['an unknown type', 'type', 'deposit'],
+  ['a note over 256 characters', 'note', 'a'.repeat(257)],
+] as const
+
 describe('GET /api/charges', () => {
   it("lists the tenant's charges, newest first", async () => {
     const tenant = await createTenant()
@@ -96,6 +118,40 @@ describe('POST /api/charges', () => {
     expect(res.status).toBe(400)
   })
 
+  it('stores the note', async () => {
+    const tenant = await createTenant()
+
+    const res = await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 7500,
+        chargedOn: '2026-01-05',
+        note: 'Broken window',
+      },
+    })
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toMatchObject({ note: 'Broken window' })
+  })
+
+  it.each(invalidFields)('rejects %s', async (_, field, value) => {
+    const tenant = await createTenant()
+
+    const res = await api.charges.$post({
+      json: {
+        tenantId: tenant.id,
+        type: 'charge',
+        amountCents: 7500,
+        chargedOn: '2026-01-05',
+        [field]: value,
+      },
+    })
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toHaveProperty(`error.issues.properties.${field}`)
+  })
+
   it("returns 404 for a tenant in another user's group", async () => {
     const tenant = await createTenant()
 
@@ -128,6 +184,129 @@ describe('PATCH /api/charges/:id', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ...charge, cancelled: true })
+  })
+
+  it('restores a cancelled charge', async () => {
+    const tenant = await createTenant()
+    const charge = await createCharge(tenant.id)
+    await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { cancelled: true },
+    })
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { cancelled: false },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual(charge)
+  })
+
+  it('updates the amount, date and note', async () => {
+    const tenant = await createTenant()
+    const charge = await createCharge(tenant.id)
+    const updates = {
+      amountCents: 9000,
+      chargedOn: '2026-01-09',
+      note: 'Broken window',
+    }
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: updates,
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...charge, ...updates })
+  })
+
+  it.each(invalidFields)('rejects %s', async (_, field, value) => {
+    const tenant = await createTenant()
+    const charge = await createCharge(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { [field]: value },
+    })
+
+    expect(res.status).toBe(400)
+    expect(await res.json()).toHaveProperty(`error.issues.properties.${field}`)
+  })
+
+  it('rejects an empty update', async () => {
+    const tenant = await createTenant()
+    const charge = await createCharge(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: {},
+    })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('returns 404 for an unknown charge', async () => {
+    const res = await api.charges[':id'].$patch({
+      param: { id: 'chg_000000000000' },
+      json: { cancelled: true },
+    })
+
+    expect(res.status).toBe(404)
+  })
+
+  it('changes the month of a late fee', async () => {
+    const tenant = await createTenant()
+    const lateFee = await createLateFee(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: lateFee.id },
+      json: { forMonth: '2026-02' },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...lateFee, forMonth: '2026-02' })
+  })
+
+  it('rejects a month on an ordinary charge', async () => {
+    const tenant = await createTenant()
+    const charge = await createCharge(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { forMonth: '2026-01' },
+    })
+
+    expect(res.status).toBe(400)
+  })
+
+  it('turns a late fee into a charge when the month is cleared', async () => {
+    const tenant = await createTenant()
+    const lateFee = await createLateFee(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: lateFee.id },
+      json: { type: 'charge', forMonth: null },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({
+      ...lateFee,
+      type: 'charge',
+      forMonth: null,
+    })
+  })
+
+  it('rejects turning a late fee into a charge that keeps its month', async () => {
+    const tenant = await createTenant()
+    const lateFee = await createLateFee(tenant.id)
+
+    const res = await api.charges[':id'].$patch({
+      param: { id: lateFee.id },
+      json: { type: 'charge' },
+    })
+
+    expect(res.status).toBe(400)
   })
 
   it('turns a charge into a late fee when given a month', async () => {
@@ -189,6 +368,14 @@ describe('DELETE /api/charges/:id', () => {
     expect(res.status).toBe(204)
     const list = await api.charges.$get({ query: { tenantId: tenant.id } })
     expect(await list.json()).toEqual([])
+  })
+
+  it('returns 404 for an unknown charge', async () => {
+    const res = await api.charges[':id'].$delete({
+      param: { id: 'chg_000000000000' },
+    })
+
+    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a charge in another user's group", async () => {
