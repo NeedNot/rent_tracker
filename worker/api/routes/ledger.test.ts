@@ -3,6 +3,7 @@ import { setupApi } from '../../test/client.ts'
 import type { TenantRules } from '../../db/schema.ts'
 import { today } from '../../utils/today.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { createTenant, defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -11,6 +12,7 @@ const createGroup = async (timeZone = 'UTC') => {
   const res = await api.groups.$post({
     json: { name: 'Maple St', settings: { timeZone }, defaultRules },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -98,6 +100,53 @@ describe('GET /api/ledger', () => {
     const { today, rows } = await res.json()
     expect(today).toBe(date)
     expect(rows.map((row) => row.date)).toEqual(dates)
+  })
+
+  it("leaves out another tenant's rent, payments and charges", async () => {
+    const tenant = await createTenant(api)
+    const other = await createSecondTenant(api, tenant.groupId)
+    const addEntries = async (tenantId: string) => {
+      const added = [
+        await api.leases.$post({
+          json: {
+            tenantId,
+            rentCents: 100000,
+            dueDay: 1,
+            firstDay: '2026-01-01',
+            lastDay: '2026-01-31',
+          },
+        }),
+        await api.payments.$post({
+          json: {
+            tenantId,
+            amountCents: 40000,
+            paidOn: '2026-01-05',
+            method: 'check',
+          },
+        }),
+        await api.charges.$post({
+          json: {
+            tenantId,
+            type: 'charge',
+            amountCents: 7500,
+            chargedOn: '2026-01-07',
+          },
+        }),
+      ]
+      expect(added.map((res) => res.status)).toEqual([201, 201, 201])
+    }
+    await addEntries(tenant.id)
+    await addEntries(other.id)
+
+    const res = await api.ledger.$get({ query: { tenantId: tenant.id } })
+
+    const ledger = await res.json()
+    expect(ledger.rows.map((row) => row.type).sort()).toEqual([
+      'charge',
+      'payment',
+      'rent',
+    ])
+    expect(ledger.summary.balanceCents).toBe(67500)
   })
 
   it('returns 404 for an unknown tenant', async () => {
