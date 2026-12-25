@@ -9,10 +9,20 @@ export async function expectOtherOwner(opts: {
   listOmits?: string
   stored?: () => Promise<unknown>
 }) {
-  await opts.d1
-    .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-    .bind(opts.groupId)
-    .run()
+  // the user keeps a group and tenant of their own, so a check that only asks "owns any" fails
+  await opts.d1.batch([
+    opts.d1
+      .prepare(
+        "INSERT INTO groups (id, ownerId, name, settings, defaultRules) SELECT 'grp_stillOwned00', ownerId, name, settings, defaultRules FROM groups WHERE id = ?",
+      )
+      .bind(opts.groupId),
+    opts.d1.prepare(
+      "INSERT INTO tenants (id, groupId, name, rules) SELECT 'ten_stillOwned00', id, 'Own', defaultRules FROM groups WHERE id = 'grp_stillOwned00'",
+    ),
+    opts.d1
+      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
+      .bind(opts.groupId),
+  ])
 
   const before = opts.stored ? await opts.stored() : undefined
   const res = await opts.call()

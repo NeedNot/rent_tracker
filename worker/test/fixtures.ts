@@ -1,3 +1,4 @@
+import { expect } from 'vitest'
 import type { TenantRules } from '../db/schema.ts'
 import type { setupApi } from './client.ts'
 
@@ -14,8 +15,10 @@ export const createTenant = async (
   const group = await api.groups.$post({
     json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
   })
+  expect(group.status).toBe(201)
   const res = await api.tenants.$post({
     json: { groupId: (await group.json()).id, name: 'Ann' },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }

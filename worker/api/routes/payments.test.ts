@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { createTenant } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -14,6 +15,7 @@ const createPayment = async (tenantId: string, paidOn = '2026-01-05') => {
       method: 'check',
     },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -62,12 +64,34 @@ describe('GET /api/payments', () => {
     expect(list.map((payment) => payment.id)).toEqual(ids)
   })
 
+  it("leaves out another tenant's payments", async () => {
+    const tenant = await createTenant(api)
+    const other = await createSecondTenant(api, tenant.groupId)
+    const payment = await createPayment(tenant.id)
+    await createPayment(other.id)
+
+    const res = await api.payments.$get({ query: { tenantId: tenant.id } })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual([payment])
+  })
+
   it('returns 404 for an unknown tenant', async () => {
     const res = await api.payments.$get({
       query: { tenantId: 'ten_000000000000' },
     })
 
     expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant(api)
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.payments.$get({ query: { tenantId: tenant.id } }),
+    })
   })
 })
 
@@ -168,6 +192,26 @@ describe('POST /api/payments', () => {
 
     expect(res.status).toBe(201)
     expect(await res.json()).toMatchObject({ note: null })
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant(api)
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () =>
+        api.payments.$post({
+          json: {
+            tenantId: tenant.id,
+            amountCents: 100,
+            paidOn: '2026-01-05',
+            method: 'cash',
+          },
+        }),
+      stored: () =>
+        d1.prepare('SELECT COUNT(*) AS count FROM payments').first(),
+    })
   })
 })
 
@@ -275,6 +319,20 @@ describe('PATCH /api/payments/:id', () => {
     })
 
     expect(res.status).toBe(404)
+  })
+
+  it("leaves the tenant's other payments alone", async () => {
+    const tenant = await createTenant(api)
+    const payment = await createPayment(tenant.id)
+    const other = await createPayment(tenant.id)
+
+    await api.payments[':id'].$patch({
+      param: { id: payment.id },
+      json: { status: 'bounced' },
+    })
+
+    const list = await api.payments.$get({ query: { tenantId: tenant.id } })
+    expect(await list.json()).toContainEqual(other)
   })
 
   it('rejects an unknown status', async () => {
@@ -412,15 +470,16 @@ describe('PATCH /api/payments/:id', () => {
 })
 
 describe('DELETE /api/payments/:id', () => {
-  it('deletes the payment', async () => {
+  it('deletes only that payment', async () => {
     const tenant = await createTenant(api)
     const payment = await createPayment(tenant.id)
+    const other = await createPayment(tenant.id)
 
     const res = await api.payments[':id'].$delete({ param: { id: payment.id } })
 
     expect(res.status).toBe(204)
     const list = await api.payments.$get({ query: { tenantId: tenant.id } })
-    expect(await list.json()).toEqual([])
+    expect(await list.json()).toEqual([other])
   })
 
   it('returns 404 for an unknown payment', async () => {
@@ -429,5 +488,21 @@ describe('DELETE /api/payments/:id', () => {
     })
 
     expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for a payment in another user's group", async () => {
+    const tenant = await createTenant(api)
+    const payment = await createPayment(tenant.id)
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.payments[':id'].$delete({ param: { id: payment.id } }),
+      stored: () =>
+        d1
+          .prepare('SELECT id FROM payments WHERE id = ?')
+          .bind(payment.id)
+          .first(),
+    })
   })
 })

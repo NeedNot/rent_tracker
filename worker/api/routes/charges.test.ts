@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { createTenant } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -9,6 +10,7 @@ const createCharge = async (tenantId: string, chargedOn = '2026-01-05') => {
   const res = await api.charges.$post({
     json: { tenantId, type: 'charge', amountCents: 7500, chargedOn },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -22,6 +24,7 @@ const createLateFee = async (tenantId: string) => {
       forMonth: '2026-01',
     },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -43,6 +46,27 @@ describe('GET /api/charges', () => {
     const res = await api.charges.$get({ query: { tenantId: tenant.id } })
 
     expect(await res.json()).toEqual([newer, older])
+  })
+
+  it("leaves out another tenant's charges", async () => {
+    const tenant = await createTenant(api)
+    const other = await createSecondTenant(api, tenant.groupId)
+    const charge = await createCharge(tenant.id)
+    await createCharge(other.id)
+
+    const res = await api.charges.$get({ query: { tenantId: tenant.id } })
+
+    expect(await res.json()).toEqual([charge])
+  })
+
+  it("returns 404 for a tenant in another user's group", async () => {
+    const tenant = await createTenant(api)
+
+    await expectOtherOwner({
+      d1,
+      groupId: tenant.groupId,
+      call: () => api.charges.$get({ query: { tenantId: tenant.id } }),
+    })
   })
 
   it('returns 404 for an unknown tenant', async () => {
@@ -216,6 +240,20 @@ describe('PATCH /api/charges/:id', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ ...charge, cancelled: true })
+  })
+
+  it("leaves the tenant's other charges alone", async () => {
+    const tenant = await createTenant(api)
+    const charge = await createCharge(tenant.id)
+    const other = await createCharge(tenant.id)
+
+    await api.charges[':id'].$patch({
+      param: { id: charge.id },
+      json: { cancelled: true },
+    })
+
+    const list = await api.charges.$get({ query: { tenantId: tenant.id } })
+    expect(await list.json()).toContainEqual(other)
   })
 
   it('restores a cancelled charge', async () => {
@@ -519,15 +557,16 @@ describe('PATCH /api/charges/:id', () => {
 })
 
 describe('DELETE /api/charges/:id', () => {
-  it('deletes the charge', async () => {
+  it('deletes only that charge', async () => {
     const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
+    const other = await createCharge(tenant.id)
 
     const res = await api.charges[':id'].$delete({ param: { id: charge.id } })
 
     expect(res.status).toBe(204)
     const list = await api.charges.$get({ query: { tenantId: tenant.id } })
-    expect(await list.json()).toEqual([])
+    expect(await list.json()).toEqual([other])
   })
 
   it('returns 404 for an unknown charge', async () => {
