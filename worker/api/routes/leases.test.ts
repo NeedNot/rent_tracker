@@ -371,6 +371,107 @@ const storedLease = (id: string) =>
     .bind(id)
     .first()
 
+describe('POST /api/leases between two leases', () => {
+  it.each([
+    { lastDay: undefined, linked: true, end: '2026-06-30' },
+    { lastDay: '2026-05-31', linked: false, end: '2026-05-31' },
+  ])(
+    'shortens the automatically ended lease when lastDay is $lastDay',
+    async ({ lastDay, linked, end }) => {
+      const tenant = await createTenant()
+      const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+      const third = await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+      const res = await api.leases.$post({
+        json: {
+          tenantId: tenant.id,
+          ...terms,
+          firstDay: '2026-04-01',
+          lastDay,
+        },
+      })
+
+      expect(res.status).toBe(201)
+      const second = await res.json()
+      expect(second).toMatchObject({
+        lastDay: end,
+        closedByLeaseId: linked ? third.id : null,
+      })
+      expect(await storedLease(first.id)).toEqual({
+        lastDay: '2026-03-31',
+        closedByLeaseId: second.id,
+      })
+      expect(await storedLease(third.id)).toEqual({
+        lastDay: null,
+        closedByLeaseId: null,
+      })
+    },
+  )
+
+  it('adds a deleted middle lease again', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-04-01' })
+    const third = await createLease(tenant.id, { firstDay: '2026-07-01' })
+    await api.leases[':id'].$delete({ param: { id: second.id } })
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2026-04-01' },
+    })
+
+    expect(res.status).toBe(201)
+    const again = await res.json()
+    expect(again).toMatchObject({
+      lastDay: '2026-06-30',
+      closedByLeaseId: third.id,
+    })
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-03-31',
+      closedByLeaseId: again.id,
+    })
+  })
+
+  it('returns 409 and keeps the automatic end when the new lease runs into the next one', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const third = await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+    const res = await api.leases.$post({
+      json: {
+        tenantId: tenant.id,
+        ...terms,
+        firstDay: '2026-04-01',
+        lastDay: '2026-07-01',
+      },
+    })
+
+    expect(res.status).toBe(409)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: third.id,
+    })
+  })
+
+  it('returns 409 inside a manually ended lease', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, {
+      firstDay: '2026-01-01',
+      lastDay: '2026-06-30',
+    })
+    await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+    const res = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2026-04-01' },
+    })
+
+    expect(res.status).toBe(409)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: null,
+    })
+  })
+})
+
 describe('PATCH /api/leases/:id', () => {
   it('updates the dates', async () => {
     const tenant = await createTenant()
@@ -414,6 +515,59 @@ describe('PATCH /api/leases/:id', () => {
     expect(await storedLease(first.id)).toEqual({
       lastDay: '2026-05-31',
       closedByLeaseId: null,
+    })
+  })
+
+  it('keeps the automatic close when the same lastDay is sent again', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: first.id },
+      json: { firstDay: '2025-12-01', lastDay: '2026-06-30' },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: second.id,
+    })
+  })
+
+  it('clears lastDay with null', async () => {
+    const tenant = await createTenant()
+    const lease = await createLease(tenant.id, {
+      firstDay: '2026-01-01',
+      lastDay: '2026-06-30',
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: lease.id },
+      json: { lastDay: null },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await storedLease(lease.id)).toEqual({
+      lastDay: null,
+      closedByLeaseId: null,
+    })
+  })
+
+  it('returns 409 and keeps the automatic close when lastDay is cleared before a later lease', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: first.id },
+      json: { lastDay: null },
+    })
+
+    expect(res.status).toBe(409)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: second.id,
     })
   })
 
@@ -499,6 +653,54 @@ describe('PATCH /api/leases/:id', () => {
       closedByLeaseId: second.id,
     })
     expect(await storedLease(third.id)).toEqual({
+      lastDay: null,
+      closedByLeaseId: null,
+    })
+  })
+
+  it('ends the lease it closed at the lease it moves past', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, {
+      firstDay: '2026-04-01',
+      lastDay: '2026-06-30',
+    })
+    const third = await createLease(tenant.id, {
+      firstDay: '2026-07-01',
+      lastDay: '2026-12-31',
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: second.id },
+      json: { firstDay: '2027-01-01', lastDay: null },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: third.id,
+    })
+    expect(await storedLease(third.id)).toEqual({
+      lastDay: '2026-12-31',
+      closedByLeaseId: null,
+    })
+  })
+
+  it('reopens the lease it closed when it moves before that lease', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, {
+      firstDay: '2026-04-01',
+      lastDay: '2026-06-30',
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: second.id },
+      json: { firstDay: '2025-06-01', lastDay: '2025-12-31' },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await storedLease(first.id)).toEqual({
       lastDay: null,
       closedByLeaseId: null,
     })
