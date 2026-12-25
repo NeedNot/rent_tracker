@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
+import { createSecondTenant } from '../../test/second-tenant.ts'
 import { defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -9,11 +10,13 @@ const createGroup = async (timeZone = 'UTC') => {
   const res = await api.groups.$post({
     json: { name: 'Maple St', settings: { timeZone }, defaultRules },
   })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
 const createTenant = async (groupId: string) => {
   const res = await api.tenants.$post({ json: { groupId, name: 'Ann' } })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -111,6 +114,17 @@ describe('POST /api/tenants', () => {
     })
 
     expect(res.status).toBe(404)
+  })
+
+  it("returns 404 for another user's group", async () => {
+    const group = await createGroup()
+    await expectOtherOwner({
+      d1,
+      groupId: group.id,
+      call: () =>
+        api.tenants.$post({ json: { groupId: group.id, name: 'Ann' } }),
+      stored: () => d1.prepare('SELECT COUNT(*) AS n FROM tenants').first(),
+    })
   })
 
   it('rejects a malformed groupId', async () => {
@@ -238,6 +252,35 @@ describe('GET /api/tenants/:id', () => {
       today: expect.any(String),
       currentLease: current,
       nextLease: next,
+    })
+  })
+
+  it("ignores another tenant's leases", async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const other = await createSecondTenant(api, group.id)
+    const terms = { rentCents: 120000, dueDay: 1 }
+    const currentRes = await api.leases.$post({
+      json: { tenantId: tenant.id, ...terms, firstDay: '2021-01-01' },
+    })
+    const current = await currentRes.json()
+    await api.leases.$post({
+      json: {
+        tenantId: other.id,
+        ...terms,
+        firstDay: '2020-01-01',
+        lastDay: '2998-12-31',
+      },
+    })
+    await api.leases.$post({
+      json: { tenantId: other.id, ...terms, firstDay: '2999-01-01' },
+    })
+
+    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+
+    expect(await res.json()).toMatchObject({
+      currentLease: current,
+      nextLease: null,
     })
   })
 
@@ -375,6 +418,20 @@ describe('PATCH /api/tenants/:id', () => {
     expect(await res.json()).toEqual({ ...tenant, name: 'Bea', contact })
   })
 
+  it("leaves the group's other tenants alone", async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const other = await createSecondTenant(api, group.id)
+
+    await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { name: 'Bea' },
+    })
+
+    const after = await api.tenants[':id'].$get({ param: { id: other.id } })
+    expect(await after.json()).toMatchObject(other)
+  })
+
   it('clears the contact', async () => {
     const group = await createGroup()
     const created = await api.tenants.$post({
@@ -507,6 +564,17 @@ describe('DELETE /api/tenants/:id', () => {
     expect(res.status).toBe(204)
     const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
     expect(after.status).toBe(404)
+  })
+
+  it("leaves the group's other tenants alone", async () => {
+    const group = await createGroup()
+    const tenant = await createTenant(group.id)
+    const other = await createSecondTenant(api, group.id)
+
+    await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+
+    const after = await api.tenants[':id'].$get({ param: { id: other.id } })
+    expect(await after.json()).toMatchObject(other)
   })
 
   it('returns 404 for an unknown id', async () => {

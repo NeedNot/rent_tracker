@@ -9,6 +9,7 @@ const settings = { timeZone: 'America/Chicago' }
 
 const createGroup = async (name = 'Maple St') => {
   const res = await api.groups.$post({ json: { name, settings, defaultRules } })
+  expect(res.status).toBe(201)
   return res.json()
 }
 
@@ -140,6 +141,19 @@ describe('PATCH /api/groups/:id', () => {
     expect(await res.json()).toEqual({ ...group, name: 'Oak Ave' })
   })
 
+  it("leaves the user's other groups alone", async () => {
+    const group = await createGroup()
+    const other = await createGroup('Elm St')
+
+    await api.groups[':id'].$patch({
+      param: { id: group.id },
+      json: { name: 'Oak Ave' },
+    })
+
+    const after = await api.groups[':id'].$get({ param: { id: other.id } })
+    expect(await after.json()).toEqual(other)
+  })
+
   it('replaces the settings', async () => {
     const group = await createGroup()
 
@@ -209,6 +223,16 @@ describe('DELETE /api/groups/:id', () => {
     expect(res.status).toBe(204)
     const after = await api.groups[':id'].$get({ param: { id: group.id } })
     expect(after.status).toBe(404)
+  })
+
+  it("leaves the user's other groups alone", async () => {
+    const group = await createGroup()
+    const other = await createGroup('Elm St')
+
+    await api.groups[':id'].$delete({ param: { id: group.id } })
+
+    const after = await api.groups[':id'].$get({ param: { id: other.id } })
+    expect(await after.json()).toEqual(other)
   })
 
   it('refuses to delete a group that has tenants', async () => {
