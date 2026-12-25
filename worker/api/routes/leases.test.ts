@@ -1,24 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
-import { defaultRules } from '../../test/fixtures.ts'
+import { createTenant } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
-
-const createTenant = async () => {
-  const groupRes = await api.groups.$post({
-    json: {
-      name: 'Maple St',
-      settings: { timeZone: 'UTC' },
-      defaultRules,
-    },
-  })
-  const group = await groupRes.json()
-  const res = await api.tenants.$post({
-    json: { groupId: group.id, name: 'Ann' },
-  })
-  return res.json()
-}
 
 const terms = {
   rentCents: 120000,
@@ -28,7 +13,7 @@ const terms = {
 
 describe('POST /api/leases', () => {
   it('creates a lease for the tenant', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, lastDay: '2026-12-31' },
@@ -46,7 +31,7 @@ describe('POST /api/leases', () => {
   })
 
   it('stores a missing lastDay as null', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms },
@@ -72,7 +57,7 @@ describe('POST /api/leases', () => {
   })
 
   it('rejects a firstDay before 2000', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, firstDay: '0026-01-01' },
@@ -82,7 +67,7 @@ describe('POST /api/leases', () => {
   })
 
   it("returns 404 for a tenant in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await expectOtherOwner({
       d1,
       groupId: tenant.groupId,
@@ -95,7 +80,7 @@ describe('POST /api/leases', () => {
   })
 
   it('closes the newest open lease the day before the new lease starts', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const oldest = await (
       await api.leases.$post({
         json: {
@@ -128,7 +113,7 @@ describe('POST /api/leases', () => {
   })
 
   it('returns 409 and keeps the end of a newest lease that ends after the new lease starts', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const newest = await (
       await api.leases.$post({
         json: { tenantId: tenant.id, ...terms, lastDay: '2027-06-30' },
@@ -148,7 +133,7 @@ describe('POST /api/leases', () => {
   })
 
   it('leaves a newest lease that already ended before the new lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const newest = await (
       await api.leases.$post({
         json: { tenantId: tenant.id, ...terms, lastDay: '2026-06-30' },
@@ -167,7 +152,7 @@ describe('POST /api/leases', () => {
   })
 
   it("does not close a lease when the tenant is in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const newest = await (
       await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
     ).json()
@@ -187,7 +172,7 @@ describe('POST /api/leases', () => {
   })
 
   it('returns 409 and keeps the newest lease open when the new lease overlaps an older one', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.leases.$post({
       json: {
         tenantId: tenant.id,
@@ -218,7 +203,7 @@ describe('POST /api/leases', () => {
   })
 
   it('ends a lease without lastDay the day before the next lease starts', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const next = await (
       await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
     ).json()
@@ -237,7 +222,7 @@ describe('POST /api/leases', () => {
   })
 
   it('treats a null lastDay like a missing one', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const next = await (
       await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
     ).json()
@@ -261,7 +246,7 @@ describe('POST /api/leases', () => {
   })
 
   it('ends at the earliest later lease when several follow', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, lastDay: '2026-12-31' },
     })
@@ -277,7 +262,7 @@ describe('POST /api/leases', () => {
   })
 
   it('returns 409 when an explicit lastDay runs into the next lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
 
     const res = await api.leases.$post({
@@ -293,7 +278,7 @@ describe('POST /api/leases', () => {
   })
 
   it('rejects lastDay before firstDay', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, lastDay: '2025-12-31' },
@@ -305,8 +290,8 @@ describe('POST /api/leases', () => {
 
 describe('GET /api/leases', () => {
   it("lists the tenant's leases newest first", async () => {
-    const tenant = await createTenant()
-    const other = await createTenant()
+    const tenant = await createTenant(api)
+    const other = await createTenant(api)
     const oldRes = await api.leases.$post({
       json: { tenantId: tenant.id, ...terms, lastDay: '2026-06-30' },
     })
@@ -322,7 +307,7 @@ describe('GET /api/leases', () => {
   })
 
   it('returns an empty list for a tenant with no leases', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.leases.$get({ query: { tenantId: tenant.id } })
 
@@ -339,7 +324,7 @@ describe('GET /api/leases', () => {
   })
 
   it("returns 404 for a tenant in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     await api.leases.$post({ json: { tenantId: tenant.id, ...terms } })
     await expectOtherOwner({
       d1,
@@ -373,7 +358,7 @@ const storedLease = (id: string) =>
 
 describe('PATCH /api/leases/:id', () => {
   it('updates the dates', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
 
     const res = await api.leases[':id'].$patch({
@@ -390,7 +375,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('ignores rent and returns 400 when no dates are given', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
 
     const res = await api.leases[':id'].$patch({
@@ -402,7 +387,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('clears the automatic close when lastDay is set', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     await createLease(tenant.id, { firstDay: '2026-07-01' })
 
@@ -418,7 +403,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('keeps the automatic close when only firstDay is set', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
 
@@ -434,7 +419,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('returns 409 when the new dates overlap another lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, {
       firstDay: '2026-01-01',
       lastDay: '2026-06-30',
@@ -450,7 +435,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('moves the end of the lease it closed when firstDay moves later', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-06-01' })
 
@@ -467,7 +452,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('moves the end of the lease it closed when firstDay moves earlier', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-06-01' })
 
@@ -484,7 +469,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('moves the end of the lease it closed when both dates change', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-06-01' })
     const third = await createLease(tenant.id, { firstDay: '2026-09-01' })
@@ -505,7 +490,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('returns 409 and keeps the closed lease when firstDay moves onto its start', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-06-01' })
 
@@ -522,7 +507,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('leaves a manually ended previous lease alone when firstDay moves', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, {
       firstDay: '2026-01-01',
       lastDay: '2026-03-31',
@@ -541,7 +526,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('returns 400 when lastDay would fall before the stored firstDay', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-06-01' })
 
     const res = await api.leases[':id'].$patch({
@@ -562,7 +547,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it("returns 404 for a lease in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
     await expectOtherOwner({
       d1,
@@ -579,7 +564,7 @@ describe('PATCH /api/leases/:id', () => {
 
 describe('DELETE /api/leases/:id', () => {
   it('deletes the lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
 
     const res = await api.leases[':id'].$delete({ param: { id: lease.id } })
@@ -589,7 +574,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it('reopens the lease its creation closed', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
 
@@ -602,7 +587,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it('reopens a lease that was ended at the deleted next lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const later = await createLease(tenant.id, { firstDay: '2026-07-01' })
     const earlier = await createLease(tenant.id, { firstDay: '2026-01-01' })
 
@@ -615,7 +600,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it('leaves neighbours alone when the lease closed nothing', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, {
       firstDay: '2026-01-01',
       lastDay: '2026-03-31',
@@ -639,7 +624,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it('runs the closed lease until the next remaining lease', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-04-01' })
     const third = await createLease(tenant.id, { firstDay: '2026-07-01' })
@@ -654,7 +639,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it('runs the closed lease until the next lease when the deleted lease had a manual end', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, {
       firstDay: '2026-04-01',
@@ -679,7 +664,7 @@ describe('DELETE /api/leases/:id', () => {
   })
 
   it("returns 404 and changes nothing for a lease in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
     await expectOtherOwner({

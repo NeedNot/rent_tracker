@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
-import { defaultRules } from '../../test/fixtures.ts'
+import { createTenant } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
-
-const createTenant = async () => {
-  const group = await api.groups.$post({
-    json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
-  })
-  const res = await api.tenants.$post({
-    json: { groupId: (await group.json()).id, name: 'Ann' },
-  })
-  return res.json()
-}
 
 const createCharge = async (tenantId: string, chargedOn = '2026-01-05') => {
   const res = await api.charges.$post({
@@ -24,7 +14,7 @@ const createCharge = async (tenantId: string, chargedOn = '2026-01-05') => {
 
 describe('GET /api/charges', () => {
   it("lists the tenant's charges, newest first", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const older = await createCharge(tenant.id, '2026-01-05')
     const newer = await createCharge(tenant.id, '2026-02-05')
 
@@ -44,7 +34,7 @@ describe('GET /api/charges', () => {
 
 describe('POST /api/charges', () => {
   it('starts the charge as not cancelled', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const charge = await createCharge(tenant.id)
 
@@ -60,7 +50,7 @@ describe('POST /api/charges', () => {
   })
 
   it('stores the month a late fee is for', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.charges.$post({
       json: {
@@ -81,7 +71,7 @@ describe('POST /api/charges', () => {
     ['a charge with a month', 'charge', '2026-01'],
     ['a late fee with a bad month', 'lateFee', '2026-13'],
   ] as const)('rejects %s', async (_, type, forMonth) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.charges.$post({
       json: {
@@ -122,7 +112,7 @@ describe('POST /api/charges', () => {
   )
 
   it("returns 404 for a tenant in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     await expectOtherOwner({
       d1,
@@ -143,7 +133,7 @@ describe('POST /api/charges', () => {
 
 describe('PATCH /api/charges/:id', () => {
   it('cancels a charge', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     const res = await api.charges[':id'].$patch({
@@ -156,7 +146,7 @@ describe('PATCH /api/charges/:id', () => {
   })
 
   it('turns a charge into a late fee when given a month', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     const res = await api.charges[':id'].$patch({
@@ -172,7 +162,7 @@ describe('PATCH /api/charges/:id', () => {
   })
 
   it('rejects a late fee without a month', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     const res = await api.charges[':id'].$patch({
@@ -205,7 +195,7 @@ describe('PATCH /api/charges/:id', () => {
   )
 
   it("returns 404 for a charge in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     await expectOtherOwner({
@@ -227,7 +217,7 @@ describe('PATCH /api/charges/:id', () => {
 
 describe('DELETE /api/charges/:id', () => {
   it('deletes the charge', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     const res = await api.charges[':id'].$delete({ param: { id: charge.id } })
@@ -238,7 +228,7 @@ describe('DELETE /api/charges/:id', () => {
   })
 
   it("returns 404 for a charge in another user's group", async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
 
     await expectOtherOwner({
