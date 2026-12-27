@@ -1,4 +1,4 @@
-import { Hono } from 'hono'
+import { Hono, type MiddlewareHandler } from 'hono'
 import groups from './routes/groups.ts'
 import tenants from './routes/tenants.ts'
 import leases from './routes/leases.ts'
@@ -11,19 +11,23 @@ import { limitBody } from './middleware/body-limit.ts'
 import { auth } from './middleware/auth.ts'
 import { db } from './middleware/db.ts'
 
-const app = new Hono<AppEnv>()
-  .basePath('/api')
-  .use(limitBody)
-  .use(auth)
-  .use(db)
-  .route('/groups', groups)
-  .route('/tenants', tenants)
-  .route('/leases', leases)
-  .route('/payments', payments)
-  .route('/charges', charges)
-  .route('/ledger', ledger)
-  .notFound((c) => c.json<ApiError>({ error: { message: 'Not found' } }, 404))
-  .onError(onError)
+// tests pass their own auth to act as different users
+export const createApp = (auth: MiddlewareHandler<AppEnv>) =>
+  new Hono<AppEnv>()
+    .basePath('/api')
+    .use(limitBody)
+    .use(db)
+    .use(auth)
+    .route('/groups', groups)
+    .route('/tenants', tenants)
+    .route('/leases', leases)
+    .route('/payments', payments)
+    .route('/charges', charges)
+    .route('/ledger', ledger)
+    .notFound((c) => c.json<ApiError>({ error: { message: 'Not found' } }, 404))
+    .onError(onError)
+
+const app = createApp(auth)
 
 export default app
 export type AppType = typeof app
