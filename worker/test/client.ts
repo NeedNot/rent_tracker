@@ -1,7 +1,9 @@
+import { createMiddleware } from 'hono/factory'
 import { testClient } from 'hono/testing'
 import { getPlatformProxy } from 'wrangler'
 import { afterAll, beforeEach } from 'vitest'
-import app from '../api/index.ts'
+import app, { createApp } from '../api/index.ts'
+import type { AppEnv } from '../api/type.ts'
 
 const migrations = import.meta.glob<string>('../../migrations/*.sql', {
   query: '?raw',
@@ -35,5 +37,13 @@ export async function setupApi() {
   })
   afterAll(() => proxy.dispose())
 
-  return { api: testClient(app, proxy.env).api, d1 }
+  const apiAs = (userId: string) => {
+    const auth = createMiddleware<AppEnv>(async (c, next) => {
+      c.set('userId', userId)
+      await next()
+    })
+    return testClient(createApp(auth), proxy.env).api
+  }
+
+  return { api: testClient(app, proxy.env).api, apiAs, d1 }
 }
