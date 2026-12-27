@@ -1,7 +1,7 @@
 import { Temporal } from 'temporal-polyfill'
 import type { Charge } from '../api/schemas/charges.ts'
 import type { Lease } from '../api/schemas/leases.ts'
-import type { Ledger } from '../api/schemas/ledger.ts'
+import type { LedgerEntry } from '../api/schemas/ledger.ts'
 import type { Payment } from '../api/schemas/payments.ts'
 import type { TenantRules } from '../db/schema.ts'
 
@@ -14,7 +14,7 @@ type LedgerInput = {
 }
 
 type LedgerResult = {
-  rows: Ledger[]
+  rows: LedgerEntry[]
   summary: {
     balanceCents: number
     rentOwedCents: number
@@ -25,7 +25,7 @@ type LedgerResult = {
 }
 
 // a ledger row before its running balance is known
-type LedgerEntry = Omit<Ledger, 'balanceAfterCents'>
+type UnbalancedEntry = Omit<LedgerEntry, 'balanceAfterCents'>
 
 function* dueDates(lease: Lease, today: Temporal.PlainDate) {
   const first = Temporal.PlainDate.from(lease.firstDay)
@@ -47,7 +47,7 @@ function* dueDates(lease: Lease, today: Temporal.PlainDate) {
 const dueDateToLedger = (
   d: Temporal.PlainDate,
   amountCents: number,
-): LedgerEntry => ({
+): UnbalancedEntry => ({
   type: 'rent',
   id: null,
   status: 'active',
@@ -58,7 +58,7 @@ const dueDateToLedger = (
   note: null,
 })
 
-const paymentToLedger = (p: Payment): LedgerEntry => ({
+const paymentToLedger = (p: Payment): UnbalancedEntry => ({
   type: 'payment',
   id: p.id,
   status: p.status,
@@ -69,7 +69,7 @@ const paymentToLedger = (p: Payment): LedgerEntry => ({
   month: p.paidOn.slice(0, 7),
 })
 
-const chargeToLedger = (c: Charge): LedgerEntry => ({
+const chargeToLedger = (c: Charge): UnbalancedEntry => ({
   type: c.type,
   id: c.id,
   status: c.cancelled ? 'cancelled' : 'active',
@@ -80,7 +80,7 @@ const chargeToLedger = (c: Charge): LedgerEntry => ({
   month: c.forMonth ?? c.chargedOn.slice(0, 7),
 })
 
-type OpenChargeType = Exclude<Ledger['type'], 'payment'>
+type OpenChargeType = Exclude<LedgerEntry['type'], 'payment'>
 
 // a charge with money still owed on it; kept in the order the charges posted
 export type OpenCharge = {
@@ -159,7 +159,7 @@ export function computeLedger({
   // a negative balance is credit; credit and open charges never exist together
   let balanceCents = 0
   let open: OpenCharge[] = []
-  const rows: Ledger[] = []
+  const rows: LedgerEntry[] = []
 
   for (const row of sorted) {
     // cancelled and bounced entries stay listed without counting

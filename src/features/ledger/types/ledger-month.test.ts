@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import { groupLedgerByMonth } from './ledger-month'
 
 const row = (
-  type: Ledger['type'],
+  type: LedgerEntry['type'],
   date: string,
   balanceAfterCents: number,
-): Ledger => ({
+): LedgerEntry => ({
   type,
   id: type === 'payment' ? `pay_${date}` : null,
   month: date.slice(0, 7),

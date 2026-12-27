@@ -80,9 +80,9 @@ describe('GET /api/ledger', () => {
 
   // Intl accepts PST but Temporal does not
   it.each([
-    ['UTC', ['2030-01-01', '2030-02-01']],
-    ['PST', ['2030-01-01']],
-  ])("counts rent due by today's date in %s", async (timeZone, dates) => {
+    ['UTC', '2030-02-01', ['2030-01-01', '2030-02-01']],
+    ['PST', '2030-01-31', ['2030-01-01']],
+  ])("counts rent due by today's date in %s", async (timeZone, date, dates) => {
     const group = await api.groups.$post({
       json: { name: 'Maple St', settings: { timeZone }, defaultRules },
     })
@@ -103,7 +103,8 @@ describe('GET /api/ledger', () => {
       .finally(() => vi.useRealTimers())
 
     expect(res.status).toBe(200)
-    const { rows } = await res.json()
+    const { today, rows } = await res.json()
+    expect(today).toBe(date)
     expect(rows.map((row) => row.date)).toEqual(dates)
   })
 

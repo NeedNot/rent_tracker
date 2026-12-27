@@ -1,4 +1,4 @@
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 
 export const ledgerFilters = [
   { value: 'all', label: 'All' },
@@ -8,7 +8,7 @@ export const ledgerFilters = [
 
 export type LedgerFilter = (typeof ledgerFilters)[number]['value']
 
-const matches: Record<LedgerFilter, (row: Ledger) => boolean> = {
+const matches: Record<LedgerFilter, (row: LedgerEntry) => boolean> = {
   all: () => true,
   payments: (row) => row.type === 'payment',
   charges: (row) => row.type !== 'payment',
@@ -20,12 +20,12 @@ export type LedgerMonth = {
   // balance after the month's last entry, whatever the filter hides
   balanceCents: number | null
   // newest first
-  rows: Ledger[]
+  rows: LedgerEntry[]
 }
 
 // rows come oldest first, as the API sends them; months come out newest first
 export const groupLedgerByMonth = (
-  rows: Ledger[],
+  rows: LedgerEntry[],
   filter: LedgerFilter,
 ): LedgerMonth[] => {
   const months: LedgerMonth[] = []

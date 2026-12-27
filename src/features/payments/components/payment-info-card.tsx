@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import Badge from '../../../components/ui/badge'
 import Item, { ItemGroup } from '../../../components/ui/item'
 import { formatCents } from '../../../utils/currency'
@@ -23,7 +23,7 @@ type PaymentInfoCardProps = {
   paidOn: string
   method: PaymentMethod | null
   note: string | null
-  status: Ledger['status']
+  status: LedgerEntry['status']
   detail: PaymentDetail | null
 }
 

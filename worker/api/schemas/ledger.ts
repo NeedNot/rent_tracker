@@ -4,7 +4,7 @@ import { tenantSchema } from './tenants.ts'
 import { paymentMethodSchema } from './payments.ts'
 import { chargeTypes } from '../../db/schema.ts'
 
-export const ledgerSchema = z.object({
+export const ledgerEntrySchema = z.object({
   type: z.enum(['rent', 'payment', ...chargeTypes]),
   id: z.string().nullable(),
   month: z.string(),
@@ -16,7 +16,7 @@ export const ledgerSchema = z.object({
   note: z.string().nullable(),
 })
 
-export type Ledger = z.infer<typeof ledgerSchema>
+export type LedgerEntry = z.infer<typeof ledgerEntrySchema>
 
 export const selectLedgerSchema = schemaWithIds({
   tenantId: tenantSchema.shape.id,
