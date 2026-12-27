@@ -372,6 +372,8 @@ describe('GET /api/tenants/:id', () => {
 })
 
 describe('PATCH /api/tenants/:id', () => {
+  const fullContact = { name: 'Cy', email: 'cy@b.c', phone: '555-0100' }
+
   it('updates the name and contact', async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
@@ -416,24 +418,41 @@ describe('PATCH /api/tenants/:id', () => {
     })
   })
 
-  it('stores an empty contact as null', async () => {
+  it.each([
+    [{ phone: '555-0199' }, { ...fullContact, phone: '555-0199' }],
+    [{ email: null }, { name: 'Cy', phone: '555-0100' }],
+    [{ email: ' ' }, { name: 'Cy', phone: '555-0100' }],
+    [{}, fullContact],
+    [{ name: null, email: null, phone: null }, null],
+  ])('changes only the contact fields in %j', async (contact, expected) => {
     const group = await createGroup()
     const created = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann', contact: { email: 'a@b.c' } },
+      json: { groupId: group.id, name: 'Ann', contact: fullContact },
     })
     const tenant = await created.json()
 
     const res = await api.tenants[':id'].$patch({
       param: { id: tenant.id },
-      json: { contact: { name: '' } },
-    })
-    const cleared = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
-      json: { contact: {} },
+      json: { contact },
     })
 
-    expect(await res.json()).toEqual({ ...tenant, contact: null })
-    expect(await cleared.json()).toEqual({ ...tenant, contact: null })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...tenant, contact: expected })
+  })
+
+  it('keeps the contact when another field changes', async () => {
+    const group = await createGroup()
+    const created = await api.tenants.$post({
+      json: { groupId: group.id, name: 'Ann', contact: fullContact },
+    })
+    const tenant = await created.json()
+
+    const res = await api.tenants[':id'].$patch({
+      param: { id: tenant.id },
+      json: { name: 'Bea' },
+    })
+
+    expect(await res.json()).toEqual({ ...tenant, name: 'Bea' })
   })
 
   it('rejects an unknown contact key and keeps the contact', async () => {

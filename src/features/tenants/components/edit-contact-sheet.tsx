@@ -3,7 +3,7 @@ import type { TenantContact } from '../../../../worker/db/schema'
 import BottomSheet from '../../../components/ui/bottom-sheet'
 import SubmitFooter from '../../../components/ui/submit-footer'
 import { useTenantEditSheet } from '../hooks/use-tenant-edit-sheet'
-import { toContactDraft, toTenantContact } from '../types/contact-draft'
+import { toContactDraft } from '../types/contact-draft'
 import ContactSection from './contact-section'
 
 type EditContactSheetProps = {
@@ -30,7 +30,8 @@ export default function EditContactSheet({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    sheet.save({ contact }, { contact: toTenantContact(draft) ?? null })
+    // blank fields are sent too, since that is how the API clears them
+    sheet.save({ contact: toContactDraft(contact) }, { contact: draft })
   }
 
   return (

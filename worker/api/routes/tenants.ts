@@ -139,11 +139,17 @@ const app = new Hono<AppEnv>()
     zValidator('json', updateTenantSchema),
     async (c) => {
       const { id } = c.req.valid('param')
-      const updates = c.req.valid('json')
+      const { contact, ...updates } = c.req.valid('json')
       const { db, userId } = c.var
       const [result] = await db
         .update(tenants)
-        .set(updates)
+        .set({
+          ...updates,
+          // json_patch drops the keys that are null; a contact with none left is stored as null
+          contact:
+            contact &&
+            sql`nullif(json_patch(coalesce(${tenants.contact}, '{}'), ${JSON.stringify(contact)}), '{}')`,
+        })
         .where(and(eq(tenants.id, id), canAccessGroup(userId, tenants.groupId)))
         .returning(tenantsPublic)
 

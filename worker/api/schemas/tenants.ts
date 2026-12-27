@@ -22,6 +22,20 @@ export const tenantContactSchema = z
     Object.values(contact).some(Boolean) ? contact : null,
   ) satisfies z.ZodType<TenantContact | null>
 
+const contactPatchField = z
+  .string()
+  .trim()
+  .nullable()
+  .transform((value) => value || null)
+  .optional()
+
+// an omitted field stays unchanged; null or blank clears it
+const contactPatchSchema = z.strictObject({
+  name: contactPatchField,
+  email: contactPatchField,
+  phone: contactPatchField,
+})
+
 export const tenantSchema = schemaWithIds({
   id: prefixedIdSchema('ten'),
   groupId: prefixedIdSchema('grp'),
@@ -55,11 +69,11 @@ export const selectTenantSchema = tenantSchema.pick({ id: true })
 export const updateTenantSchema = tenantSchema
   .pick({
     name: true,
-    contact: true,
     rules: true,
     notes: true,
     depositCents: true,
   })
+  .extend({ contact: contactPatchSchema.nullable() })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
