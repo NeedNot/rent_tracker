@@ -2,6 +2,7 @@ import * as z from 'zod'
 import type { TenantContact } from '../../db/schema.ts'
 import { groupSchema } from './groups.ts'
 import { prefixedIdSchema, schemaWithIds } from './id.ts'
+import { noteSchema } from './note.ts'
 import { tenantRulesSchema } from './tenant-rules.ts'
 
 const contactField = z
@@ -27,7 +28,7 @@ export const tenantSchema = schemaWithIds({
   name: z.string().trim().min(1).max(32),
   contact: tenantContactSchema.nullable(),
   rules: tenantRulesSchema,
-  notes: z.string().trim().max(1000).nullable(),
+  notes: noteSchema(1000),
   depositCents: z.int().nonnegative().nullable(),
   createdAt: z.string(),
 })
