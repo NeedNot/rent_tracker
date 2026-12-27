@@ -182,7 +182,9 @@ export function computeLedger({
     rows.push({ ...row, balanceAfterCents: balanceCents })
   }
 
-  const lateAfter = today.subtract({ days: rules.gracePeriodDays }).toString()
+  // counts up from the due date; subtracting a huge grace period from today would throw
+  const isPastGrace = (dueDate: string) =>
+    today.since(dueDate).days > rules.gracePeriodDays
 
   const owed = (type: OpenChargeType) =>
     open
@@ -195,7 +197,7 @@ export function computeLedger({
       rentOwedCents: owed('rent'),
       lateFeesOwedCents: owed('lateFee'),
       otherOwedCents: owed('charge'),
-      isLate: open.some((c) => c.type === 'rent' && c.date < lateAfter),
+      isLate: open.some((c) => c.type === 'rent' && isPastGrace(c.date)),
     },
     rows,
   } satisfies LedgerResult
