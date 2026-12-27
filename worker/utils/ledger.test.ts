@@ -212,6 +212,21 @@ describe('computeLedger with charges', () => {
       ['payment', 7500],
     ])
   })
+
+  it('orders entries made at the same time by id, after rent', () => {
+    const payments = ['pay_c', 'pay_a', 'pay_b'].map((id) => ({
+      ...payment('2027-01-01', 10000),
+      id,
+    }))
+    const { rows } = ledgerOn('2027-01-01', payments)
+
+    expect(rows.map((r) => [r.id, r.balanceAfterCents])).toEqual([
+      [null, 100000],
+      ['pay_a', 90000],
+      ['pay_b', 80000],
+      ['pay_c', 70000],
+    ])
+  })
 })
 
 describe('applyPayment', () => {
