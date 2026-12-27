@@ -61,15 +61,17 @@ const app = new Hono<AppEnv>().get(
     ])
 
     if (!tenant) throw notFound('Tenant')
-    return c.json(
-      computeLedger({
-        today: Temporal.PlainDate.from(today(tenant.settings.timeZone)),
+    const date = today(tenant.settings.timeZone)
+    return c.json({
+      today: date,
+      ...computeLedger({
+        today: Temporal.PlainDate.from(date),
         leases: leaseRows,
         payments: paymentRows,
         charges: chargeRows,
         rules: tenant.rules,
       }),
-    )
+    })
   },
 )
 

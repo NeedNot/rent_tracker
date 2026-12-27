@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import CardSection from '../../../components/ui/card-section'
 import Item, { ItemGroup } from '../../../components/ui/item'
 import PaymentRow from '../../payments/components/payment-row'
@@ -10,7 +10,7 @@ type LedgerCardProps = {
   title: string
   hint?: string
   actions?: ReactNode
-  rows: Ledger[]
+  rows: LedgerEntry[]
 }
 
 export default function LedgerCard({

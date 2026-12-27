@@ -1,6 +1,6 @@
 import { Banknote, Clock, House, Receipt, type LucideIcon } from 'lucide-react'
 import type { ReactElement } from 'react'
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import Badge from '../../../components/ui/badge'
 import Item, {
   ItemContent,
@@ -13,7 +13,7 @@ import { voidStyles } from '../types/void-styles'
 
 type RowStyle = { icon: LucideIcon; circle: string; amount: string }
 
-const typeStyles: Record<Ledger['type'], RowStyle> = {
+const typeStyles: Record<LedgerEntry['type'], RowStyle> = {
   rent: { icon: House, circle: 'bg-line-subtle text-ink', amount: 'text-ink' },
   lateFee: {
     icon: Clock,
@@ -28,7 +28,7 @@ const typeStyles: Record<Ledger['type'], RowStyle> = {
   },
 }
 
-const title = (row: Ledger) => {
+const title = (row: LedgerEntry) => {
   const month = row.month ? formatMonth(row.month) : ''
   if (row.type === 'rent') return `${month} rent`
   if (row.type === 'lateFee') return `Late fee · ${month}`
@@ -36,7 +36,7 @@ const title = (row: Ledger) => {
   return 'Payment'
 }
 
-const meta = (row: Ledger) => {
+const meta = (row: LedgerEntry) => {
   const date = formatMonthDay(row.date)
   if (row.type === 'rent') return `Due ${date}`
   if (row.type === 'lateFee') return `Added ${date}`
@@ -45,7 +45,7 @@ const meta = (row: Ledger) => {
 }
 
 type LedgerRowProps = {
-  row: Ledger
+  row: LedgerEntry
   // replaces the date line
   description?: string
   // makes the whole row tappable, e.g. a sheet trigger

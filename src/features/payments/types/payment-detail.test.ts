@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import { appliedChargeDescription } from './payment-detail'
 
-const rent: Ledger = {
+const rent: LedgerEntry = {
   type: 'rent',
   id: null,
   month: '2026-11',

@@ -1,4 +1,4 @@
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 
 export type PaymentActor = {
   name: string
@@ -7,7 +7,7 @@ export type PaymentActor = {
 }
 
 export type AppliedCharge = {
-  charge: Ledger
+  charge: LedgerEntry
   appliedCents: number
   // still owed on the charge after this payment
   remainingCents: number

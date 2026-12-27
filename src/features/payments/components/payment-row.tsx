@@ -1,4 +1,4 @@
-import type { Ledger } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import { BottomSheetTrigger } from '../../../components/ui/bottom-sheet'
 import LedgerRow from '../../ledger/components/ledger-row'
 import { paymentDetailSheet } from '../sheets'
@@ -6,7 +6,7 @@ import { paymentDetailSheet } from '../sheets'
 type PaymentRowProps = {
   tenantId: string
   paymentId: string
-  row: Ledger
+  row: LedgerEntry
 }
 
 export default function PaymentRow({
