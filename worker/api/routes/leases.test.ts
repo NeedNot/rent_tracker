@@ -419,7 +419,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('reopens the lease when lastDay is null', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, {
       firstDay: '2026-01-01',
       lastDay: '2026-12-31',
@@ -435,7 +435,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('clears the automatic close when lastDay is null', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, {
       firstDay: '2026-07-01',
@@ -459,7 +459,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('returns 409 when lastDay is null and a later lease exists', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
     const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
 
@@ -476,7 +476,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('keeps a manual lastDay when it is omitted', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, {
       firstDay: '2026-01-01',
       lastDay: '2026-12-31',
@@ -491,7 +491,7 @@ describe('PATCH /api/leases/:id', () => {
   })
 
   it('rejects null for firstDay', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
 
     const res = await api.leases[':id'].$patch({
