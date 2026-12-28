@@ -120,6 +120,21 @@ describe('computeLedger', () => {
     expect(summaryOn('2027-01-07', []).isLate).toBe(true)
   })
 
+  it.each([1e9, Number.MAX_SAFE_INTEGER])(
+    'is not late within a grace period of %d days',
+    (gracePeriodDays) => {
+      const { summary } = computeLedger({
+        today: Temporal.PlainDate.from('2027-01-15'),
+        rules: { ...rules, gracePeriodDays },
+        leases: [lease],
+        payments: [],
+        charges: [],
+      })
+
+      expect(summary).toMatchObject({ rentOwedCents: 100000, isLate: false })
+    },
+  )
+
   it.each(['cancelled', 'bounced'] as const)(
     'keeps a %s payment in the ledger without counting it',
     (status) => {
