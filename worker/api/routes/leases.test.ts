@@ -433,6 +433,90 @@ describe('PATCH /api/leases/:id', () => {
     })
   })
 
+  it('reopens the lease when lastDay is null', async () => {
+    const tenant = await createTenant()
+    const lease = await createLease(tenant.id, {
+      firstDay: '2026-01-01',
+      lastDay: '2026-12-31',
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: lease.id },
+      json: { lastDay: null },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ...lease, lastDay: null })
+  })
+
+  it('clears the automatic close when lastDay is null', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, {
+      firstDay: '2026-07-01',
+      lastDay: '2026-08-31',
+    })
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: second.id,
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: first.id },
+      json: { firstDay: '2026-09-01', lastDay: null },
+    })
+
+    expect(res.status).toBe(200)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: null,
+      closedByLeaseId: null,
+    })
+  })
+
+  it('returns 409 when lastDay is null and a later lease exists', async () => {
+    const tenant = await createTenant()
+    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
+    const second = await createLease(tenant.id, { firstDay: '2026-07-01' })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: first.id },
+      json: { lastDay: null },
+    })
+
+    expect(res.status).toBe(409)
+    expect(await storedLease(first.id)).toEqual({
+      lastDay: '2026-06-30',
+      closedByLeaseId: second.id,
+    })
+  })
+
+  it('keeps a manual lastDay when it is omitted', async () => {
+    const tenant = await createTenant()
+    const lease = await createLease(tenant.id, {
+      firstDay: '2026-01-01',
+      lastDay: '2026-12-31',
+    })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: lease.id },
+      json: { firstDay: '2026-02-01' },
+    })
+
+    expect(await res.json()).toEqual({ ...lease, firstDay: '2026-02-01' })
+  })
+
+  it('rejects null for firstDay', async () => {
+    const tenant = await createTenant()
+    const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
+
+    const res = await api.leases[':id'].$patch({
+      param: { id: lease.id },
+      json: { firstDay: null } as never,
+    })
+
+    expect(res.status).toBe(400)
+  })
+
   it('returns 409 when the new dates overlap another lease', async () => {
     const tenant = await createTenant()
     const first = await createLease(tenant.id, {
