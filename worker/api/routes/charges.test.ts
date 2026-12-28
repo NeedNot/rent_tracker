@@ -95,7 +95,7 @@ describe('POST /api/charges', () => {
   ])(
     'answers a late fee charged on %s for %s with %i',
     async (chargedOn, forMonth, status) => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
 
       const res = await api.charges.$post({
         json: {
@@ -131,7 +131,7 @@ describe('POST /api/charges', () => {
   })
 
   it.each(['', '   '])('stores a blank note %j as null', async (note) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.charges.$post({
       json: {
@@ -199,7 +199,7 @@ describe('PATCH /api/charges/:id', () => {
   ])(
     'answers a late fee charged on %s for %s with %i',
     async (chargedOn, forMonth, status) => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const charge = await createCharge(tenant.id)
 
       const res = await api.charges[':id'].$patch({
@@ -213,7 +213,7 @@ describe('PATCH /api/charges/:id', () => {
 
   describe('with a note and a month set', () => {
     const createLateFee = async () => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const res = await api.charges.$post({
         json: {
           tenantId: tenant.id,
@@ -252,7 +252,7 @@ describe('PATCH /api/charges/:id', () => {
   it.each(['type', 'amountCents', 'chargedOn', 'cancelled'])(
     'rejects null for %s',
     async (field) => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const charge = await createCharge(tenant.id)
 
       const res = await api.charges[':id'].$patch({
@@ -285,7 +285,7 @@ describe('PATCH /api/charges/:id', () => {
   })
 
   it.each(['', '   ', null])('clears the note when given %j', async (note) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const created = await api.charges.$post({
       json: {
@@ -308,7 +308,7 @@ describe('PATCH /api/charges/:id', () => {
   })
 
   it('trims the note and keeps it when omitted', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const created = await api.charges.$post({
       json: {

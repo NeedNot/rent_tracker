@@ -31,7 +31,7 @@ describe('POST /api/payments', () => {
     ['1999-12-31', 400],
     ['2000-01-01', 201],
   ])('answers a paidOn of %s with %i', async (paidOn, status) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.payments.$post({
       json: {
@@ -46,7 +46,7 @@ describe('POST /api/payments', () => {
   })
 
   it.each(['', '   '])('stores a blank note %j as null', async (note) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const res = await api.payments.$post({
       json: {
@@ -85,7 +85,7 @@ describe('PATCH /api/payments/:id', () => {
     ['1999-12-31', 400],
     ['2000-01-01', 200],
   ])('answers a paidOn of %s with %i', async (paidOn, status) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
     const payment = await createPayment(tenant.id)
 
     const res = await api.payments[':id'].$patch({
@@ -110,7 +110,7 @@ describe('PATCH /api/payments/:id', () => {
 
   describe('with a note and a status set', () => {
     const createBounced = async () => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const { id } = await createPayment(tenant.id)
       const res = await api.payments[':id'].$patch({
         param: { id },
@@ -143,7 +143,7 @@ describe('PATCH /api/payments/:id', () => {
   it.each(['amountCents', 'paidOn', 'method', 'status'])(
     'rejects null for %s',
     async (field) => {
-      const tenant = await createTenant()
+      const tenant = await createTenant(api)
       const payment = await createPayment(tenant.id)
 
       const res = await api.payments[':id'].$patch({
@@ -176,7 +176,7 @@ describe('PATCH /api/payments/:id', () => {
   })
 
   it.each(['', '   ', null])('clears the note when given %j', async (note) => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const created = await api.payments.$post({
       json: {
@@ -199,7 +199,7 @@ describe('PATCH /api/payments/:id', () => {
   })
 
   it('trims the note and keeps it when omitted', async () => {
-    const tenant = await createTenant()
+    const tenant = await createTenant(api)
 
     const created = await api.payments.$post({
       json: {
