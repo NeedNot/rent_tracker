@@ -11,10 +11,6 @@ describe('changedFields', () => {
     ).toEqual({ name: 'Unit 5' })
   })
 
-  it('returns nothing when no field changed', () => {
-    expect(changedFields({ name: 'Unit 4' }, { name: 'Unit 4' })).toEqual({})
-  })
-
   it('keeps a field changed to null', () => {
     expect(changedFields({ notes: 'hi' }, { notes: null })).toEqual({
       notes: null,

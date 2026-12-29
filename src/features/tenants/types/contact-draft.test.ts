@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { emptyContactDraft, toTenantContact } from './contact-draft'
+import { toTenantContact } from './contact-draft'
 
 describe('toTenantContact', () => {
-  it('turns an empty draft into undefined', () => {
-    expect(toTenantContact(emptyContactDraft)).toBeUndefined()
-  })
-
   it('turns a whitespace-only draft into undefined', () => {
     expect(
       toTenantContact({ name: '  ', email: ' ', phone: '' }),

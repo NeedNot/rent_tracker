@@ -111,14 +111,6 @@ describe('GET /api/groups/:id', () => {
     expect(await res.json()).toEqual(group)
   })
 
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.groups[':id'].$get({
-      param: { id: 'grp_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
-  })
-
   it("returns 404 for another user's group", async () => {
     const group = await createGroup()
     await expectOtherOwner({

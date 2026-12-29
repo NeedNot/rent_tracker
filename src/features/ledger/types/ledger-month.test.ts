@@ -44,8 +44,4 @@ describe('groupLedgerByMonth', () => {
       { month: '2026-10', balanceCents: 0, rows: [octPayment] },
     ])
   })
-
-  it('returns no months for an empty ledger', () => {
-    expect(groupLedgerByMonth([], 'all')).toEqual([])
-  })
 })

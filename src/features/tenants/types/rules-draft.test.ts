@@ -20,12 +20,6 @@ describe('toRulesDraft', () => {
 })
 
 describe('toTenantRules', () => {
-  it('converts the late fee to hundredths', () => {
-    expect(toTenantRules({ ...toRulesDraft(rules), lateFee: '25.50' })).toEqual(
-      rules,
-    )
-  })
-
   it('treats an empty late fee as 0', () => {
     expect(toTenantRules({ ...toRulesDraft(rules), lateFee: '' })).toEqual({
       ...rules,

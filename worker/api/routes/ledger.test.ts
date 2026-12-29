@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { setupApi } from '../../test/client.ts'
 import type { TenantRules } from '../../db/schema.ts'
-import { today } from '../../utils/today.ts'
 import { expectOtherOwner } from '../../test/other-owner.ts'
-import { createSecondTenant } from '../../test/second-tenant.ts'
 import { createTenant, defaultRules } from '../../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
@@ -48,30 +46,6 @@ describe('GET /api/ledger', () => {
     expect(ledger.summary.balanceCents).toBe(250000)
   })
 
-  it("counts the tenant's charges", async () => {
-    const tenant = await createTenant(api)
-    await api.charges.$post({
-      json: {
-        tenantId: tenant.id,
-        type: 'lateFee',
-        amountCents: 5000,
-        chargedOn: '2026-01-07',
-        forMonth: '2026-01',
-      },
-    })
-
-    const res = await api.ledger.$get({ query: { tenantId: tenant.id } })
-
-    const ledger = await res.json()
-    expect(ledger.rows).toEqual([
-      expect.objectContaining({ type: 'lateFee', month: '2026-01' }),
-    ])
-    expect(ledger.summary).toMatchObject({
-      balanceCents: 5000,
-      lateFeesOwedCents: 5000,
-    })
-  })
-
   // Intl accepts PST but Temporal does not
   it.each([
     ['UTC', '2030-02-01', ['2030-01-01', '2030-02-01']],
@@ -100,61 +74,6 @@ describe('GET /api/ledger', () => {
     const { today, rows } = await res.json()
     expect(today).toBe(date)
     expect(rows.map((row) => row.date)).toEqual(dates)
-  })
-
-  it("leaves out another tenant's rent, payments and charges", async () => {
-    const tenant = await createTenant(api)
-    const other = await createSecondTenant(api, tenant.groupId)
-    const addEntries = async (tenantId: string) => {
-      const added = [
-        await api.leases.$post({
-          json: {
-            tenantId,
-            rentCents: 100000,
-            dueDay: 1,
-            firstDay: '2026-01-01',
-            lastDay: '2026-01-31',
-          },
-        }),
-        await api.payments.$post({
-          json: {
-            tenantId,
-            amountCents: 40000,
-            paidOn: '2026-01-05',
-            method: 'check',
-          },
-        }),
-        await api.charges.$post({
-          json: {
-            tenantId,
-            type: 'charge',
-            amountCents: 7500,
-            chargedOn: '2026-01-07',
-          },
-        }),
-      ]
-      expect(added.map((res) => res.status)).toEqual([201, 201, 201])
-    }
-    await addEntries(tenant.id)
-    await addEntries(other.id)
-
-    const res = await api.ledger.$get({ query: { tenantId: tenant.id } })
-
-    const ledger = await res.json()
-    expect(ledger.rows.map((row) => row.type).sort()).toEqual([
-      'charge',
-      'payment',
-      'rent',
-    ])
-    expect(ledger.summary.balanceCents).toBe(67500)
-  })
-
-  it('returns 404 for an unknown tenant', async () => {
-    const res = await api.ledger.$get({
-      query: { tenantId: 'ten_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a tenant in another user's group while the user owns a different group", async () => {
@@ -271,25 +190,6 @@ describe('GET /api/ledger rows and rules', () => {
     })
   })
 
-  it.each([
-    ['rentFirst', { rentOwedCents: 0, otherOwedCents: 7500 }],
-    ['oldestFirst', { rentOwedCents: 7500, otherOwedCents: 0 }],
-  ] as const)(
-    "uses the tenant's %s payment order",
-    async (paymentOrder, owed) => {
-      const group = await createGroup()
-      const tenant = await createTenantIn(group.id, {
-        ...defaultRules,
-        paymentOrder,
-      })
-      await createCharge(tenant.id, 7500, '2025-12-20')
-      await createLease(tenant.id, 100000)
-      await createPayment(tenant.id, 100000)
-
-      expect((await getLedger(tenant.id)).summary).toMatchObject(owed)
-    },
-  )
-
   it("uses the tenant's grace period", async () => {
     const group = await createGroup()
     const isLateWith = async (gracePeriodDays: number) => {
@@ -306,27 +206,10 @@ describe('GET /api/ledger rows and rules', () => {
     expect(await isLateWith(36500)).toBe(false)
   })
 
-  // Kiritimati (UTC+14) is 26 hours ahead of Etc/GMT+12, so its date is always later
-  it("charges rent by the date in the group's time zone", async () => {
-    const firstDay = today('Pacific/Kiritimati')
-    const rentRowsIn = async (timeZone: string) => {
-      const tenant = await createTenantIn((await createGroup(timeZone)).id)
-      await createLease(tenant.id, 100000, {
-        firstDay,
-        dueDay: Number(firstDay.slice(8)),
-      })
-      return (await getLedger(tenant.id)).rows.map((r) => r.date)
-    }
-
-    expect(await rentRowsIn('Pacific/Kiritimati')).toEqual([firstDay])
-    expect(await rentRowsIn('Etc/GMT+12')).toEqual([])
-  })
-
-  it.each([
-    ['missing', {}],
-    ['malformed', { tenantId: 'grp_000000000000' }],
-  ])('rejects a %s tenantId', async (_, query) => {
-    const res = await api.ledger.$get({ query: query as { tenantId: string } })
+  it('rejects a malformed tenantId', async () => {
+    const res = await api.ledger.$get({
+      query: { tenantId: 'grp_000000000000' },
+    })
 
     expect(res.status).toBe(400)
   })

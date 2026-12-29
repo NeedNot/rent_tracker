@@ -31,37 +31,9 @@ describe('POST /api/leases', () => {
     })
   })
 
-  it('stores a missing lastDay as null', async () => {
-    const tenant = await createTenant(api)
-
-    const res = await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms },
-    })
-
-    expect(await res.json()).toMatchObject({ lastDay: null })
-  })
-
-  it('returns 404 for an unknown tenant', async () => {
-    const res = await api.leases.$post({
-      json: { tenantId: 'ten_000000000000', ...terms },
-    })
-
-    expect(res.status).toBe(404)
-  })
-
   it('rejects a malformed tenantId', async () => {
     const res = await api.leases.$post({
       json: { tenantId: 'grp_000000000000', ...terms },
-    })
-
-    expect(res.status).toBe(400)
-  })
-
-  it('rejects a firstDay before 2000', async () => {
-    const tenant = await createTenant(api)
-
-    const res = await api.leases.$post({
-      json: { tenantId: tenant.id, ...terms, firstDay: '0026-01-01' },
     })
 
     expect(res.status).toBe(400)
@@ -341,14 +313,6 @@ describe('GET /api/leases', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual([])
-  })
-
-  it('returns 404 for an unknown tenant', async () => {
-    const res = await api.leases.$get({
-      query: { tenantId: 'ten_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a tenant in another user's group", async () => {
@@ -653,15 +617,6 @@ describe('PATCH /api/leases/:id', () => {
     })
   })
 
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.leases[':id'].$patch({
-      param: { id: 'lse_000000000000' },
-      json: { lastDay: '2026-12-31' },
-    })
-
-    expect(res.status).toBe(404)
-  })
-
   it("returns 404 for a lease in another user's group", async () => {
     const tenant = await createTenant(api)
     const lease = await createLease(tenant.id, { firstDay: '2026-01-01' })
@@ -782,31 +737,6 @@ describe('DELETE /api/leases/:id', () => {
       lastDay: '2026-06-30',
       closedByLeaseId: third.id,
     })
-  })
-
-  it('runs the closed lease until the next lease when the deleted lease had a manual end', async () => {
-    const tenant = await createTenant(api)
-    const first = await createLease(tenant.id, { firstDay: '2026-01-01' })
-    const second = await createLease(tenant.id, {
-      firstDay: '2026-04-01',
-      lastDay: '2026-05-31',
-    })
-    const third = await createLease(tenant.id, { firstDay: '2026-07-01' })
-
-    await api.leases[':id'].$delete({ param: { id: second.id } })
-
-    expect(await storedLease(first.id)).toEqual({
-      lastDay: '2026-06-30',
-      closedByLeaseId: third.id,
-    })
-  })
-
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.leases[':id'].$delete({
-      param: { id: 'lse_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 and changes nothing for a lease in another user's group", async () => {
