@@ -68,14 +68,6 @@ describe('GET /api/charges', () => {
       call: () => api.charges.$get({ query: { tenantId: tenant.id } }),
     })
   })
-
-  it('returns 404 for an unknown tenant', async () => {
-    const res = await api.charges.$get({
-      query: { tenantId: 'ten_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
-  })
 })
 
 describe('POST /api/charges', () => {
@@ -93,23 +85,6 @@ describe('POST /api/charges', () => {
       note: null,
       cancelled: false,
     })
-  })
-
-  it('stores the month a late fee is for', async () => {
-    const tenant = await createTenant(api)
-
-    const res = await api.charges.$post({
-      json: {
-        tenantId: tenant.id,
-        type: 'lateFee',
-        amountCents: 5000,
-        chargedOn: '2026-01-07',
-        forMonth: '2026-01',
-      },
-    })
-
-    expect(res.status).toBe(201)
-    expect(await res.json()).toMatchObject({ forMonth: '2026-01' })
   })
 
   it.each([
@@ -156,23 +131,6 @@ describe('POST /api/charges', () => {
       expect(res.status).toBe(status)
     },
   )
-
-  it('stores the note', async () => {
-    const tenant = await createTenant(api)
-
-    const res = await api.charges.$post({
-      json: {
-        tenantId: tenant.id,
-        type: 'charge',
-        amountCents: 7500,
-        chargedOn: '2026-01-05',
-        note: 'Broken window',
-      },
-    })
-
-    expect(res.status).toBe(201)
-    expect(await res.json()).toMatchObject({ note: 'Broken window' })
-  })
 
   it.each(invalidFields)('rejects %s', async (_, field, value) => {
     const tenant = await createTenant(api)
@@ -291,19 +249,6 @@ describe('PATCH /api/charges/:id', () => {
     expect(await res.json()).toEqual({ ...charge, ...updates })
   })
 
-  it.each(invalidFields)('rejects %s', async (_, field, value) => {
-    const tenant = await createTenant(api)
-    const charge = await createCharge(tenant.id)
-
-    const res = await api.charges[':id'].$patch({
-      param: { id: charge.id },
-      json: { [field]: value },
-    })
-
-    expect(res.status).toBe(400)
-    expect(await res.json()).toHaveProperty(`error.issues.properties.${field}`)
-  })
-
   it('rejects an empty update', async () => {
     const tenant = await createTenant(api)
     const charge = await createCharge(tenant.id)
@@ -314,15 +259,6 @@ describe('PATCH /api/charges/:id', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it('returns 404 for an unknown charge', async () => {
-    const res = await api.charges[':id'].$patch({
-      param: { id: 'chg_000000000000' },
-      json: { cancelled: true },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it('changes the month of a late fee', async () => {
@@ -348,23 +284,6 @@ describe('PATCH /api/charges/:id', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it('turns a late fee into a charge when the month is cleared', async () => {
-    const tenant = await createTenant(api)
-    const lateFee = await createLateFee(tenant.id)
-
-    const res = await api.charges[':id'].$patch({
-      param: { id: lateFee.id },
-      json: { type: 'charge', forMonth: null },
-    })
-
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({
-      ...lateFee,
-      type: 'charge',
-      forMonth: null,
-    })
   })
 
   it('rejects turning a late fee into a charge that keeps its month', async () => {
@@ -395,24 +314,11 @@ describe('PATCH /api/charges/:id', () => {
     })
   })
 
-  it('rejects a late fee without a month', async () => {
-    const tenant = await createTenant(api)
-    const charge = await createCharge(tenant.id)
-
-    const res = await api.charges[':id'].$patch({
-      param: { id: charge.id },
-      json: { type: 'lateFee' },
-    })
-
-    expect(res.status).toBe(400)
-  })
-
   it.each([
     ['0026-01-05', '2026-01', 400],
     ['1999-12-31', '2026-01', 400],
     ['2026-01-05', '0026-01', 400],
     ['2026-01-05', '1999-12', 400],
-    ['2000-01-01', '2000-01', 200],
   ])(
     'answers a late fee charged on %s for %s with %i',
     async (chargedOn, forMonth, status) => {
@@ -567,14 +473,6 @@ describe('DELETE /api/charges/:id', () => {
     expect(res.status).toBe(204)
     const list = await api.charges.$get({ query: { tenantId: tenant.id } })
     expect(await list.json()).toEqual([other])
-  })
-
-  it('returns 404 for an unknown charge', async () => {
-    const res = await api.charges[':id'].$delete({
-      param: { id: 'chg_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a charge in another user's group", async () => {

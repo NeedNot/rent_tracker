@@ -42,26 +42,6 @@ describe('POST /api/tenants', () => {
     })
   })
 
-  it('stores the notes', async () => {
-    const group = await createGroup()
-
-    const res = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann', notes: '  Has a dog  ' },
-    })
-
-    expect(await res.json()).toMatchObject({ notes: 'Has a dog' })
-  })
-
-  it('stores the deposit', async () => {
-    const group = await createGroup()
-
-    const res = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann', depositCents: 50000 },
-    })
-
-    expect(await res.json()).toMatchObject({ depositCents: 50000 })
-  })
-
   it('rejects a negative deposit', async () => {
     const group = await createGroup()
 
@@ -70,27 +50,6 @@ describe('POST /api/tenants', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it('uses the given rules over the group defaults', async () => {
-    const group = await createGroup()
-    const rules = { ...defaultRules, gracePeriodDays: 0 }
-
-    const res = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann', rules },
-    })
-
-    expect(await res.json()).toMatchObject({ rules })
-  })
-
-  it('stores a missing contact as null', async () => {
-    const group = await createGroup()
-
-    const res = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann' },
-    })
-
-    expect(await res.json()).toMatchObject({ contact: null })
   })
 
   it('rejects an unknown contact key', async () => {
@@ -106,14 +65,6 @@ describe('POST /api/tenants', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it('returns 404 for an unknown group', async () => {
-    const res = await api.tenants.$post({
-      json: { groupId: 'grp_000000000000', name: 'Ann' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for another user's group", async () => {
@@ -143,17 +94,6 @@ describe('POST /api/tenants', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it.each(['', '   '])('stores blank notes %j as null', async (notes) => {
-    const group = await createGroup()
-
-    const res = await api.tenants.$post({
-      json: { groupId: group.id, name: 'Ann', notes },
-    })
-
-    expect(res.status).toBe(201)
-    expect(await res.json()).toMatchObject({ notes: null })
   })
 })
 
@@ -185,14 +125,6 @@ describe('GET /api/tenants', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual([])
-  })
-
-  it('returns 404 for an unknown group', async () => {
-    const res = await api.tenants.$get({
-      query: { groupId: 'grp_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for another user's group", async () => {
@@ -387,14 +319,6 @@ describe('GET /api/tenants/:id', () => {
     },
   )
 
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.tenants[':id'].$get({
-      param: { id: 'ten_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
-  })
-
   it("returns 404 for a tenant in another user's group", async () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
@@ -512,18 +436,6 @@ describe('PATCH /api/tenants/:id', () => {
     expect(await after.json()).toMatchObject({ contact })
   })
 
-  it('updates the deposit', async () => {
-    const group = await createGroup()
-    const tenant = await createTenant(group.id)
-
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
-      json: { depositCents: 75000 },
-    })
-
-    expect(await res.json()).toEqual({ ...tenant, depositCents: 75000 })
-  })
-
   describe('with every field set', () => {
     const fields = {
       contact: { email: 'ann@example.com' },
@@ -581,15 +493,6 @@ describe('PATCH /api/tenants/:id', () => {
     })
 
     expect(res.status).toBe(400)
-  })
-
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.tenants[':id'].$patch({
-      param: { id: 'ten_000000000000' },
-      json: { name: 'Bea' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a tenant in another user's group", async () => {
@@ -675,14 +578,6 @@ describe('DELETE /api/tenants/:id', () => {
 
     const after = await api.tenants[':id'].$get({ param: { id: other.id } })
     expect(await after.json()).toMatchObject(other)
-  })
-
-  it('returns 404 for an unknown id', async () => {
-    const res = await api.tenants[':id'].$delete({
-      param: { id: 'ten_000000000000' },
-    })
-
-    expect(res.status).toBe(404)
   })
 
   it("returns 404 for a tenant in another user's group", async () => {

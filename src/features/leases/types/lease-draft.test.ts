@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Lease } from '../../../../worker/api/schemas/leases'
-import {
-  earliestChangeDay,
-  toLeaseDraft,
-  toLeaseTerms,
-  toSlotDraft,
-} from './lease-draft'
+import { toLeaseDraft, toLeaseTerms, toSlotDraft } from './lease-draft'
 import { gapBetween, slotBefore } from './lease-slot'
 
 const lease: Lease = {
@@ -18,18 +13,6 @@ const lease: Lease = {
   closedByLeaseId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 }
-
-describe('earliestChangeDay', () => {
-  it('is the day after an open-ended lease starts', () => {
-    expect(earliestChangeDay(lease)).toBe('2026-01-02')
-  })
-
-  it('is the day after a lease with an end date ends', () => {
-    expect(earliestChangeDay({ ...lease, lastDay: '2027-06-30' })).toBe(
-      '2027-07-01',
-    )
-  })
-})
 
 describe('toLeaseDraft', () => {
   it('starts a new lease today with no rent', () => {

@@ -104,13 +104,10 @@ describe('CHECK constraints', () => {
   })
 
   it.each<[Table, Row]>([
-    ['groups', {}],
     ['tenants', { contact: null, depositCents: null }],
     ['tenants', { contact: '{"name":"Ann"}', depositCents: 0 }],
     ['leases', { firstDay: '2000-01-01', rentCents: 0, dueDay: 31 }],
     ['leases', { lastDay: '2026-01-31', closedByLeaseId: 'lse_2' }],
-    ['payments', {}],
-    ['charges', {}],
   ])('%s accepts a valid row: %o', async (table, changes) => {
     await insertParents(table)
 

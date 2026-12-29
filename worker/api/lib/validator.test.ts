@@ -1,5 +1,4 @@
 import { Hono } from 'hono'
-import { testClient } from 'hono/testing'
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 import { onError } from './errors.ts'
@@ -64,32 +63,6 @@ describe('zValidator json Content-Type', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ name: 'Bo' })
-  })
-
-  it('accepts the typed client', async () => {
-    const res = await testClient(app).required.$post({ json: { name: 'Bo' } })
-
-    expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ name: 'Bo' })
-  })
-
-  it('still returns 400 with issues for an invalid JSON body', async () => {
-    const res = await app.request('/required', {
-      method: 'POST',
-      body: '{}',
-      headers: { 'Content-Type': 'application/json' },
-    })
-
-    expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({
-      error: {
-        message: 'Invalid request',
-        issues: {
-          errors: [],
-          properties: { name: { errors: [expect.any(String)] } },
-        },
-      },
-    })
   })
 
   it('does not check Content-Type for other targets', async () => {

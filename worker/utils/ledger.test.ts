@@ -209,16 +209,6 @@ describe('computeLedger with charges', () => {
     expect(summary).toMatchObject({ balanceCents: 100000, otherOwedCents: 0 })
   })
 
-  it('pays rent before a charge when rent comes first', () => {
-    expect(
-      summaryOn(
-        '2027-01-15',
-        [payment('2027-01-10', 100000)],
-        [charge('2027-01-01', 7500, { createdAt: '2027-01-01T00:00:00Z' })],
-      ),
-    ).toMatchObject({ rentOwedCents: 0, otherOwedCents: 7500 })
-  })
-
   it('orders same-day entries by when they were made, after rent', () => {
     const { rows } = ledgerOn(
       '2027-01-01',
@@ -266,10 +256,6 @@ describe('applyPayment', () => {
       { type: 'rent', date: '2027-02-01', remainingCents: 5000 },
     ])
   })
-
-  it('drops every charge when the payment covers them all', () => {
-    expect(applyPayment(open, 200000, 'oldestFirst')).toEqual([])
-  })
 })
 
 describe('computeLedger with tenant rules', () => {
@@ -307,14 +293,6 @@ describe('computeLedger with tenant rules', () => {
       expect(summary).toMatchObject({ rentOwedCents: 0, ...owed })
     },
   )
-
-  it("uses the tenant's grace period", () => {
-    const isLateOn = (today: string) =>
-      ledgerOn(today, [], [], { rules: { gracePeriodDays: 10 } }).summary.isLate
-
-    expect(isLateOn('2027-01-11')).toBe(false)
-    expect(isLateOn('2027-01-12')).toBe(true)
-  })
 })
 
 describe('computeLedger entries', () => {

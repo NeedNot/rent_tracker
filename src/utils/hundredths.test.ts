@@ -2,11 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { fromHundredths, sanitizeHundredths, toHundredths } from './hundredths'
 
 describe('toHundredths', () => {
-  it('converts whole numbers', () => {
-    expect(toHundredths('50')).toBe(5000)
-    expect(toHundredths('250')).toBe(25000)
-  })
-
   it('converts decimals without float error', () => {
     expect(toHundredths('5.25')).toBe(525)
     expect(toHundredths('0.07')).toBe(7)

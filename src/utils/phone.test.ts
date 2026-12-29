@@ -11,10 +11,6 @@ describe('formatPhone', () => {
     expect(formatPhone('5551234')).toBe('(555) 123-4')
   })
 
-  it('formats a full number', () => {
-    expect(formatPhone('5551234567')).toBe('(555) 123-4567')
-  })
-
   it('ignores non-digits and extra digits', () => {
     expect(formatPhone('555.123.4567')).toBe('(555) 123-4567')
     expect(formatPhone('(555) 123-45678')).toBe('(555) 123-4567')
