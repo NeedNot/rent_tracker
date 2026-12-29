@@ -9,9 +9,8 @@ import {
 } from '../schemas/leases.ts'
 import { leases, leasesPublic, nowIso, tenants } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
-import { HTTPException } from 'hono/http-exception'
 import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
-import { notFound } from '../lib/errors.ts'
+import { ConstraintError, notFound } from '../lib/errors.ts'
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { isCheckError, isLeaseOverlapError } from '../../db/errors.ts'
@@ -109,9 +108,7 @@ const app = new Hono<AppEnv>()
       .batch([closeNewest, insertLease])
       .catch((err) => {
         if (isLeaseOverlapError(err))
-          throw new HTTPException(409, {
-            message: overlapMessage,
-          })
+          throw new ConstraintError(409, overlapMessage, err)
         throw err
       })
 
@@ -162,11 +159,13 @@ const app = new Hono<AppEnv>()
         : updateLease
       const [result] = await update.catch((err) => {
         if (isLeaseOverlapError(err))
-          throw new HTTPException(409, { message: overlapMessage })
+          throw new ConstraintError(409, overlapMessage, err)
         if (isCheckError(err, 'leases_last_day_check'))
-          throw new HTTPException(400, {
-            message: 'firstDay must be on or before lastDay',
-          })
+          throw new ConstraintError(
+            400,
+            'firstDay must be on or before lastDay',
+            err,
+          )
         throw err
       })
 

@@ -1,5 +1,4 @@
 import { Hono } from 'hono'
-import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from '../type.ts'
 import { zValidator } from '../lib/validator.ts'
 import {
@@ -19,7 +18,7 @@ import {
 import { prefixedId } from '../../db/id.ts'
 import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
 import { isCheckError } from '../../db/errors.ts'
-import { notFound } from '../lib/errors.ts'
+import { ConstraintError, notFound } from '../lib/errors.ts'
 import { and, desc, eq, sql } from 'drizzle-orm'
 
 const app = new Hono<AppEnv>()
@@ -107,7 +106,7 @@ const app = new Hono<AppEnv>()
         .returning(chargesPublic)
         .catch((err) => {
           if (isCheckError(err, 'charges_for_month_check'))
-            throw new HTTPException(400, { message: forMonthMessage })
+            throw new ConstraintError(400, forMonthMessage, err)
           throw err
         })
 
