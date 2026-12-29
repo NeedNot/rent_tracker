@@ -19,11 +19,10 @@ import {
 } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
 import { today } from '../../utils/today.ts'
-import { HTTPException } from 'hono/http-exception'
 import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../../db/errors.ts'
 import { canAccessGroup } from '../../db/access.ts'
-import { notFound } from '../lib/errors.ts'
+import { ConstraintError, notFound } from '../lib/errors.ts'
 
 const app = new Hono<AppEnv>()
   // list a group's tenants
@@ -161,9 +160,11 @@ const app = new Hono<AppEnv>()
       .returning({ deletedId: tenants.id })
       .catch((err) => {
         if (isForeignKeyError(err))
-          throw new HTTPException(409, {
-            message: 'Tenant still has leases, payments or charges',
-          })
+          throw new ConstraintError(
+            409,
+            'Tenant still has leases, payments or charges',
+            err,
+          )
         throw err
       })
 

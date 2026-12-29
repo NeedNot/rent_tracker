@@ -1,7 +1,7 @@
 import { inspect } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setupApi } from '../test/client.ts'
-import { defaultRules } from '../test/fixtures.ts'
+import { createTenant, defaultRules } from '../test/fixtures.ts'
 
 const { api, d1 } = await setupApi()
 
@@ -9,6 +9,28 @@ const createGroup = async () => {
   const res = await api.groups.$post({
     json: { name: 'Maple St', settings: { timeZone: 'UTC' }, defaultRules },
   })
+  return res.json()
+}
+
+const createCharge = async (tenantId: string) => {
+  const res = await api.charges.$post({
+    json: {
+      tenantId,
+      type: 'charge',
+      amountCents: 7500,
+      chargedOn: '2026-01-05',
+    },
+  })
+  return res.json()
+}
+
+const postLease = (tenantId: string, firstDay: string, lastDay: string) =>
+  api.leases.$post({
+    json: { tenantId, rentCents: 100000, dueDay: 1, firstDay, lastDay },
+  })
+
+const createLease = async (...args: Parameters<typeof postLease>) => {
+  const res = await postLease(...args)
   return res.json()
 }
 
@@ -88,20 +110,8 @@ describe('unexpected database failures', () => {
   })
 
   it('does not mistake a note for a constraint failure', async () => {
-    const group = await createGroup()
-    const tenant = await (
-      await api.tenants.$post({ json: { groupId: group.id, name: 'Ann' } })
-    ).json()
-    const charge = await (
-      await api.charges.$post({
-        json: {
-          tenantId: tenant.id,
-          type: 'charge',
-          amountCents: 7500,
-          chargedOn: '2026-01-05',
-        },
-      })
-    ).json()
+    const tenant = await createTenant(api)
+    const charge = await createCharge(tenant.id)
     await failOn('UPDATE ON charges')
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -114,5 +124,95 @@ describe('unexpected database failures', () => {
 
     expect(res.status).toBe(500)
     expect(log).toHaveBeenCalledOnce()
+  })
+})
+
+describe('database errors sent as a 400 or 409', () => {
+  it.each([
+    [
+      'deleting a group with tenants',
+      409,
+      'FOREIGN KEY constraint failed',
+      async () => {
+        const { groupId } = await createTenant(api)
+        return () => api.groups[':id'].$delete({ param: { id: groupId } })
+      },
+    ],
+    [
+      'deleting a tenant with charges',
+      409,
+      'FOREIGN KEY constraint failed',
+      async () => {
+        const { id } = await createTenant(api)
+        await createCharge(id)
+        return () => api.tenants[':id'].$delete({ param: { id } })
+      },
+    ],
+    [
+      'creating an overlapping lease',
+      409,
+      'leases_no_overlap',
+      async () => {
+        const { id } = await createTenant(api)
+        await createLease(id, '2026-01-01', '2026-12-31')
+        return () => postLease(id, '2026-06-01', '2026-06-30')
+      },
+    ],
+    [
+      'moving a lease onto another',
+      409,
+      'leases_no_overlap',
+      async () => {
+        const tenant = await createTenant(api)
+        await createLease(tenant.id, '2026-01-01', '2026-06-30')
+        const { id } = await createLease(tenant.id, '2026-07-01', '2026-12-31')
+        return () =>
+          api.leases[':id'].$patch({
+            param: { id },
+            json: { firstDay: '2026-06-01' },
+          })
+      },
+    ],
+    [
+      'ending a lease before it starts',
+      400,
+      'leases_last_day_check',
+      async () => {
+        const tenant = await createTenant(api)
+        const { id } = await createLease(tenant.id, '2026-01-01', '2026-12-31')
+        return () =>
+          api.leases[':id'].$patch({
+            param: { id },
+            json: { lastDay: '2025-12-31' },
+          })
+      },
+    ],
+    [
+      'a late fee without its month',
+      400,
+      'charges_for_month_check',
+      async () => {
+        const tenant = await createTenant(api)
+        const { id } = await createCharge(tenant.id)
+        return () =>
+          api.charges[':id'].$patch({
+            param: { id },
+            json: { type: 'lateFee', note: 'secret note' },
+          })
+      },
+    ],
+  ])('logs the cause of %s', async (_, status, cause, prepare) => {
+    const send = await prepare()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const res = await send()
+
+    expect(res.status).toBe(status)
+    expect(await res.json()).toEqual({ error: { message: expect.any(String) } })
+    expect(warn).toHaveBeenCalledOnce()
+    expect(logged(warn)).toContain(cause)
+    expect(logged(warn)).not.toContain('secret note')
+    expect(error).not.toHaveBeenCalled()
   })
 })

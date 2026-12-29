@@ -53,6 +53,17 @@ describe('onError', () => {
     expect(await res.json()).toEqual({ error: { message: 'Bad' } })
   })
 
+  // Hono's jwt middleware puts the rejected token in its cause
+  it('does not log the cause of other 4xx errors', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await respondTo(new HTTPException(401, { cause: new Error('token') }))
+
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+  })
+
   it('sends the issues of a validation error', async () => {
     const app = new Hono()
       .get('/', zValidator('query', z.object({ id: z.string() })), (c) =>

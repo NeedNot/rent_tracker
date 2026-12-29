@@ -13,19 +13,27 @@ export class ValidationError extends HTTPException {
   }
 }
 
+// a database error the client can fix; its cause is logged but never sent
+export class ConstraintError extends HTTPException {
+  constructor(status: 400 | 409, message: string, cause: unknown) {
+    super(status, { message, cause })
+  }
+}
+
 export const notFound = (resource: string) =>
   new HTTPException(404, { message: `${resource} with that id not found` })
 
 // a DrizzleQueryError's message, stack and params all hold the bound values
-const logError = (err: unknown) => {
+const logError = (err: unknown, log = console.error) => {
   if (err instanceof DrizzleQueryError)
-    console.error('Failed query:', err.query, err.cause)
-  else console.error(err)
+    log('Failed query:', err.query, err.cause)
+  else log(err)
 }
 
 export const onError: ErrorHandler = (err, c) => {
   if (err instanceof HTTPException) {
     if (err.status >= 500) logError(err.cause ?? err)
+    else if (err instanceof ConstraintError) logError(err.cause, console.warn)
     // Hono's own middleware puts its headers on err.res and leaves the message empty
     err.res?.headers.forEach((value, name) => {
       if (name !== 'content-type' && name !== 'content-length')

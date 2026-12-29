@@ -5,7 +5,7 @@ import {
   updateGroupSchema,
 } from '../schemas/groups.ts'
 import type { AppEnv } from '../type.ts'
-import { notFound } from '../lib/errors.ts'
+import { ConstraintError, notFound } from '../lib/errors.ts'
 import { zValidator } from '../lib/validator.ts'
 import { isForeignKeyError } from '../../db/errors.ts'
 import { HTTPException } from 'hono/http-exception'
@@ -81,9 +81,7 @@ const app = new Hono<AppEnv>()
       .returning({ deletedId: groups.id })
       .catch((err) => {
         if (isForeignKeyError(err))
-          throw new HTTPException(409, {
-            message: 'Group still has tenants',
-          })
+          throw new ConstraintError(409, 'Group still has tenants', err)
         throw err
       })
 
