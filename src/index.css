@@ -1,36 +1,254 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource/space-grotesk/500.css';
-@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource-variable/archivo/wdth.css';
 
+/* Colors and type come from rent-tracker-statement.fig. "text/primary" there is text-primary here. */
 @theme {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter Variable', sans-serif;
+  /* only the design's colors and type exist, and corners are square */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
 
-  --color-canvas: #f5f3ee;
-  --color-surface: #ffffff;
-  --color-ink: #17191c;
-  --color-ink-muted: #5c6166;
-  --color-on-ink-muted: #c9cdd1;
-  --color-line: #e3dfd6;
-  --color-line-subtle: #eeebe4;
-  --color-brand: #0e5a47;
-  --color-brand-on-ink: #7fd6b5;
-  --color-danger: #b3261e;
-  --color-danger-on-ink: #ffb4ab;
-  --color-danger-soft: #fae3df;
-  --color-warning: #8a4b08;
-  --color-warning-dot: #d17f1c;
-  --color-warning-soft: #fcebd2;
-  --color-success: #1d6b3f;
-  --color-success-soft: #ddefe3;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
 
-  --radius-card: 16px;
-  --radius-hero: 20px;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-gray-100: #f0f0f0;
+  --color-gray-300: #d4d4d4;
+  --color-gray-600: #575757;
+  --color-blue-600: #1b2bd8;
+  --color-red-600: #c4141f;
+  --color-green-600: #087a3e;
+
+  --text-color-primary: var(--color-black);
+  --text-color-secondary: var(--color-gray-600);
+  --text-color-action: var(--color-blue-600);
+  --text-color-payment: var(--color-green-600);
+  --text-color-late: var(--color-red-600);
+  --text-color-danger: var(--color-red-600);
+  --text-color-inverse: var(--color-white);
+  --text-color-on-color: var(--color-white);
+  --text-color-disabled: var(--color-gray-600);
+
+  --background-color-page: var(--color-white);
+  --background-color-muted: var(--color-gray-100);
+  --background-color-inverse: var(--color-black);
+  --background-color-action: var(--color-blue-600);
+  --background-color-late: var(--color-red-600);
+  --background-color-danger: var(--color-red-600);
+  --background-color-scrim: var(--color-black);
+  --background-color-disabled: var(--color-gray-100);
+  --background-color-quiet-hover: rgb(0 0 0 / 0.06);
+  --background-color-quiet-pressed: rgb(0 0 0 / 0.12);
+  --background-color-solid-hover: rgb(0 0 0 / 0.16);
+  --background-color-solid-pressed: rgb(0 0 0 / 0.32);
+  --background-color-inverse-hover: rgb(255 255 255 / 0.2);
+  --background-color-inverse-pressed: rgb(255 255 255 / 0.32);
+  --background-color-disabled-veil: rgb(255 255 255 / 0.6);
+
+  --border-color-subtle: var(--color-gray-300);
+  --border-color-strong: var(--color-black);
+  --border-color-control: var(--color-gray-600);
+  --border-color-action: var(--color-blue-600);
+  --border-color-danger: var(--color-red-600);
+  --border-color-inverse: var(--color-white);
+  --border-color-disabled: var(--color-gray-300);
+
+  --outline-color-focus: var(--color-blue-600);
+  --outline-color-focus-gap: var(--color-white);
+}
+
+@utility type-display {
+  /* a ratio, because Headline shrinks long amounts */
+  font: 700 104px / calc(92 / 104) var(--font-sans);
+  font-stretch: 66%;
+  letter-spacing: -0.03em;
+}
+
+@utility type-title-lg {
+  font: 700 48px/48px var(--font-sans);
+  font-stretch: 70%;
+  letter-spacing: -0.02em;
+}
+
+@utility type-title-md {
+  font: 700 32px/36px var(--font-sans);
+  font-stretch: 85%;
+  letter-spacing: -0.01em;
+}
+
+@utility type-title-sm {
+  font: 700 24px/28px var(--font-sans);
+  font-stretch: 85%;
+}
+
+@utility type-body-lg {
+  font: 400 18px/24px var(--font-sans);
+}
+
+@utility type-body-lg-strong {
+  font: 600 18px/24px var(--font-sans);
+}
+
+@utility type-body {
+  font: 400 16px/22px var(--font-sans);
+}
+
+@utility type-body-strong {
+  font: 600 16px/22px var(--font-sans);
+}
+
+@utility type-body-link {
+  font: 600 16px/22px var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@utility type-body-struck {
+  font: 400 16px/22px var(--font-sans);
+  text-decoration: line-through;
+}
+
+@utility type-caption {
+  font: 400 14px/18px var(--font-sans);
+}
+
+@utility type-caption-strong {
+  font: 600 14px/18px var(--font-sans);
+}
+
+/* Hover and press lay a color over the background, under the content. Pick the
+   tone by what is underneath: quiet on white, solid on a color, inverse on black.
+   --press-inset makes the area larger than the element: [--press-inset:0_-16px] */
+@property --press-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@utility press-area {
+  position: relative;
+  isolation: isolate;
+  transition: --press-color 120ms cubic-bezier(0.33, 1, 0.68, 1);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--press-inset, 0);
+    z-index: -1;
+    background: var(--press-color);
+  }
+}
+
+@utility press-quiet {
+  @apply press-area;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      --press-color: var(--background-color-quiet-hover);
+    }
+  }
+  &:active:not(:disabled, [data-disabled]) {
+    --press-color: var(--background-color-quiet-pressed);
+  }
+}
+
+@utility press-solid {
+  @apply press-area;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      --press-color: var(--background-color-solid-hover);
+    }
+  }
+  &:active:not(:disabled, [data-disabled]) {
+    --press-color: var(--background-color-solid-pressed);
+  }
+}
+
+@utility press-inverse {
+  @apply press-area;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [data-disabled]) {
+      --press-color: var(--background-color-inverse-hover);
+    }
+  }
+  &:active:not(:disabled, [data-disabled]) {
+    --press-color: var(--background-color-inverse-pressed);
+  }
+}
+
+/* blue ring with a white gap, around the element */
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--outline-color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--outline-color-focus-gap);
+  }
+}
+
+/* the same ring inside the press area, for rows and icons that touch their neighbors */
+@utility focus-ring-inside {
+  outline: none;
+
+  &:focus-visible::after {
+    outline: 2px solid var(--outline-color-focus);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--outline-color-focus-gap);
+  }
+}
+
+/* the rule under an input, or a picker's button. Later states win. */
+@utility field-rule {
+  border-bottom: 2px solid var(--border-color-control);
+  outline: none;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--border-color-strong);
+    }
+  }
+  &:is([data-invalid], :has([aria-invalid='true'])) {
+    border-color: var(--border-color-danger);
+  }
+  &:is(:focus-visible, :not(button):focus-within) {
+    border-color: var(--border-color-action);
+  }
+  &:is(:disabled, [data-disabled], :has(input:disabled, textarea:disabled)) {
+    border-color: var(--border-color-disabled);
+  }
+
+  /* the rule shows the focus, so inputs inside don't */
+  & :is(input, textarea) {
+    outline: none;
+  }
+}
+
+/* field-rule on a gray box, which darkens on hover while nothing else is going on */
+@utility field-box {
+  @apply field-rule;
+  background-color: var(--background-color-muted);
+
+  @media (hover: hover) {
+    &:hover:not(
+        :focus-within,
+        :disabled,
+        [data-disabled],
+        [data-invalid],
+        :has(input:disabled, textarea:disabled, [aria-invalid='true'])
+      ) {
+      background-image: linear-gradient(
+        var(--background-color-quiet-hover),
+        var(--background-color-quiet-hover)
+      );
+    }
+  }
 }
 
 @layer base {
   body {
-    @apply bg-canvas text-ink font-sans;
+    @apply bg-page text-primary type-body;
   }
 }

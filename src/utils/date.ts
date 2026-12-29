@@ -41,6 +41,12 @@ export const addDays = (date: string, days: number) => {
   return result.toISOString().slice(0, 10)
 }
 
+// the date where the user is, "2026-12-29"
+export const localToday = () => new Date().toLocaleDateString('en-CA')
+
+export const daysBetween = (start: string, end: string) =>
+  Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000)
+
 // how far date is from start to end, clamped to 0..1
 export const progressBetween = (start: string, end: string, date: string) => {
   const span = Date.parse(end) - Date.parse(start)

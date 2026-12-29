@@ -1,57 +1,47 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check } from 'lucide-react'
-
-const variants = {
-  tiles: {
-    group: 'grid grid-cols-3 gap-2',
-    chip: 'border-line bg-surface data-checked:border-brand data-checked:bg-brand/10 data-checked:text-brand ring-brand h-12 justify-center rounded-xl px-2 text-center leading-tight font-medium data-checked:font-semibold data-checked:ring-1 data-checked:ring-inset',
-  },
-  pills: {
-    group: 'flex flex-wrap gap-2',
-    chip: 'border-line bg-surface data-checked:border-ink data-checked:bg-ink h-10 rounded-full px-4 font-semibold data-checked:text-white',
-  },
-}
+import { Toggle } from '@base-ui/react/toggle'
+import { ToggleGroup } from '@base-ui/react/toggle-group'
+import { cn } from '../../lib/utils'
 
 type ChipGroupProps<T extends string> = {
-  labelledBy?: string
-  label?: string
+  label: string
   value: T
-  onChange: (value: T) => void
-  options: readonly { value: T; label: string }[]
-  variant?: keyof typeof variants
+  onValueChange: (value: T) => void
+  options: { value: T; label: string }[]
+  disabled?: boolean
 }
 
 export default function ChipGroup<T extends string>({
-  labelledBy,
   label,
   value,
-  onChange,
+  onValueChange,
   options,
-  variant = 'tiles',
+  disabled,
 }: ChipGroupProps<T>) {
-  const { group, chip } = variants[variant]
-
   return (
-    <RadioGroup
-      aria-labelledby={labelledBy}
+    <ToggleGroup<T>
       aria-label={label}
-      value={value}
-      onValueChange={(next) => onChange(next as T)}
-      className={group}
+      value={[value]}
+      onValueChange={([next]) => {
+        // pressing the selected chip reports nothing pressed; one stays on
+        if (next !== undefined) onValueChange(next)
+      }}
+      disabled={disabled}
+      className="flex flex-wrap gap-2"
     >
       {options.map((option) => (
-        <Radio.Root
+        <Toggle<T>
           key={option.value}
           value={option.value}
-          className={`focus-visible:outline-brand flex cursor-pointer items-center gap-1.5 border text-sm transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 ${chip}`}
+          className={cn(
+            'focus-ring type-caption-strong data-disabled:text-disabled flex min-h-11 items-center justify-center px-3.5 py-1',
+            option.value === value
+              ? 'press-solid bg-action text-on-color data-disabled:bg-(--border-color-disabled)'
+              : 'press-quiet bg-muted text-primary data-disabled:bg-disabled',
+          )}
         >
-          <Radio.Indicator className="flex">
-            <Check aria-hidden className="size-4" strokeWidth={2.6} />
-          </Radio.Indicator>
           {option.label}
-        </Radio.Root>
+        </Toggle>
       ))}
-    </RadioGroup>
+    </ToggleGroup>
   )
 }
