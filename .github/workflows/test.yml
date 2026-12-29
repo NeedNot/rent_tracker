@@ -8,33 +8,38 @@ on:
     branches:
       - master
 
-# The job only needs to read the code. It does not push or change settings.
+# The jobs only need to read the code. They do not push or change settings.
 permissions:
   contents: read
 
+# The two jobs run side by side, so CI takes as long as the slower one.
 jobs:
   test:
-    name: Lint, format, typecheck, and test
+    name: Test
     runs-on: ubuntu-latest
-    # Runs take about a minute. Stop a hung one before GitHub's 6-hour default.
+    # Runs take under a minute. Stop a hung one before GitHub's 6-hour default.
     timeout-minutes: 10
     steps:
-      # Download the commit that started this run.
       - name: Check out the repository
         uses: actions/checkout@v7
 
-      # Node 24 matches @types/node in package.json. Vitest accepts
-      # Node 22.12+, 24, or 26+. The cache skips re-downloading packages
-      # when package-lock.json has not changed.
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
+      - name: Install Node.js and dependencies
+        uses: ./.github/actions/setup
 
-      # Install the exact versions saved in package-lock.json.
-      - name: Install dependencies
-        run: npm ci
+      # "npm test" is "vitest run": one pass, then the process exits.
+      - name: Run tests
+        run: npm test
+
+  checks:
+    name: Lint, format, typecheck, build, and migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Node.js and dependencies
+        uses: ./.github/actions/setup
 
       # Same command as "npm run lint": oxlint.
       - name: Lint
@@ -69,7 +74,3 @@ jobs:
       # Wrangler does, to a new local database that is thrown away.
       - name: Apply migrations to a local database
         run: npm run db:migrate:local -- --persist-to "$RUNNER_TEMP/d1"
-
-      # "npm test" is "vitest run": one pass, then the process exits.
-      - name: Run tests
-        run: npm test
