@@ -3,23 +3,22 @@ import Button from '../../../components/ui/button'
 import ChoiceList from '../../../components/ui/choice-list'
 import Field from '../../../components/ui/field'
 import LateFeeFields from '../../../components/ui/late-fee-fields'
-import Message from '../../../components/ui/message'
 import Picker from '../../../components/ui/picker'
+import SaveError from '../../../components/ui/save-error'
 import SectionHead from '../../../components/ui/section-head'
 import {
   MAX_NAME_LENGTH,
   paymentOrderOptions,
   type GroupDraft,
 } from '../types/group-draft'
-import { localTimeZone, timeZoneOptions } from '../types/time-zone'
+import { timeZoneOptions } from '../types/time-zone'
 
 type NewGroupFormProps = {
   draft: GroupDraft
   onChange: (changes: Partial<GroupDraft>) => void
   onSubmit: () => void
   saving: boolean
-  // why the last try failed
-  error?: string
+  failed: boolean
 }
 
 export default function NewGroupForm({
@@ -27,7 +26,7 @@ export default function NewGroupForm({
   onChange,
   onSubmit,
   saving,
-  error,
+  failed,
 }: NewGroupFormProps) {
   const [submitted, setSubmitted] = useState(false)
   const nameInput = useRef<HTMLInputElement>(null)
@@ -64,7 +63,7 @@ export default function NewGroupForm({
         <Picker
           label="Time zone"
           hint="Decides when rent turns late"
-          options={timeZoneOptions(localTimeZone())}
+          options={timeZoneOptions(draft.timeZone)}
           value={draft.timeZone}
           onValueChange={(timeZone) => onChange({ timeZone })}
         />
@@ -91,13 +90,9 @@ export default function NewGroupForm({
         />
       </div>
       <div className="flex flex-col gap-4.5 pt-6.5">
-        {error && (
-          <Message tone="alert" title="This group wasn’t created">
-            {error}
-          </Message>
-        )}
+        {failed && <SaveError title="This group wasn’t created" />}
         <Button type="submit" loading={saving}>
-          {error ? 'Try again' : 'Create group'}
+          {failed ? 'Try again' : 'Create group'}
         </Button>
       </div>
     </form>

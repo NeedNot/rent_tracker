@@ -1,24 +1,52 @@
+// STUB: see UI_STUBS.md
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
+import type { NewTenant } from '../types/tenant-draft'
 
-type CreateTenantInput = InferRequestType<
-  typeof client.api.tenants.$post
->['json']
-
-const createTenant = async (input: CreateTenantInput) => {
-  const response = await client.api.tenants.$post({ json: input })
+// Two requests for now. The API's tenant has only a unit's name, so the person's goes with the contact.
+const createTenant = async (
+  groupId: string,
+  { unit, name, contact, rules, depositCents, lease }: NewTenant,
+) => {
+  const response = await client.api.tenants.$post({
+    json: {
+      groupId,
+      name: unit,
+      contact: {
+        name,
+        email: contact.email ?? undefined,
+        phone: contact.phone ?? undefined,
+      },
+      rules,
+      depositCents,
+    },
+  })
   if (!response.ok) {
     throw new Error(`Failed to create tenant: ${response.status}`)
   }
-  return response.json()
+  const tenant = await response.json()
+
+  const leaseResponse = await client.api.leases
+    .$post({ json: { tenantId: tenant.id, ...lease } })
+    .catch(() => undefined)
+  if (!leaseResponse?.ok) {
+    // or trying again would add the tenant twice
+    await client.api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    throw new Error(`Failed to create lease: ${leaseResponse?.status}`)
+  }
+  return tenant
 }
 
 export const useCreateTenant = (groupId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: createTenant,
+    mutationFn: (tenant: NewTenant) => createTenant(groupId, tenant),
+    // fail right away when offline, instead of waiting for a connection
+    networkMode: 'always',
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['tenants', { groupId }] }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['tenants'] }),
+        queryClient.invalidateQueries({ queryKey: ['groups', 'summaries'] }),
+      ]),
   })
 }

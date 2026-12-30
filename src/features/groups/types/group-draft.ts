@@ -26,13 +26,6 @@ export const emptyGroupDraft = (): GroupDraft => ({
   paymentOrder: 'rentFirst',
 })
 
-export const isUntouched = (draft: GroupDraft) => {
-  const empty = emptyGroupDraft()
-  return (Object.keys(empty) as (keyof GroupDraft)[]).every(
-    (key) => draft[key] === empty[key],
-  )
-}
-
 export const toNewGroup = (draft: GroupDraft) => ({
   name: draft.name.trim(),
   address: draft.address.trim() || null,

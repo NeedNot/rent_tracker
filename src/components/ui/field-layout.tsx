@@ -11,8 +11,6 @@ export type FieldLayoutProps = {
 }
 
 type Props = FieldLayoutProps & {
-  /** False when the control is a button, like a Select trigger: pressing the label then focuses it without opening it. */
-  nativeLabel?: boolean
   /** The FieldFrame with its control. */
   children: ReactNode
 }
@@ -25,7 +23,6 @@ export default function FieldLayout({
   hint,
   error,
   disabled,
-  nativeLabel = true,
   children,
 }: Props) {
   return (
@@ -35,8 +32,6 @@ export default function FieldLayout({
       className="row-span-3 grid w-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-subgrid content-start gap-y-0"
     >
       <Field.Label
-        nativeLabel={nativeLabel}
-        render={nativeLabel ? undefined : <div />}
         className={cn(
           'type-caption self-end wrap-break-word',
           error ? 'text-danger' : 'text-secondary',

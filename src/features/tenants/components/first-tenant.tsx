@@ -10,7 +10,7 @@ export default function FirstTenant({ groupId }: FirstTenantProps) {
       <p className="type-body-lg">
         Add the first tenant to start the statement.
       </p>
-      <ButtonLink to={`/groups/${groupId}/tenants/new`}>
+      <ButtonLink to={`/groups/${groupId}/tenants/new`} preventScrollReset>
         Add a tenant
       </ButtonLink>
     </div>

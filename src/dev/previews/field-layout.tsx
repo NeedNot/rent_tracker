@@ -1,22 +1,17 @@
-import { Select } from '@base-ui/react/select'
+import { Input } from '@base-ui/react/input'
 import FieldFrame from '../../components/ui/field-frame'
 import FieldLayout, {
   type FieldLayoutProps,
 } from '../../components/ui/field-layout'
+import { fieldInput } from '../../components/ui/field-styles'
 import Variant from '../variant'
 
-// around a Select's button, kept closed; Field and Currency Field show it around an input
 function Example(props: FieldLayoutProps) {
   return (
-    <FieldLayout nativeLabel={false} {...props}>
-      <Select.Root value="5 days" open={false}>
-        <Select.Trigger
-          render={<FieldFrame variant="line" render={<button />} />}
-          className="type-body-strong data-disabled:text-disabled h-11 text-left"
-        >
-          <Select.Value />
-        </Select.Trigger>
-      </Select.Root>
+    <FieldLayout {...props}>
+      <FieldFrame variant="line" className="h-11">
+        <Input defaultValue="5 days" className={fieldInput} />
+      </FieldFrame>
     </FieldLayout>
   )
 }

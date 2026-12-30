@@ -22,6 +22,12 @@ const monthYear = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+const shortMonthYear = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
 export const formatDate = (date: string) => shortDate.format(new Date(date))
 
 // "2026-12-01" -> "Dec 1"
@@ -35,10 +41,29 @@ export const formatMonth = (month: string) =>
 export const formatMonthYear = (month: string) =>
   monthYear.format(new Date(`${month}-01`))
 
+// "2026-12" -> "Dec 2026"
+export const formatShortMonthYear = (month: string) =>
+  shortMonthYear.format(new Date(`${month}-01`))
+
 export const addDays = (date: string, days: number) => {
   const result = new Date(date)
   result.setUTCDate(result.getUTCDate() + days)
   return result.toISOString().slice(0, 10)
+}
+
+// "2026-12", 1 -> "2027-01"
+export const addMonths = (month: string, count: number) => {
+  const result = new Date(`${month}-01`)
+  result.setUTCMonth(result.getUTCMonth() + count)
+  return result.toISOString().slice(0, 7)
+}
+
+// "2026-12", "2027-02" -> ["2026-12", "2027-01", "2027-02"]
+export const monthsBetween = (first: string, last: string) => {
+  const months: string[] = []
+  for (let month = first; month <= last; month = addMonths(month, 1))
+    months.push(month)
+  return months
 }
 
 // the date where the user is, "2026-12-29"

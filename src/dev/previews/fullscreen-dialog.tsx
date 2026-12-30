@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Select } from '@base-ui/react/select'
 import Button from '../../components/ui/button'
-import FieldFrame from '../../components/ui/field-frame'
+import Field from '../../components/ui/field'
 import FullscreenDialog from '../../components/ui/fullscreen-dialog'
+import Picker from '../../components/ui/picker'
 import Variant from '../variant'
 
-const days = ['3 days', '5 days', '10 days']
+const days = [3, 5, 10].map((value) => ({ value, label: `${value} days` }))
 
 type OpenerProps = {
   label: string
@@ -24,10 +24,26 @@ function Opener({ label, children }: OpenerProps) {
   )
 }
 
+function GroupFields() {
+  const [name, setName] = useState('Birch Row')
+  const [grace, setGrace] = useState(5)
+  return (
+    <>
+      <Field label="Name" value={name} onValueChange={setName} />
+      <Picker
+        label="Days of grace"
+        options={days}
+        value={grace}
+        onValueChange={setGrace}
+      />
+    </>
+  )
+}
+
 export default function FullscreenDialogPreview() {
   return (
     <>
-      <Variant name="With a field and a select that opens above it">
+      <Variant name="With a field and a list">
         <Opener label="New group">
           {(close) => (
             <FullscreenDialog
@@ -36,37 +52,7 @@ export default function FullscreenDialogPreview() {
               onClose={close}
             >
               <div className="flex flex-col gap-5 px-4 pt-6">
-                <FieldFrame variant="line" className="h-11">
-                  <input
-                    aria-label="Name"
-                    defaultValue="Birch Row"
-                    className="type-body-strong w-full"
-                  />
-                </FieldFrame>
-                <Select.Root defaultValue="5 days">
-                  <FieldFrame
-                    variant="line"
-                    render={<Select.Trigger aria-label="Days of grace" />}
-                    className="type-body-strong h-11"
-                  >
-                    <Select.Value />
-                  </FieldFrame>
-                  <Select.Portal>
-                    <Select.Positioner alignItemWithTrigger={false}>
-                      <Select.Popup className="bg-page border-strong w-(--anchor-width) border">
-                        {days.map((day) => (
-                          <Select.Item
-                            key={day}
-                            value={day}
-                            className="data-highlighted:bg-muted p-3"
-                          >
-                            <Select.ItemText>{day}</Select.ItemText>
-                          </Select.Item>
-                        ))}
-                      </Select.Popup>
-                    </Select.Positioner>
-                  </Select.Portal>
-                </Select.Root>
+                <GroupFields />
                 <Button>Create group</Button>
               </div>
             </FullscreenDialog>

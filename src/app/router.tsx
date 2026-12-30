@@ -43,8 +43,16 @@ const router = createBrowserRouter([
       {
         path: 'groups/:groupId',
         lazy: async () => ({
-          Component: (await import('./routes/group')).default,
+          Component: withPopups((await import('./routes/group')).default),
         }),
+        children: [
+          {
+            path: 'tenants/new',
+            lazy: async () => ({
+              Component: (await import('./routes/new-tenant')).default,
+            }),
+          },
+        ],
       },
     ],
   },

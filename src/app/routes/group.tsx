@@ -50,6 +50,7 @@ export default function GroupRoute() {
       <AppBar backTo="/">
         <ButtonLink
           to={`/groups/${groupId}/tenants/new`}
+          preventScrollReset
           variant="icon"
           aria-label="Add a tenant"
         >

@@ -200,7 +200,7 @@
   }
 }
 
-/* the rule under an input, or a picker's button. Later states win. */
+/* the rule under an input. Later states win. A disabled option doesn't disable its select. */
 @utility field-rule {
   border-bottom: 2px solid var(--border-color-control);
   outline: none;
@@ -210,20 +210,46 @@
       border-color: var(--border-color-strong);
     }
   }
-  /* :where, or this would outrank the error below */
-  &:is(:focus-visible, :where(:not(button)):focus-within) {
+  &:focus-within {
     border-color: var(--border-color-action);
   }
   &:is([data-invalid], :has([aria-invalid='true'])) {
     border-color: var(--border-color-danger);
   }
-  &:is(:disabled, [data-disabled], :has(input:disabled, textarea:disabled)) {
+  &:is(
+    :disabled,
+    [data-disabled],
+    :has(:is(input, select, textarea):disabled)
+  ) {
     border-color: var(--border-color-disabled);
   }
 
   /* the rule shows the focus, so inputs inside don't */
-  & :is(input, textarea) {
+  & :is(input, select, textarea) {
     outline: none;
+  }
+}
+
+/* a date input that leaves its text to the span over it, until it has the focus */
+@utility date-input {
+  appearance: none;
+  background: none;
+  text-align: left;
+
+  &:not(:focus) {
+    color: transparent;
+  }
+  &::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  /* Chrome's button, stretched so a tap anywhere opens the calendar */
+  &::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    opacity: 0;
+    cursor: inherit;
   }
 }
 
@@ -238,7 +264,7 @@
         :disabled,
         [data-disabled],
         [data-invalid],
-        :has(input:disabled, textarea:disabled, [aria-invalid='true'])
+        :has(:is(input, select, textarea):disabled, [aria-invalid='true'])
       ) {
       background-image: linear-gradient(
         var(--background-color-quiet-hover),

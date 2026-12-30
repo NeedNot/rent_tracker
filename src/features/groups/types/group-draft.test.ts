@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createGroupSchema } from '../../../../worker/api/schemas/groups'
-import { emptyGroupDraft, isUntouched, toNewGroup } from './group-draft'
+import { emptyGroupDraft, toNewGroup } from './group-draft'
 
 const draft = { ...emptyGroupDraft(), name: ' Birch Row ', address: '  ' }
 
@@ -19,14 +19,6 @@ it('sends an empty late fee as 0', () => {
   expect(
     toNewGroup({ ...draft, lateFeeAmount: null }).defaultRules.lateFeeAmount,
   ).toBe(0)
-})
-
-it('is untouched until an answer differs from the start', () => {
-  expect(isUntouched(emptyGroupDraft())).toBe(true)
-  expect(isUntouched({ ...emptyGroupDraft(), address: '19 Birch Row' })).toBe(
-    false,
-  )
-  expect(isUntouched({ ...emptyGroupDraft(), lateFeeAmount: null })).toBe(false)
 })
 
 it('makes something the API accepts', () => {

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  addMonths,
   formatDate,
   formatMonthYear,
+  formatShortMonthYear,
+  monthsBetween,
   progressBetween,
   recentMonths,
 } from './date'
@@ -27,6 +30,32 @@ describe('addDays', () => {
 
   it('handles leap days', () => {
     expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+  })
+})
+
+describe('formatShortMonthYear', () => {
+  it('shortens the month without shifting time zones', () => {
+    expect(formatShortMonthYear('2027-01')).toBe('Jan 2027')
+  })
+})
+
+describe('addMonths', () => {
+  it('moves across year ends in both directions', () => {
+    expect(addMonths('2027-01', 1)).toBe('2027-02')
+    expect(addMonths('2026-12', 1)).toBe('2027-01')
+    expect(addMonths('2027-01', -13)).toBe('2025-12')
+  })
+})
+
+describe('monthsBetween', () => {
+  it('lists both ends and every month in between', () => {
+    expect(monthsBetween('2026-11', '2027-02')).toEqual([
+      '2026-11',
+      '2026-12',
+      '2027-01',
+      '2027-02',
+    ])
+    expect(monthsBetween('2027-01', '2027-01')).toEqual(['2027-01'])
   })
 })
 

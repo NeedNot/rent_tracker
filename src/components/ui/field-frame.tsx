@@ -11,7 +11,7 @@ type FieldFrameProps = useRender.ComponentProps<'div'> & {
   variant: keyof typeof variants
 }
 
-// The surface and bottom rule around an input, or a picker's button.
+// The surface and bottom rule around an input.
 // Height, padding and gap come from className.
 export default function FieldFrame({
   variant,

@@ -1,32 +1,77 @@
-export type TimeZoneOption = { value: string; label: string }
-
-const common: TimeZoneOption[] = [
-  { value: 'America/New_York', label: 'New York, Eastern Time' },
-  { value: 'America/Chicago', label: 'Chicago, Central Time' },
-  { value: 'America/Denver', label: 'Denver, Mountain Time' },
-  { value: 'America/Phoenix', label: 'Phoenix, Mountain Time' },
-  { value: 'America/Los_Angeles', label: 'Los Angeles, Pacific Time' },
-  { value: 'America/Anchorage', label: 'Anchorage, Alaska Time' },
-  { value: 'Pacific/Honolulu', label: 'Honolulu, Hawaii Time' },
+// One city for each time in the world. Many more names exist, but they keep the
+// same time as one of these: Detroit and Toronto are America/New_York.
+const timeZones = [
+  'Africa/Cairo',
+  'Africa/Johannesburg',
+  'Africa/Lagos',
+  'America/Adak',
+  'America/Anchorage',
+  'America/Bogota',
+  'America/Chicago',
+  'America/Denver',
+  'America/Halifax',
+  'America/Los_Angeles',
+  'America/Mexico_City',
+  'America/Miquelon',
+  'America/New_York',
+  'America/Noronha',
+  'America/Nuuk',
+  'America/Phoenix',
+  'America/Puerto_Rico',
+  'America/Santiago',
+  'America/Sao_Paulo',
+  'America/St_Johns',
+  'Antarctica/Troll',
+  'Asia/Bangkok',
+  'Asia/Dhaka',
+  'Asia/Dubai',
+  'Asia/Gaza',
+  'Asia/Jerusalem',
+  'Asia/Kabul',
+  'Asia/Karachi',
+  'Asia/Kathmandu',
+  'Asia/Kolkata',
+  'Asia/Shanghai',
+  'Asia/Tehran',
+  'Asia/Tokyo',
+  'Asia/Yangon',
+  'Atlantic/Azores',
+  'Atlantic/Cape_Verde',
+  'Atlantic/Reykjavik',
+  'Australia/Adelaide',
+  'Australia/Brisbane',
+  'Australia/Darwin',
+  'Australia/Eucla',
+  'Australia/Lord_Howe',
+  'Australia/Sydney',
+  'Europe/Athens',
+  'Europe/London',
+  'Europe/Moscow',
+  'Europe/Paris',
+  'Pacific/Auckland',
+  'Pacific/Chatham',
+  'Pacific/Easter',
+  'Pacific/Fiji',
+  'Pacific/Gambier',
+  'Pacific/Honolulu',
+  'Pacific/Kiritimati',
+  'Pacific/Marquesas',
+  'Pacific/Norfolk',
+  'Pacific/Noumea',
+  'Pacific/Pago_Pago',
+  'Pacific/Pitcairn',
+  'Pacific/Tongatapu',
 ]
-
-// "America/Detroit" -> "Detroit, Eastern Time"
-const describe = (timeZone: string) => {
-  const city = timeZone.split('/').at(-1)!.replaceAll('_', ' ')
-  const name = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    timeZoneName: 'longGeneric',
-  })
-    .formatToParts()
-    .find(({ type }) => type === 'timeZoneName')?.value
-  return name ? `${city}, ${name}` : city
-}
 
 export const localTimeZone = () =>
   Intl.DateTimeFormat().resolvedOptions().timeZone
 
-// the common US ones, after the user's own if it isn't among them
-export const timeZoneOptions = (local: string): TimeZoneOption[] =>
-  common.some(({ value }) => value === local)
-    ? common
-    : [{ value: local, label: describe(local) }, ...common]
+// the date there, "2026-12-29"
+export const todayIn = (timeZone: string) =>
+  new Date().toLocaleDateString('en-CA', { timeZone })
+
+// the current one can be another name for a time in the list, like America/Detroit
+export const timeZoneOptions = (current: string) =>
+  [...new Set([...timeZones, current])]
+    .sort()
+    .map((timeZone) => ({ value: timeZone, label: timeZone }))

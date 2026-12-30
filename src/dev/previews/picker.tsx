@@ -4,6 +4,7 @@ import CurrencyField from '../../components/ui/currency-field'
 import Field from '../../components/ui/field'
 import FullscreenDialog from '../../components/ui/fullscreen-dialog'
 import Picker from '../../components/ui/picker'
+import { timeZoneOptions } from '../../features/groups/types/time-zone'
 import Variant from '../variant'
 
 const daysOfGrace = Array.from({ length: 31 }, (_, days) => ({
@@ -11,15 +12,7 @@ const daysOfGrace = Array.from({ length: 31 }, (_, days) => ({
   label: days === 1 ? '1 day' : `${days} days`,
 }))
 
-const timeZones = [
-  { value: 'America/New_York', label: 'New York, Eastern Time' },
-  { value: 'America/Chicago', label: 'Chicago, Central Time' },
-  { value: 'America/Denver', label: 'Denver, Mountain Time' },
-  { value: 'America/Phoenix', label: 'Phoenix, Mountain Time all year' },
-  { value: 'America/Los_Angeles', label: 'Los Angeles, Pacific Time' },
-  { value: 'America/Anchorage', label: 'Anchorage, Alaska Time' },
-  { value: 'Pacific/Honolulu', label: 'Honolulu, Hawaii Time' },
-]
+const timeZones = timeZoneOptions('America/Chicago')
 
 const places = [
   { value: 'bakery', label: 'The apartment above the bakery' },
@@ -145,7 +138,7 @@ export default function PickerPreview() {
       <Variant name="Disabled">
         <DaysPicker hint="Shown on the statement" disabled />
       </Variant>
-      <Variant name="Seven options">
+      <Variant name="Many options">
         <TimeZonePicker />
       </Variant>
       <Variant name="Beside a Currency Field">
