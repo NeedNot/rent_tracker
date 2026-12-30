@@ -2,8 +2,7 @@ import { expect, it } from 'vitest'
 import { joinSummaries, sumGroups } from './group-summary'
 
 const maple = {
-  unitCount: 8,
-  vacantCount: 1,
+  unitCount: 7,
   rentCents: 1065000,
   collectedCents: 800000,
   owedCents: 275000,

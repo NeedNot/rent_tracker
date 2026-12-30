@@ -5,8 +5,7 @@ import type { GroupSummary } from '../types/group-summary'
 
 const samples: Omit<GroupSummary, 'groupId'>[] = [
   {
-    unitCount: 8,
-    vacantCount: 1,
+    unitCount: 7,
     rentCents: 1065000,
     collectedCents: 800000,
     owedCents: 275000,
@@ -14,7 +13,6 @@ const samples: Omit<GroupSummary, 'groupId'>[] = [
   },
   {
     unitCount: 6,
-    vacantCount: 0,
     rentCents: 1140000,
     collectedCents: 1140000,
     owedCents: 0,
@@ -22,7 +20,6 @@ const samples: Omit<GroupSummary, 'groupId'>[] = [
   },
   {
     unitCount: 2,
-    vacantCount: 0,
     rentCents: 370000,
     collectedCents: 185000,
     owedCents: 185000,
@@ -30,15 +27,13 @@ const samples: Omit<GroupSummary, 'groupId'>[] = [
   },
   {
     unitCount: 4,
-    vacantCount: 0,
     rentCents: 520000,
     collectedCents: 470000,
     owedCents: 50000,
     lateFeeCents: 0,
   },
   {
-    unitCount: 4,
-    vacantCount: 1,
+    unitCount: 3,
     rentCents: 54000,
     collectedCents: 54000,
     owedCents: 0,

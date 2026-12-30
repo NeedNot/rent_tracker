@@ -1,8 +1,7 @@
-import RowList from '../../../components/ui/row-list'
-import TableHead from '../../../components/ui/table-head'
+import ListTable from '../../../components/ui/list-table'
 import GroupRow, {
-  collectedColumn,
-  owedColumn,
+  collectedWidth,
+  owedWidth,
   type GroupRowProps,
 } from './group-row'
 
@@ -16,22 +15,18 @@ export default function GroupTable({
   groups,
 }: GroupTableProps) {
   return (
-    <div>
-      {/* each row says what its amounts are */}
-      <div aria-hidden>
-        <TableHead>
-          <span className="min-w-0 flex-1">{title}</span>
-          <span className={collectedColumn}>Collected</span>
-          <span className={owedColumn}>Owed</span>
-        </TableHead>
-      </div>
-      <RowList>
-        {groups.map((group) => (
-          <li key={group.id}>
-            <GroupRow {...group} />
-          </li>
-        ))}
-      </RowList>
-    </div>
+    <ListTable
+      title={title}
+      amounts={[
+        { label: 'Collected', width: collectedWidth },
+        { label: 'Owed', width: owedWidth },
+      ]}
+    >
+      {groups.map((group) => (
+        <li key={group.id}>
+          <GroupRow {...group} />
+        </li>
+      ))}
+    </ListTable>
   )
 }

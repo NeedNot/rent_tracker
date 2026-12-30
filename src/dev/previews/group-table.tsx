@@ -5,14 +5,12 @@ const group = (
   id: string,
   name: string,
   unitCount: number,
-  vacantCount: number,
   collected: number,
   owed: number,
 ) => ({
   id,
   name,
   unitCount,
-  vacantCount,
   collectedCents: collected * 100,
   owedCents: owed * 100,
 })
@@ -23,11 +21,11 @@ export default function GroupTablePreview() {
       <Variant name="Groups">
         <GroupTable
           groups={[
-            group('maple', 'Maple Court', 8, 1, 8000, 2750),
-            group('harbor', 'Harbor Row', 6, 0, 11400, 0),
-            group('duplex', '1st Street Duplex', 2, 0, 1850, 1850),
-            group('alder', 'Alder House', 4, 0, 4700, 500),
-            group('pine', 'Pine Garages', 4, 1, 540, 0),
+            group('maple', 'Maple Court', 7, 8000, 2750),
+            group('harbor', 'Harbor Row', 6, 11400, 0),
+            group('duplex', '1st Street Duplex', 2, 1850, 1850),
+            group('alder', 'Alder House', 4, 4700, 500),
+            group('pine', 'Pine Garages', 3, 540, 0),
           ]}
         />
       </Variant>
@@ -38,7 +36,6 @@ export default function GroupTablePreview() {
               'school',
               'The Old Schoolhouse Apartments on Wintergreen Boulevard',
               128,
-              12,
               111400,
               10650.5,
             ),
@@ -46,11 +43,10 @@ export default function GroupTablePreview() {
               'word',
               'Llanfairpwllgwyngyllgogerychwyrndrobwll',
               1,
-              0,
               1111400.5,
               110650.5,
             ),
-            group('one', 'Cottage', 1, 1, 0, 0),
+            group('one', 'Cottage', 1, 0, 0),
           ]}
         />
       </Variant>

@@ -2,7 +2,6 @@
 export type GroupSummary = {
   groupId: string
   unitCount: number
-  vacantCount: number
   rentCents: number
   collectedCents: number
   owedCents: number
@@ -16,7 +15,6 @@ export type GroupWithSummary = Omit<GroupSummary, 'groupId'> & {
 
 const empty = {
   unitCount: 0,
-  vacantCount: 0,
   rentCents: 0,
   collectedCents: 0,
   owedCents: 0,
@@ -24,6 +22,9 @@ const empty = {
 }
 
 // a group without a summary has nothing in it yet
+export const summaryOf = (id: string, summaries: GroupSummary[]) =>
+  summaries.find(({ groupId }) => groupId === id) ?? empty
+
 export const joinSummaries = (
   groups: { id: string; name: string }[],
   summaries: GroupSummary[],
@@ -38,13 +39,13 @@ export const joinSummaries = (
   }))
 }
 
-type Totals = Pick<
+export type MonthTotals = Pick<
   GroupSummary,
   'rentCents' | 'collectedCents' | 'owedCents' | 'lateFeeCents'
 >
 
-export const sumGroups = (groups: Totals[]) => {
-  const total = (key: keyof Totals) =>
+export const sumGroups = (groups: MonthTotals[]) => {
+  const total = (key: keyof MonthTotals) =>
     groups.reduce((sum, group) => sum + group[key], 0)
 
   return {

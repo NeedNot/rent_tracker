@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import TabBar from './tab-bar'
 
 export default function TabLayout() {
@@ -11,6 +11,7 @@ export default function TabLayout() {
       <div className="sticky bottom-0 z-10">
         <TabBar />
       </div>
+      <ScrollRestoration />
     </div>
   )
 }

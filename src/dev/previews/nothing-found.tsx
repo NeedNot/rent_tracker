@@ -10,7 +10,7 @@ export default function NothingFoundPreview() {
           title="Nothing matches “9C”."
           action={<Button variant="text">Clear search</Button>}
         >
-          Try a unit number like 3B or part of a name.
+          Try a unit like 3B or part of a name.
         </NothingFound>
       </Variant>
       <Variant name="Long query">
@@ -18,7 +18,7 @@ export default function NothingFoundPreview() {
           title="Nothing matches “Bartholomew-Featherstonehaugh-Villanueva”."
           action={<Button variant="text">Clear search</Button>}
         >
-          Try a unit number like 3B or part of a name.
+          Try a unit like 3B or part of a name.
         </NothingFound>
       </Variant>
       <Variant name="Title only">

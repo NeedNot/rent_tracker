@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import ChipGroup from '../../../components/ui/chip-group'
 import SearchField from '../../../components/ui/search-field'
+import SearchResults from '../../../components/ui/search-results'
+import { useSearch } from '../../../hooks/use-search'
+import { formatCount } from '../../../utils/format-count'
 import UnpaidTenants from '../../tenants/components/unpaid-tenants'
 import type { UnpaidTenant } from '../../tenants/types/unpaid-tenant'
 import {
@@ -10,7 +13,6 @@ import {
   type GroupFilter,
 } from '../types/group-filter'
 import { sumGroups, type GroupWithSummary } from '../types/group-summary'
-import GroupSearchResults from './group-search-results'
 import GroupTable from './group-table'
 import MonthSummary from './month-summary'
 
@@ -25,18 +27,13 @@ export default function GroupsOverview({
   unpaid,
   today,
 }: GroupsOverviewProps) {
-  const [text, setText] = useState('')
+  const { query, isSearching, clear, field } = useSearch()
+  const found = searchGroups(groups, query)
+  const foundCount = formatCount(found.length, 'group')
   const [chosen, setChosen] = useState<GroupFilter>('all')
-  const query = text.trim()
-  const isSearching = query !== ''
   const filters = usefulFilters(groups)
   // the chosen filter is gone once its last group is
   const filter = filters.some(({ value }) => value === chosen) ? chosen : 'all'
-
-  // what is above the field disappears, and the results start at the top
-  useEffect(() => {
-    if (isSearching) window.scrollTo(0, 0)
-  }, [isSearching])
 
   return (
     <>
@@ -60,18 +57,17 @@ export default function GroupsOverview({
         </div>
       )}
       <div className={isSearching ? 'pt-1 pb-5' : 'pb-3'}>
-        <SearchField
-          placeholder="Search groups"
-          value={text}
-          onValueChange={setText}
-        />
+        <SearchField placeholder="Search groups" {...field} />
       </div>
       {isSearching ? (
-        <GroupSearchResults
+        <SearchResults
           query={query}
-          groups={searchGroups(groups, query)}
-          onClear={() => setText('')}
-        />
+          summary={foundCount}
+          isEmpty={found.length === 0}
+          onClear={clear}
+        >
+          <GroupTable title={foundCount} groups={found} />
+        </SearchResults>
       ) : (
         <div className="flex flex-col gap-4.5">
           <ChipGroup

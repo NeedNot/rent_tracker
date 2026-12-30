@@ -45,7 +45,7 @@ export function TabLinks({ path }: { path: string }) {
           >
             <Icon
               aria-hidden
-              size={22}
+              size={24}
               weight="bold"
               className={cn('text-primary', !selected && 'opacity-66')}
             />

@@ -1,6 +1,6 @@
 import { Input } from '@base-ui/react/input'
 import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { cn } from '../../lib/utils'
 import FieldFrame from './field-frame'
 
@@ -9,6 +9,8 @@ type SearchFieldProps = {
   onValueChange: (value: string) => void
   placeholder: string
   disabled?: boolean
+  // to move the focus here from outside
+  inputRef?: RefObject<HTMLInputElement | null>
 }
 
 export default function SearchField({
@@ -16,8 +18,10 @@ export default function SearchField({
   onValueChange,
   placeholder,
   disabled,
+  inputRef,
 }: SearchFieldProps) {
-  const input = useRef<HTMLInputElement>(null)
+  const ownRef = useRef<HTMLInputElement>(null)
+  const input = inputRef ?? ownRef
 
   return (
     // a label, so that tapping anywhere in the box focuses the input

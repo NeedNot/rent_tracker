@@ -1,3 +1,4 @@
+import { ArrowLeftIcon, GearSixIcon, PlusIcon } from '@phosphor-icons/react'
 import Button from '../../components/ui/button'
 import ButtonLink from '../../components/ui/button-link'
 import Variant from '../variant'
@@ -18,12 +19,34 @@ export default function ButtonPreview() {
       <Variant name="White (its place is on red or black)">
         <Button variant="white">Save payment</Button>
       </Variant>
+      <Variant name="Outline, large and medium">
+        <Button variant="outline">Save payment</Button>
+        <Button variant="outline" size="md">
+          Save payment
+        </Button>
+      </Variant>
       <Variant name="Text">
         <Button variant="text">Edit</Button>
+      </Variant>
+      <Variant name="Icon">
+        <div className="flex gap-6">
+          <Button variant="icon" aria-label="Add a tenant">
+            <PlusIcon weight="bold" />
+          </Button>
+          <Button variant="icon" aria-label="Add a tenant" disabled>
+            <PlusIcon weight="bold" />
+          </Button>
+        </div>
       </Variant>
       <Variant name="Disabled">
         <Button disabled>Save payment</Button>
         <Button variant="black" size="md" disabled>
+          Save payment
+        </Button>
+        <Button variant="outline" disabled>
+          Save payment
+        </Button>
+        <Button variant="outline" size="md" disabled>
           Save payment
         </Button>
         <Button variant="text" disabled>
@@ -52,6 +75,9 @@ export default function ButtonPreview() {
       </Variant>
       <Variant name="Links">
         <ButtonLink to="/dev/button">Create a group</ButtonLink>
+        <ButtonLink to="/dev/button" variant="outline">
+          Back to groups
+        </ButtonLink>
         <ButtonLink to="/dev/button" variant="text">
           New group
         </ButtonLink>
@@ -62,9 +88,26 @@ export default function ButtonPreview() {
           </ButtonLink>
         </div>
       </Variant>
+      <Variant name="Icon links">
+        <div className="flex items-center justify-between">
+          <ButtonLink to="/dev/button" variant="icon" aria-label="Back">
+            <ArrowLeftIcon weight="bold" />
+          </ButtonLink>
+          <ButtonLink
+            to="/dev/button"
+            variant="icon"
+            aria-label="Group settings"
+          >
+            <GearSixIcon weight="bold" />
+          </ButtonLink>
+        </div>
+      </Variant>
       <Variant name="Long labels">
         <Button>
           Save the payment and apply it to the oldest unpaid charges first
+        </Button>
+        <Button variant="outline">
+          Go back to Bartholomew Featherstonehaugh at 1st Street Duplex
         </Button>
         <Button variant="text">
           Clear the search for Bartholomew Featherstonehaugh at 1st Street

@@ -1,7 +1,5 @@
-import { WarningCircleIcon } from '@phosphor-icons/react'
-import Button from '../../components/ui/button'
 import ButtonLink from '../../components/ui/button-link'
-import PageMessage from '../../components/ui/page-message'
+import LoadError from '../../components/ui/load-error'
 import { useGroupSummaries } from '../../features/groups/api/get-group-summaries'
 import { useGroups } from '../../features/groups/api/get-groups'
 import FirstGroup from '../../features/groups/components/first-group'
@@ -21,20 +19,7 @@ export default function GroupsRoute() {
   if (failed.length > 0)
     return (
       <div className="px-4 pt-26">
-        <PageMessage
-          icon={<WarningCircleIcon weight="fill" className="text-danger" />}
-          title="This didn’t load"
-          actions={
-            <Button
-              disabled={failed.some((q) => q.isFetching)}
-              onClick={() => failed.forEach((q) => q.refetch())}
-            >
-              Try again
-            </Button>
-          }
-        >
-          Something went wrong on our side, not yours. Your records are safe.
-        </PageMessage>
+        <LoadError queries={failed} />
       </div>
     )
 

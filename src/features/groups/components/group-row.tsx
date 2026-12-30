@@ -1,19 +1,18 @@
 import { Link } from 'react-router'
+import AmountCell from '../../../components/ui/amount-cell'
 import Row from '../../../components/ui/row'
 import { cn } from '../../../lib/utils'
 import { formatCents } from '../../../utils/currency'
 import { formatCount } from '../../../utils/format-count'
 
-// shared with the table head. The padding keeps an amount that outgrows its
-// column from touching the one before it.
-export const collectedColumn = 'min-w-20.5 pl-2 text-right whitespace-nowrap'
-export const owedColumn = 'min-w-19.5 pl-2 text-right whitespace-nowrap'
+// shared with the table head
+export const collectedWidth = 'min-w-20.5'
+export const owedWidth = 'min-w-19.5'
 
 export type GroupRowProps = {
   id: string
   name: string
   unitCount: number
-  vacantCount: number
   collectedCents: number
   owedCents: number
 }
@@ -22,16 +21,10 @@ export default function GroupRow({
   id,
   name,
   unitCount,
-  vacantCount,
   collectedCents,
   owedCents,
 }: GroupRowProps) {
-  const units = [
-    formatCount(unitCount, 'unit'),
-    vacantCount > 0 && `${vacantCount} vacant`,
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const units = formatCount(unitCount, 'unit')
   const collected = formatCents(collectedCents)
   const owed = formatCents(owedCents)
 
@@ -50,16 +43,13 @@ export default function GroupRow({
           <span className="type-body-strong min-w-0 flex-1 wrap-anywhere">
             {name}
           </span>
-          <span className={collectedColumn}>{collected}</span>
-          <span
-            className={cn(
-              'type-body-strong',
-              owedColumn,
-              owedCents > 0 && 'text-late',
-            )}
+          <AmountCell width={collectedWidth}>{collected}</AmountCell>
+          <AmountCell
+            width={owedWidth}
+            className={cn('type-body-strong', owedCents > 0 && 'text-late')}
           >
             {owed}
-          </span>
+          </AmountCell>
         </span>
         <span className="type-caption text-secondary">{units}</span>
       </span>

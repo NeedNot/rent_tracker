@@ -6,7 +6,7 @@ type ChipGroupProps<T extends string> = {
   label: string
   value: T
   onValueChange: (value: T) => void
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; count?: number }[]
   disabled?: boolean
 }
 
@@ -33,13 +33,20 @@ export default function ChipGroup<T extends string>({
           key={option.value}
           value={option.value}
           className={cn(
-            'focus-ring type-caption-strong data-disabled:text-disabled flex min-h-11 items-center justify-center px-3.5 py-1',
+            'focus-ring type-caption-strong data-disabled:text-disabled flex min-h-11 items-center justify-center gap-1.5 px-3.5 py-1',
             option.value === value
               ? 'press-solid bg-action text-on-color data-disabled:bg-(--border-color-disabled)'
               : 'press-quiet bg-muted text-primary data-disabled:bg-disabled',
           )}
         >
           {option.label}
+          {option.count !== undefined && (
+            // the space keeps the spoken name "Behind 3", not "Behind3"
+            <>
+              {' '}
+              <span>{option.count}</span>
+            </>
+          )}
         </Toggle>
       ))}
     </ToggleGroup>
