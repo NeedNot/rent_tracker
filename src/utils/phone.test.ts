@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPhone } from './phone'
+import { formatPhone, phoneLink } from './phone'
 
 describe('formatPhone', () => {
   it('formats partial input as it is typed', () => {
@@ -24,4 +24,8 @@ describe('formatPhone', () => {
   it('lets a deleted separator fall back to fewer digits', () => {
     expect(formatPhone('(555) 123-')).toBe('(555) 123')
   })
+})
+
+it('links to a call', () => {
+  expect(phoneLink('(312) 555-0142')).toBe('tel:+13125550142')
 })

@@ -22,6 +22,8 @@ export const useUpdateTenant = (id: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: UpdateTenantInput) => updateTenant(id, input),
+    // fail right away when offline, instead of waiting for a connection
+    networkMode: 'always',
     onSuccess: (tenant) => {
       // PATCH returns the bare row; keep today and the leases from the GET
       queryClient.setQueryData(['tenants', id], (old: object | undefined) =>

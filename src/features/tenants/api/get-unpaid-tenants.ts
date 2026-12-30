@@ -1,60 +1,40 @@
 // STUB: see UI_STUBS.md
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryClient } from '@tanstack/react-query'
+import client from '../../../lib/api'
 import type { UnpaidTenant } from '../types/unpaid-tenant'
+import { unitsQuery } from './get-units'
 
-const unpaidTenants: UnpaidTenant[] = [
-  {
-    id: 'ten_leo',
-    name: 'Leo Marsh',
-    unit: 'Unit B',
-    groupName: '1st Street Duplex',
-    paidCents: 0,
-    owedCents: 185000,
-    dueOn: '2026-12-01',
-  },
-  {
-    id: 'ten_priya',
-    name: 'Priya Nair',
-    unit: 'Unit 1A',
-    groupName: 'Maple Court',
-    paidCents: 0,
-    owedCents: 160000,
-    dueOn: '2026-12-01',
-  },
-  {
-    id: 'ten_dana',
-    name: 'Dana Whitfield',
-    unit: 'Unit 3B',
-    groupName: 'Maple Court',
-    paidCents: 95000,
-    owedCents: 65000,
-    dueOn: '2026-12-01',
-  },
-  {
-    id: 'ten_omar',
-    name: 'Omar Haddad',
-    unit: 'Unit 2C',
-    groupName: 'Maple Court',
-    paidCents: 100000,
-    owedCents: 50000,
-    dueOn: '2026-12-01',
-  },
-  {
-    id: 'ten_ruth',
-    name: 'Ruth Okafor',
-    unit: 'Unit 4',
-    groupName: 'Alder House',
-    paidCents: 80000,
-    owedCents: 50000,
-    dueOn: '2026-12-05',
-  },
-]
-
-const getUnpaidTenants = async () => unpaidTenants
+const getUnpaidTenants = async (
+  queryClient: QueryClient,
+): Promise<UnpaidTenant[]> => {
+  const response = await client.api.groups.$get()
+  if (!response.ok) {
+    throw new Error(`Failed to fetch unpaid tenants: ${response.status}`)
+  }
+  const groups = await response.json()
+  const unpaid = await Promise.all(
+    groups.map(async (group) =>
+      (await queryClient.fetchQuery(unitsQuery(group.id))).flatMap(
+        ({ unit, tenant, unpaid }) =>
+          unpaid
+            ? {
+                id: tenant.id,
+                name: tenant.name,
+                unit: `Unit ${unit}`,
+                groupName: group.name,
+                owedCents: tenant.balanceCents,
+                ...unpaid,
+              }
+            : [],
+      ),
+    ),
+  )
+  return unpaid.flat().sort((a, b) => a.dueOn.localeCompare(b.dueOn))
+}
 
 export const useUnpaidTenants = () => {
   return useQuery({
     queryKey: ['tenants', 'unpaid'],
-    queryFn: getUnpaidTenants,
+    queryFn: ({ client: queryClient }) => getUnpaidTenants(queryClient),
   })
 }

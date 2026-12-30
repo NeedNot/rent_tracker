@@ -9,7 +9,7 @@ const unitFilters: { value: UnitFilter; label: string }[] = [
   { value: 'paid', label: 'Paid' },
 ]
 
-// a tenant without rent is only under All
+// a tenant whose rent isn't set or hasn't started is only under All
 export const matchesFilter = ({ tenant }: Unit, filter: UnitFilter) => {
   if (filter === 'behind') return tenant.balanceCents > 0
   if (filter === 'paid')

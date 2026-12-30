@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import FullscreenDialog from '../../components/ui/fullscreen-dialog'
 import { useGroup } from '../../features/groups/api/get-group'
 import { todayIn } from '../../features/groups/types/time-zone'
@@ -17,6 +17,7 @@ export default function NewTenantRoute() {
   const { groupId = '' } = useParams()
   const { data: group } = useGroup(groupId)
   const createTenant = useCreateTenant(groupId)
+  const navigate = useNavigate()
   const close = useClosePopup(`/groups/${groupId}`)
   const [changes, setChanges] = useState<Partial<TenantDraft>>({})
 
@@ -46,7 +47,11 @@ export default function NewTenantRoute() {
         saving={createTenant.isPending}
         failed={createTenant.isError}
         onSubmit={() =>
-          createTenant.mutate(toNewTenant(draft), { onSuccess: close })
+          createTenant.mutate(toNewTenant(draft), {
+            // going back from the new tenant skips this form
+            onSuccess: ({ id }) =>
+              navigate(`/tenants/${id}`, { replace: true }),
+          })
         }
       />
     </FullscreenDialog>

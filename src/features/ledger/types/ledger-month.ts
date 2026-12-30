@@ -14,6 +14,23 @@ const matches: Record<LedgerFilter, (row: LedgerEntry) => boolean> = {
   charges: (row) => row.type !== 'payment',
 }
 
+// newest first; only the filters that hide something are offered
+export const recentEntries = (
+  rows: LedgerEntry[],
+  filter: LedgerFilter,
+  count: number,
+) => {
+  const shown = rows.filter(matches[filter]).toReversed()
+  return {
+    filters:
+      rows.some(matches.payments) && rows.some(matches.charges)
+        ? ledgerFilters
+        : [],
+    entries: shown.slice(0, count),
+    hidden: shown.slice(count),
+  }
+}
+
 export type LedgerMonth = {
   // "2026-12"
   month: string

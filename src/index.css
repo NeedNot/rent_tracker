@@ -8,6 +8,9 @@
   --text-*: initial;
   --radius-*: initial;
 
+  /* a ledger row fits in columns from here on */
+  --breakpoint-xs: 22.5rem;
+
   --font-sans: 'Archivo Variable', system-ui, sans-serif;
 
   --color-black: #000000;

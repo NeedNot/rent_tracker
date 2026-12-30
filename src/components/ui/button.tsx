@@ -22,8 +22,7 @@ export default function Button({
     <BaseButton
       type={type}
       className={buttonStyles({ variant, size, className } as ButtonStyleProps)}
-      aria-busy={loading || undefined}
-      aria-disabled={loading || undefined}
+      {...(loading && { 'aria-busy': true, 'aria-disabled': true })}
       // also keeps a submit button from submitting again
       onClick={loading ? (event) => event.preventDefault() : onClick}
       {...props}

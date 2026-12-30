@@ -25,6 +25,7 @@ type GroupOverviewProps = {
   totals: MonthTotals
   units: Unit[]
   pastTenantCount: number
+  today: string
 }
 
 export default function GroupOverview({
@@ -34,6 +35,7 @@ export default function GroupOverview({
   totals,
   units,
   pastTenantCount,
+  today,
 }: GroupOverviewProps) {
   const { query, isSearching, clear, field } = useSearch()
   const found = searchUnits(units, query)
@@ -76,7 +78,7 @@ export default function GroupOverview({
           hint={`Try a unit like ${units[0]!.unit} or part of a name.`}
           onClear={clear}
         >
-          <UnitTable title={foundCount} units={found} />
+          <UnitTable title={foundCount} units={found} today={today} />
         </SearchResults>
       ) : (
         <div className="flex flex-col gap-4">
@@ -89,6 +91,7 @@ export default function GroupOverview({
           <div>
             <UnitTable
               units={units.filter((unit) => matchesFilter(unit, filter))}
+              today={today}
               totalLabel={filter === 'all' ? 'Total' : 'Total shown'}
             />
             {filter === 'all' && past && <div className="pt-1.5">{past}</div>}

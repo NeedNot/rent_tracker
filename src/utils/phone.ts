@@ -8,3 +8,6 @@ export const formatPhone = (input: string) => {
   if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
 }
+
+// "(312) 555-0142" -> "tel:+13125550142"
+export const phoneLink = (phone: string) => `tel:+1${phone.replace(/\D/g, '')}`

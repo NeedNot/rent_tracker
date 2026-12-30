@@ -19,6 +19,12 @@ export default function ButtonPreview() {
       <Variant name="White (its place is on red or black)">
         <Button variant="white">Save payment</Button>
       </Variant>
+      <Variant name="Secondary, large and disabled">
+        <Button variant="secondary">Add charge</Button>
+        <Button variant="secondary" disabled>
+          Add charge
+        </Button>
+      </Variant>
       <Variant name="Outline, large and medium">
         <Button variant="outline">Save payment</Button>
         <Button variant="outline" size="md">
@@ -27,6 +33,21 @@ export default function ButtonPreview() {
       </Variant>
       <Variant name="Text">
         <Button variant="text">Edit</Button>
+        <Button variant="link">Show earlier entries</Button>
+        <Button variant="link" disabled>
+          Show earlier entries
+        </Button>
+      </Variant>
+      <Variant name="On black, as in Bottom Bar">
+        <div className="bg-inverse flex flex-col gap-4 p-4">
+          <Button variant="white" size="md">
+            Add late fee
+          </Button>
+          <Button variant="outline-inverse" size="md">
+            Not now
+          </Button>
+          <Button variant="link-inverse">Undo</Button>
+        </div>
       </Variant>
       <Variant name="Icon">
         <div className="flex gap-6">

@@ -43,10 +43,10 @@ export const useCreateTenant = (groupId: string) => {
     mutationFn: (tenant: NewTenant) => createTenant(groupId, tenant),
     // fail right away when offline, instead of waiting for a connection
     networkMode: 'always',
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tenants'] }),
-        queryClient.invalidateQueries({ queryKey: ['groups', 'summaries'] }),
-      ]),
+    // not returned: the new tenant's page doesn't wait for the lists
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tenants'] })
+      queryClient.invalidateQueries({ queryKey: ['groups', 'summaries'] })
+    },
   })
 }

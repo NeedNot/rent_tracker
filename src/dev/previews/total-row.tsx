@@ -15,7 +15,8 @@ const tenant = (
 ) => ({
   id: 'preview',
   name,
-  rentCents: 160000 as number | null,
+  rentCents: 160000,
+  startsOn: null,
   paidCents: paid * 100,
   balanceCents: balance * 100,
   isLate,
@@ -42,15 +43,21 @@ export default function TotalRowPreview() {
             <li>
               <TenantRow
                 unit="3B"
+                today="2026-12-21"
                 tenant={tenant('Dana Whitfield', 950, 650)}
               />
             </li>
             <li>
-              <TenantRow unit="2B" tenant={tenant('Tom Okafor', 900, 600)} />
+              <TenantRow
+                unit="2B"
+                today="2026-12-21"
+                tenant={tenant('Tom Okafor', 900, 600)}
+              />
             </li>
             <li>
               <TenantRow
                 unit="1B"
+                today="2026-12-21"
                 tenant={tenant('Marcus Webb', 0, 1500, true)}
               />
             </li>

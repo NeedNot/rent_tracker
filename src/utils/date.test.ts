@@ -3,6 +3,7 @@ import {
   addDays,
   addMonths,
   formatDate,
+  formatDay,
   formatMonthYear,
   formatShortMonthYear,
   monthsBetween,
@@ -84,4 +85,9 @@ describe('recentMonths', () => {
       '2026-11',
     ])
   })
+})
+
+it('leaves out the year of a day in the current one', () => {
+  expect(formatDay('2026-12-05', '2026-12-21')).toBe('Dec 5')
+  expect(formatDay('2025-12-05', '2026-12-21')).toBe('Dec 5, 2025')
 })

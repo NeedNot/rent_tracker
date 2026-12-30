@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import client from '../../../lib/api'
 
 // null when there is no such group
@@ -12,9 +12,10 @@ const getGroup = async (id: string) => {
   return response.json()
 }
 
-export const useGroup = (id: string) => {
+// waits until the id is known
+export const useGroup = (id: string | undefined) => {
   return useQuery({
     queryKey: ['groups', id],
-    queryFn: () => getGroup(id),
+    queryFn: id === undefined ? skipToken : () => getGroup(id),
   })
 }

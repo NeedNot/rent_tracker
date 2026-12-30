@@ -10,6 +10,7 @@ import { useGroupSummaries } from '../../features/groups/api/get-group-summaries
 import GroupLoading from '../../features/groups/components/group-loading'
 import GroupOverview from '../../features/groups/components/group-overview'
 import { summaryOf } from '../../features/groups/types/group-summary'
+import { todayIn } from '../../features/groups/types/time-zone'
 import { usePastTenants } from '../../features/tenants/api/get-past-tenants'
 import { useUnits } from '../../features/tenants/api/get-units'
 
@@ -81,6 +82,7 @@ export default function GroupRoute() {
             totals={summaryOf(groupId, summaries.data)}
             units={units.data}
             pastTenantCount={past.data.length}
+            today={todayIn(group.data.settings.timeZone)}
           />
         )}
       </div>

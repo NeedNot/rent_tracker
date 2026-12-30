@@ -7,6 +7,7 @@ import TotalRow from './total-row'
 type UnitTableProps = {
   title?: string
   units: Unit[]
+  today: string
   // without it there is no total
   totalLabel?: string
 }
@@ -14,6 +15,7 @@ type UnitTableProps = {
 export default function UnitTable({
   title = 'Unit',
   units,
+  today,
   totalLabel,
 }: UnitTableProps) {
   return (
@@ -27,7 +29,7 @@ export default function UnitTable({
       >
         {units.map((unit) => (
           <li key={unit.tenant.id}>
-            <TenantRow {...unit} />
+            <TenantRow {...unit} today={today} />
           </li>
         ))}
       </ListTable>
