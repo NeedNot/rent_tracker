@@ -120,10 +120,20 @@ describe('computeLedger', () => {
     ])
   })
 
-  it('is late only once unpaid rent is past the grace period', () => {
-    expect(summaryOn('2027-01-06', []).isLate).toBe(false)
-    expect(summaryOn('2027-01-07', []).isLate).toBe(true)
-  })
+  it.each([
+    [0, '2027-01-01', '2027-01-02'],
+    [1, '2027-01-02', '2027-01-03'],
+    [5, '2027-01-06', '2027-01-07'],
+  ])(
+    'with %d days of grace, rent due on the 1st is on time on %s and late on %s',
+    (gracePeriodDays, lastDayOnTime, firstDayLate) => {
+      const isLateOn = (today: string) =>
+        ledgerOn(today, [], [], { rules: { gracePeriodDays } }).summary.isLate
+
+      expect(isLateOn(lastDayOnTime)).toBe(false)
+      expect(isLateOn(firstDayLate)).toBe(true)
+    },
+  )
 
   it.each([1e9, Number.MAX_SAFE_INTEGER])(
     'is not late within a grace period of %d days',
