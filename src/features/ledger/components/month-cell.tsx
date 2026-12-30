@@ -15,7 +15,7 @@ const STATUSES = {
   noRent: { word: 'No rent', mark: 'none' },
 } as const
 
-const FEES = { due: 'Fee due', paid: 'Fee paid', waived: 'Waived' }
+const FEES = { due: 'Fee due', paid: 'Fee paid' }
 
 export type MonthCellProps = {
   month: string

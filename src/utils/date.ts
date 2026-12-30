@@ -47,6 +47,12 @@ export const formatMonth = (month: string) =>
 export const formatMonthYear = (month: string) =>
   monthYear.format(new Date(`${month}-01`))
 
+// "December", or "December 2025" when that isn't this year
+export const formatMonthName = (month: string, today: string) =>
+  month.slice(0, 4) === today.slice(0, 4)
+    ? formatMonth(month)
+    : formatMonthYear(month)
+
 // "2026-12" -> "Dec 2026"
 export const formatShortMonthYear = (month: string) =>
   shortMonthYear.format(new Date(`${month}-01`))

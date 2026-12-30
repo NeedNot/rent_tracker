@@ -18,7 +18,7 @@ export type RentMonthStatus =
   | 'upcoming'
   | 'noRent'
 
-export type LateFeeStatus = 'due' | 'paid' | 'waived'
+export type LateFeeStatus = 'due' | 'paid'
 
 // a month that rent is charged for, up to the end of next year
 export type RentMonth = {
@@ -45,6 +45,16 @@ export const rentMonthStatus = (
   if (paidCents > 0) return 'partPaid'
   if (dueOn > today) return 'upcoming'
   return today >= lateOn ? 'late' : 'due'
+}
+
+// paid after its days of grace, or not paid in full by then
+export const wasLate = (rent: RentMonth, today: string) => {
+  const status = rentMonthStatus(rent, today)
+  return (
+    status === 'paidLate' ||
+    status === 'late' ||
+    (status === 'partPaid' && today >= rent.lateOn)
+  )
 }
 
 const yearOf = (month: string) => Number(month.slice(0, 4))
@@ -169,13 +179,8 @@ const rentStory = (rent: RentMonth, today: string) => {
   }
 }
 
-const feeStory = ({
-  status,
-  amountCents,
-}: NonNullable<RentMonth['lateFee']>) =>
-  status === 'waived'
-    ? 'The late fee was waived.'
-    : `Separate late fee: ${formatCents(amountCents)} ${status}.`
+const feeStory = ({ status, amountCents }: NonNullable<RentMonth['lateFee']>) =>
+  `Separate late fee: ${formatCents(amountCents)} ${status}.`
 
 // what happened to one month's rent, in words
 export const monthStory = (rent: RentMonth | undefined, today: string) => {

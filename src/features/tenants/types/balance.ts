@@ -1,13 +1,8 @@
 import { formatCents } from '../../../utils/currency'
-import { formatDay, formatMonth, formatMonthYear } from '../../../utils/date'
+import { formatDay, formatMonth, formatMonthName } from '../../../utils/date'
 import type { LedgerEntry } from '../../ledger/types/ledger-entry'
 import type { OpenCharge } from '../../ledger/types/rent-history'
 import type { RentMonth } from '../../ledger/types/rent-month'
-
-const monthName = (month: string, today: string) =>
-  month.slice(0, 4) === today.slice(0, 4)
-    ? formatMonth(month)
-    : formatMonthYear(month)
 
 const owedSentence = (rows: LedgerEntry[], today: string) => {
   const payment = rows.findLast(
@@ -37,8 +32,8 @@ const creditSentence = (months: RentMonth[], today: string) => {
 
   const isPart = last.paidCents < last.rentCents
   const lastName = isPart
-    ? `${formatCents(last.paidCents)} of ${monthName(last.month, today)}`
-    : monthName(last.month, today)
+    ? `${formatCents(last.paidCents)} of ${formatMonthName(last.month, today)}`
+    : formatMonthName(last.month, today)
   const before = ahead.slice(0, -1).map(({ month }) => formatMonth(month))
   if (before.length === 0) return `Covers ${lastName}.`
   if (before.length === 1) return `Covers ${before[0]} and ${lastName}.`
@@ -71,15 +66,19 @@ export const balanceSentence = ({
     : 'No rent set up yet, so nothing is being charged.'
 }
 
-// the lines under a balance that is owed
-export const openChargeName = (
-  { type, month, note }: OpenCharge,
-  openCharges: OpenCharge[],
+type NamedCharge = Pick<OpenCharge, 'type' | 'month' | 'note'>
+
+// a line in a list of charges, such as under a balance that is owed
+export const chargeName = (
+  { type, month, note }: NamedCharge,
+  charges: NamedCharge[],
   today: string,
 ) => {
   if (type === 'charge') return note ?? 'Charge'
-  if (type === 'rent') return `${monthName(month, today)} rent`
+  if (type === 'rent') return `${formatMonthName(month, today)} rent`
   const isOnlyFee =
-    openCharges.filter((charge) => charge.type === 'lateFee').length === 1
-  return isOnlyFee ? 'Late fee' : `Late fee for ${monthName(month, today)}`
+    charges.filter((charge) => charge.type === 'lateFee').length === 1
+  return isOnlyFee
+    ? 'Late fee'
+    : `Late fee for ${formatMonthName(month, today)}`
 }

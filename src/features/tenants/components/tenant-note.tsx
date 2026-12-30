@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Button from '../../../components/ui/button'
 import NoteField from '../../../components/ui/note-field'
 import SectionHead from '../../../components/ui/section-head'
 import { useUpdateTenant } from '../api/update-tenant'
@@ -15,10 +14,16 @@ type TenantNoteProps = {
 // saves when you leave the field
 export default function TenantNote({ tenantId, note }: TenantNoteProps) {
   const [draft, setDraft] = useState(note ?? '')
-  const updateTenant = useUpdateTenant(tenantId)
-  const changed = draft.trim() !== (note ?? '')
+  const updateTenant = useUpdateTenant(tenantId, {
+    failure: {
+      title: 'This note wasn’t saved',
+      reassurance: 'What you wrote is still here.',
+    },
+    canRetry: true,
+  })
   const save = () => {
-    if (changed) updateTenant.mutate({ notes: draft.trim() || null })
+    const notes = draft.trim()
+    if (notes !== (note ?? '')) updateTenant.mutate({ notes: notes || null })
   }
 
   return (
@@ -30,17 +35,7 @@ export default function TenantNote({ tenantId, note }: TenantNoteProps) {
         onValueChange={setDraft}
         onBlur={save}
         maxLength={MAX_LENGTH}
-        error={
-          updateTenant.isError && changed
-            ? 'This note wasn’t saved.'
-            : undefined
-        }
       />
-      {updateTenant.isError && changed && (
-        <Button variant="text" onClick={save}>
-          Try again
-        </Button>
-      )}
     </section>
   )
 }

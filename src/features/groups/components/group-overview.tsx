@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ChipGroup from '../../../components/ui/chip-group'
+import PageHeading from '../../../components/ui/page-heading'
 import SearchField from '../../../components/ui/search-field'
 import SearchResults from '../../../components/ui/search-results'
 import { useSearch } from '../../../hooks/use-search'
@@ -15,7 +16,6 @@ import {
   type UnitFilter,
 } from '../../tenants/types/unit-filter'
 import type { MonthTotals } from '../types/group-summary'
-import GroupHeading from './group-heading'
 import GroupStats from './group-stats'
 
 type GroupOverviewProps = {
@@ -47,7 +47,7 @@ export default function GroupOverview({
 
   const heading = (
     <div className="flex flex-col gap-5.5">
-      <GroupHeading name={name} address={address} />
+      <PageHeading title={name} line={address} />
       <GroupStats {...totals} />
     </div>
   )

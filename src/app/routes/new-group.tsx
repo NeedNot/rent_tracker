@@ -35,7 +35,6 @@ export default function NewGroupRoute() {
           setDraft((current) => ({ ...current, ...changes }))
         }
         saving={createGroup.isPending}
-        failed={createGroup.isError}
         onSubmit={() =>
           createGroup.mutate(toNewGroup(draft), {
             onSuccess: ({ id }) => navigate(`/groups/${id}`, { replace: true }),

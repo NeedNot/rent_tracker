@@ -1,45 +1,32 @@
-import type { Lease } from '../../../../worker/api/schemas/leases'
 import Button from '../../../components/ui/button'
-import RecentLedger from '../../ledger/components/recent-ledger'
+import ButtonLink from '../../../components/ui/button-link'
+import SectionHead from '../../../components/ui/section-head'
+import LedgerList from '../../ledger/components/ledger-list'
 import RentCalendar from '../../ledger/components/rent-calendar'
-import type { LedgerEntry } from '../../ledger/types/ledger-entry'
-import type { RentHistory } from '../../ledger/types/rent-history'
+import type { Statement } from '../../ledger/types/statement'
+import type { StatementSheet } from '../../ledger/types/statement-sheet'
 import LeaseDetails from '../../leases/components/lease-details'
 import { leaseToShow } from '../../leases/types/lease-details'
-import { balanceSentence, openChargeName } from '../types/balance'
+import { balanceSentence, chargeName } from '../types/balance'
 import { isBehind } from '../types/tenant-status'
-import type { Tenant } from '../types/tenant'
-import type { TenantSheet } from '../types/tenant-sheet'
 import ContactDetails from './contact-details'
 import TenantBalance from './tenant-balance'
 import TenantNote from './tenant-note'
 
 type TenantStatementProps = {
-  tenant: Tenant
-  groupName: string
-  balanceCents: number
-  // rent is past its days of grace
-  isLate: boolean
-  // oldest first
-  rows: LedgerEntry[]
-  history: RentHistory
-  leases: Lease[]
-  onOpen: (sheet: TenantSheet) => void
+  statement: Statement
+  onOpen: (sheet: StatementSheet) => void
 }
 
 export default function TenantStatement({
-  tenant,
-  groupName,
-  balanceCents,
-  isLate,
-  rows,
-  history,
-  leases,
+  statement,
   onOpen,
 }: TenantStatementProps) {
+  const { tenant, groupName, balanceCents, isLate, rows, months, leases } =
+    statement
+  const { openCharges } = statement
   const { id, name, unit, email, phone, note, rules, depositCents, today } =
     tenant
-  const { months, openCharges } = history
   const lease = leaseToShow(leases, today)
   const thisMonth = months.find(({ month }) => today.startsWith(month))
   const paidCents = thisMonth?.paidCents ?? 0
@@ -60,7 +47,7 @@ export default function TenantStatement({
           today,
         })}
         lines={openCharges.map((charge) => ({
-          label: openChargeName(charge, openCharges, today),
+          label: chargeName(charge, openCharges, today),
           amountCents: charge.owedCents,
         }))}
       >
@@ -73,21 +60,12 @@ export default function TenantStatement({
             <Button onClick={() => onOpen({ name: 'recordPayment' })}>
               Record payment
             </Button>
-            {balanceCents < 0 ? (
-              <Button
-                variant="secondary"
-                onClick={() => onOpen({ name: 'refundCredit' })}
-              >
-                Refund credit
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                onClick={() => onOpen({ name: 'addCharge' })}
-              >
-                Add charge
-              </Button>
-            )}
+            <Button
+              variant="secondary"
+              onClick={() => onOpen({ name: 'addCharge' })}
+            >
+              Add charge
+            </Button>
           </div>
         )}
       </TenantBalance>
@@ -101,14 +79,23 @@ export default function TenantStatement({
         </div>
       )}
       {rows.length > 0 && (
-        <div className="pt-2">
-          <RecentLedger
-            rows={rows}
-            today={today}
-            to={`/tenants/${id}/ledger`}
-            onOpenEntry={({ id, date }) => onOpen({ name: 'entry', id, date })}
+        <section className="flex flex-col gap-2 pt-2">
+          <SectionHead>Ledger</SectionHead>
+          <LedgerList
+            statement={statement}
+            count={8}
+            more={
+              <ButtonLink
+                to={`/tenants/${id}/ledger`}
+                variant="link"
+                className="mx-auto"
+              >
+                Show earlier entries
+              </ButtonLink>
+            }
+            onOpenPayment={(id) => onOpen({ name: 'payment', id })}
           />
-        </div>
+        </section>
       )}
       <ContactDetails
         name={name}

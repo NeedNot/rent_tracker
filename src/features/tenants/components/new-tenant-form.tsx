@@ -1,11 +1,11 @@
-import { useRef, useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import Button from '../../../components/ui/button'
 import CurrencyField from '../../../components/ui/currency-field'
 import Field from '../../../components/ui/field'
 import LateFeeFields from '../../../components/ui/late-fee-fields'
 import Message from '../../../components/ui/message'
-import SaveError from '../../../components/ui/save-error'
 import SectionHead from '../../../components/ui/section-head'
+import { useFieldErrors } from '../../../hooks/use-field-errors'
 import LeaseFields from '../../leases/components/lease-fields'
 import { whatHappensNext } from '../../leases/types/new-lease'
 import {
@@ -14,7 +14,6 @@ import {
   tenantErrors,
   tidyPhone,
   type TenantDraft,
-  type TenantErrors,
 } from '../types/tenant-draft'
 
 type NewTenantFormProps = {
@@ -24,7 +23,6 @@ type NewTenantFormProps = {
   // the group's date
   today: string
   saving: boolean
-  failed: boolean
 }
 
 export default function NewTenantForm({
@@ -33,30 +31,13 @@ export default function NewTenantForm({
   onSubmit,
   today,
   saving,
-  failed,
 }: NewTenantFormProps) {
-  const [submitted, setSubmitted] = useState(false)
-  const controls = useRef<
-    Partial<Record<keyof TenantErrors, HTMLElement | null>>
-  >({})
-  const found = tenantErrors(draft)
-  const errors: Partial<TenantErrors> = submitted ? found : {}
+  const { errors, control, check } = useFieldErrors(tenantErrors(draft))
   const next = whatHappensNext(draft, draft.gracePeriodDays, today)
-
-  const control =
-    (key: keyof TenantErrors) => (element: HTMLElement | null) => {
-      controls.current[key] = element
-    }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (saving) return
-    setSubmitted(true)
-    const wrong = (Object.keys(found) as (keyof TenantErrors)[]).find(
-      (key) => found[key],
-    )
-    if (wrong) controls.current[wrong]?.focus()
-    else onSubmit()
+    if (!saving && check()) onSubmit()
   }
 
   return (
@@ -145,9 +126,8 @@ export default function NewTenantForm({
             {next}
           </Message>
         )}
-        {failed && <SaveError title="This tenant wasn’t added" />}
         <Button type="submit" loading={saving}>
-          {failed ? 'Try again' : addTenantLabel(draft)}
+          {addTenantLabel(draft)}
         </Button>
       </div>
     </form>

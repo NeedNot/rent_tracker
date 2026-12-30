@@ -1,4 +1,5 @@
 import type { TenantRules } from '../../../../worker/db/schema'
+import { firstName } from '../../../utils/first-name'
 import { formatPhone } from '../../../utils/phone'
 import {
   emptyLeaseDraft,
@@ -80,6 +81,6 @@ export type NewTenant = ReturnType<typeof toNewTenant>
 
 // "Add Maya to 3A", as far as it is filled in
 export const addTenantLabel = ({ unit, name }: TenantDraft) => {
-  const who = name.trim().split(/\s+/)[0] || 'tenant'
+  const who = firstName(name) || 'tenant'
   return unit.trim() ? `Add ${who} to ${unit.trim()}` : `Add ${who}`
 }

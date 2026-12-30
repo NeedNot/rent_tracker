@@ -5,7 +5,6 @@ import Variant from '../variant'
 const row = (props: Partial<ComponentProps<typeof LedgerRow>>) => (
   <LedgerRow
     kind="charge"
-    status="active"
     date="2026-12-05"
     today="2026-12-21"
     entry="Zelle payment"
@@ -22,8 +21,11 @@ export default function LedgerRowPreview() {
     <>
       <Variant name="Charge">{row({})}</Variant>
       <Variant name="Payment">{row({ kind: 'payment' })}</Variant>
-      <Variant name="Cancelled">{row({ status: 'cancelled' })}</Variant>
-      <Variant name="Bounced">{row({ status: 'bounced' })}</Variant>
+      <Variant name="Cancelled">{row({ cancelled: true })}</Variant>
+      <Variant name="In doubt">
+        {row({ entry: 'Late fee', note: 'May not apply', inDoubt: true })}
+      </Variant>
+      <Variant name="Can’t be pressed">{row({ onClick: undefined })}</Variant>
       <Variant name="No note">
         {row({ kind: 'payment', note: undefined })}
       </Variant>
@@ -53,9 +55,9 @@ export default function LedgerRowPreview() {
           })}
           {row({
             kind: 'payment',
-            status: 'bounced',
+            cancelled: true,
             date: '2025-12-05',
-            note: 'Bounced, not counted',
+            note: 'Bounced',
             amountCents: 12649050,
           })}
         </div>

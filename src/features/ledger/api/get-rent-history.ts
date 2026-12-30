@@ -21,5 +21,6 @@ export const useRentHistory = (tenantId: string) => {
   return useQuery({
     queryKey: [...ledgerKey(tenantId), 'rent-history'],
     queryFn: async () => (await getStatement(tenantId)).history,
+    enabled: tenantId !== '',
   })
 }

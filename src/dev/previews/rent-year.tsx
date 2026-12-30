@@ -13,7 +13,7 @@ const paid: Sample[] = [
   ['paid', 'May 1'],
   ['paid', 'Jun 2'],
   ['paid', 'Jul 1'],
-  ['paidLate', 'Late 12th', 'waived'],
+  ['paidLate', 'Late 12th'],
   ['paid', 'Sep 1'],
   ['paid', 'Oct 2'],
   ['paid', 'Nov 4'],

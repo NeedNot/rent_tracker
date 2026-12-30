@@ -6,12 +6,14 @@ import TaskCard from './task-card'
 type UnpaidTenantsProps = {
   tenants: UnpaidTenant[]
   today: string
-  onPaid: (tenant: UnpaidTenant) => void
+  opening?: boolean
+  onPaid: (tenantId: string) => void
 }
 
 export default function UnpaidTenants({
   tenants,
   today,
+  opening,
   onPaid,
 }: UnpaidTenantsProps) {
   // Later puts the front card at the back of the pile
@@ -28,7 +30,8 @@ export default function UnpaidTenants({
         tenant={tenant}
         today={today}
         behind={tenants.length - 1}
-        onPaid={() => onPaid(tenant)}
+        opening={opening}
+        onPaid={() => onPaid(tenant.id)}
         onLater={
           tenants.length > 1 ? () => setLaterCount(laterCount + 1) : undefined
         }

@@ -45,7 +45,6 @@ export default function NewTenantRoute() {
         onChange={(more) => setChanges((current) => ({ ...current, ...more }))}
         today={today}
         saving={createTenant.isPending}
-        failed={createTenant.isError}
         onSubmit={() =>
           createTenant.mutate(toNewTenant(draft), {
             // going back from the new tenant skips this form

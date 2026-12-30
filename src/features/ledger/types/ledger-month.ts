@@ -1,4 +1,4 @@
-import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from './ledger-entry'
 
 export const ledgerFilters = [
   { value: 'all', label: 'All' },

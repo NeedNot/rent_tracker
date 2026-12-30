@@ -1,25 +1,23 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { InferRequestType } from 'hono/client'
 import client from '../../../lib/api'
-import { ledgerKey } from '../../ledger/api/get-ledger'
+import { useLedgerSave } from '../../ledger/api/use-ledger-save'
+import type { NewPayment } from '../types/payment-draft'
+import { withSavedMethod } from './venmo'
 
-type CreatePaymentInput = InferRequestType<
-  typeof client.api.payments.$post
->['json']
-
-const createPayment = async (input: CreatePaymentInput) => {
-  const response = await client.api.payments.$post({ json: input })
+const createPayment = async (tenantId: string, payment: NewPayment) => {
+  const response = await client.api.payments.$post({
+    json: { tenantId, ...withSavedMethod(payment) },
+  })
   if (!response.ok) {
-    throw new Error(`Failed to log payment: ${response.status}`)
+    throw new Error(`Failed to record payment: ${response.status}`)
   }
   return response.json()
 }
 
-export const useCreatePayment = (tenantId: string) => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: createPayment,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ledgerKey(tenantId) }),
+export const useCreatePayment = (tenantId: string) =>
+  useLedgerSave(tenantId, {
+    mutationFn: (payment: NewPayment) => createPayment(tenantId, payment),
+    failure: {
+      title: 'This payment wasn’t saved',
+      reassurance: 'Nothing changed on the statement.',
+    },
   })
-}

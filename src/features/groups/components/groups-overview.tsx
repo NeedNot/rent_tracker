@@ -20,12 +20,16 @@ type GroupsOverviewProps = {
   groups: GroupWithSummary[]
   unpaid: UnpaidTenant[]
   today: string
+  opening: boolean
+  onPaid: (tenantId: string) => void
 }
 
 export default function GroupsOverview({
   groups,
   unpaid,
   today,
+  opening,
+  onPaid,
 }: GroupsOverviewProps) {
   const { query, isSearching, clear, field } = useSearch()
   const found = searchGroups(groups, query)
@@ -49,8 +53,8 @@ export default function GroupsOverview({
               <UnpaidTenants
                 tenants={unpaid}
                 today={today}
-                // opens Record payment once that sheet exists
-                onPaid={() => {}}
+                opening={opening}
+                onPaid={onPaid}
               />
             </div>
           )}

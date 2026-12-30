@@ -10,6 +10,9 @@ export default function ButtonPreview() {
         <Button>Save payment</Button>
         <Button size="md">Save payment</Button>
       </Variant>
+      <Variant name="Danger">
+        <Button variant="danger">Cancel payment</Button>
+      </Variant>
       <Variant name="Black">
         <Button variant="black">Save payment</Button>
         <Button variant="black" size="md">

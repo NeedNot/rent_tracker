@@ -1,8 +1,8 @@
 import type { Lease } from '../../../../worker/api/schemas/leases'
-import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
 import type { TenantRules } from '../../../../worker/db/schema'
 import { addMonths } from '../../../utils/date'
 import { dueDateIn, lateFrom } from '../../leases/types/new-lease'
+import type { LedgerEntry } from './ledger-entry'
 import type { RentMonth } from './rent-month'
 
 type Charge = Pick<LedgerEntry, 'month' | 'date' | 'amountCents' | 'note'> & {
@@ -15,11 +15,18 @@ export type OpenCharge = Pick<Charge, 'type' | 'month' | 'date' | 'note'> & {
   owedCents: number
 }
 
+// a charge that a payment went to, and how much of the payment
+export type PaidCharge = Pick<Charge, 'type' | 'month' | 'date' | 'note'> & {
+  amountCents: number
+}
+
 export type RentHistory = {
   // oldest first
   months: RentMonth[]
   // what the balance is made of, oldest first
   openCharges: OpenCharge[]
+  // where the money of each payment went, by the payment's id
+  paidCharges: Record<string, PaidCharge[]>
 }
 
 type RentHistoryInput = {
@@ -29,6 +36,9 @@ type RentHistoryInput = {
   rules: TenantRules
   today: string
 }
+
+// cents is what is left to spend
+type Payment = { id: string; date: string; cents: number }
 
 const newCharge = (charge: Omit<Charge, 'paidCents' | 'paidOn'>): Charge => ({
   ...charge,
@@ -74,14 +84,18 @@ export const rentHistory = ({
   today,
 }: RentHistoryInput): RentHistory => {
   const charges: Charge[] = []
-  const credit: { date: string; cents: number }[] = []
+  const credit: Payment[] = []
+  const paidCharges: RentHistory['paidCharges'] = {}
 
-  const pay = (charge: Charge, payment: { date: string; cents: number }) => {
+  const pay = (charge: Charge, payment: Payment) => {
     const cents = Math.min(charge.amountCents - charge.paidCents, payment.cents)
     if (cents === 0) return
     charge.paidCents += cents
     charge.paidOn = payment.date
     payment.cents -= cents
+    const { type, month, date, note } = charge
+    const paid = { type, month, date, note, amountCents: cents }
+    ;(paidCharges[payment.id] ??= []).push(paid)
   }
   const add = (charge: Charge) => {
     charges.push(charge)
@@ -91,7 +105,11 @@ export const rentHistory = ({
   for (const row of rows) {
     if (row.status !== 'active') continue
     if (row.type === 'payment') {
-      const payment = { date: row.date, cents: row.amountCents }
+      const payment = {
+        id: row.id ?? '',
+        date: row.date,
+        cents: row.amountCents,
+      }
       const inOrder =
         rules.paymentOrder === 'rentFirst'
           ? charges.toSorted((a, b) => rank[a.type] - rank[b.type])
@@ -122,9 +140,7 @@ export const rentHistory = ({
     const total = fees.reduce((sum, fee) => sum + fee.amountCents, 0)
     const owed = total - fees.reduce((sum, fee) => sum + fee.paidCents, 0)
     if (owed > 0) return { status: 'due', amountCents: owed }
-    if (total > 0) return { status: 'paid', amountCents: total }
-    const waived = rows.find((r) => r.type === 'lateFee' && r.month === month)
-    return waived ? { status: 'waived', amountCents: waived.amountCents } : null
+    return total > 0 ? { status: 'paid', amountCents: total } : null
   }
 
   const months = new Map<string, RentMonth>()
@@ -145,5 +161,5 @@ export const rentHistory = ({
     })
   }
 
-  return { months: [...months.values()], openCharges }
+  return { months: [...months.values()], openCharges, paidCharges }
 }

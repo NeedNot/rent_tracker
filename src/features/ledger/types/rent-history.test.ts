@@ -100,6 +100,24 @@ describe('rentHistory', () => {
     expect(month(result, '2027-03')).toMatchObject({ paidCents: 0 })
   })
 
+  it('tells where each payment went, also to months to come', () => {
+    const { paidCharges } = history([
+      november,
+      entry('payment', '2026-11-02', 700, { id: 'pay_1' }),
+      entry('payment', '2026-11-05', 1800, { id: 'pay_2' }),
+      december,
+    ])
+
+    expect(paidCharges.pay_1).toMatchObject([
+      { type: 'rent', month: '2026-11', amountCents: 70000 },
+    ])
+    expect(paidCharges.pay_2).toMatchObject([
+      { month: '2026-11', amountCents: 30000 },
+      { month: '2026-12', amountCents: 100000 },
+      { month: '2027-01', amountCents: 50000 },
+    ])
+  })
+
   it('ignores cancelled and bounced payments', () => {
     const result = history([
       november,
@@ -113,7 +131,7 @@ describe('rentHistory', () => {
     })
   })
 
-  it('tells whether a late fee is due, paid or waived', () => {
+  it('tells whether a late fee is due or paid', () => {
     const fee = entry('lateFee', '2026-11-08', 50)
     const payment = entry('payment', '2026-11-09', 1050)
     const feeAfter = (rows: LedgerEntry[]) =>
@@ -125,9 +143,6 @@ describe('rentHistory', () => {
       amountCents: 5000,
     })
     expect(feeAfter([november, fee, payment])?.status).toBe('paid')
-    expect(feeAfter([november, { ...fee, status: 'cancelled' }])?.status).toBe(
-      'waived',
-    )
   })
 
   it('charges coming rent until the end of next year or of the lease', () => {

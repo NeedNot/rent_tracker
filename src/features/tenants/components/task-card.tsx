@@ -8,6 +8,8 @@ type TaskCardProps = {
   tenant: UnpaidTenant
   today: string
   behind: number
+  // Record payment is loading
+  opening?: boolean
   onPaid: () => void
   onLater?: () => void
 }
@@ -16,6 +18,7 @@ export default function TaskCard({
   tenant,
   today,
   behind,
+  opening,
   onPaid,
   onLater,
 }: TaskCardProps) {
@@ -48,7 +51,13 @@ export default function TaskCard({
           <p className="type-body min-h-11">{unpaidReason(tenant, today)}</p>
         </div>
         <div className={cn('grid gap-2', onLater && 'grid-cols-[188fr_130fr]')}>
-          <Button ref={paidButton} variant="black" size="md" onClick={onPaid}>
+          <Button
+            ref={paidButton}
+            variant="black"
+            size="md"
+            loading={opening}
+            onClick={onPaid}
+          >
             Paid
           </Button>
           {onLater && (

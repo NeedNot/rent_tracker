@@ -6,6 +6,8 @@ import FirstGroup from '../../features/groups/components/first-group'
 import GroupsOverview from '../../features/groups/components/groups-overview'
 import GroupsLoading from '../../features/groups/components/groups-loading'
 import { joinSummaries } from '../../features/groups/types/group-summary'
+import { usePaidTenant } from '../../features/ledger/api/use-paid-tenant'
+import StatementActions from '../../features/ledger/components/statement-actions'
 import { useUnpaidTenants } from '../../features/tenants/api/get-unpaid-tenants'
 import { formatMonthYear, localToday } from '../../utils/date'
 
@@ -13,6 +15,7 @@ export default function GroupsRoute() {
   const groups = useGroups()
   const summaries = useGroupSummaries()
   const unpaid = useUnpaidTenants()
+  const paid = usePaidTenant()
   const today = localToday()
 
   const failed = [groups, summaries, unpaid].filter((q) => q.isLoadingError)
@@ -42,6 +45,15 @@ export default function GroupsRoute() {
           groups={joinSummaries(groups.data, summaries.data)}
           unpaid={unpaid.data}
           today={today}
+          opening={paid.opening}
+          onPaid={paid.open}
+        />
+      )}
+      {paid.actions && (
+        <StatementActions
+          key={paid.actions.statement.tenant.id}
+          asksLateFee={false}
+          {...paid.actions}
         />
       )}
     </div>

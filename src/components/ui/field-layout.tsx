@@ -11,6 +11,8 @@ export type FieldLayoutProps = {
 }
 
 type Props = FieldLayoutProps & {
+  /** Leaves the label to screen readers. */
+  hideLabel?: boolean
   /** The FieldFrame with its control. */
   children: ReactNode
 }
@@ -20,6 +22,7 @@ type Props = FieldLayoutProps & {
 // the grid's rows would open up inside the fields, so space a column with flex.
 export default function FieldLayout({
   label,
+  hideLabel,
   hint,
   error,
   disabled,
@@ -35,6 +38,7 @@ export default function FieldLayout({
         className={cn(
           'type-caption self-end wrap-break-word',
           error ? 'text-danger' : 'text-secondary',
+          hideLabel && 'sr-only',
         )}
       >
         {label}

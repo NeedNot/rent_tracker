@@ -17,6 +17,14 @@ export default function DetailRowPreview() {
         />
       </Variant>
 
+      <Variant name="Long">
+        <DetailRow
+          tone="long"
+          label="Note"
+          value="First half. The rest comes once the new job pays on the 15th. Dana asked for a receipt by email."
+        />
+      </Variant>
+
       <Variant name="Just added (Tenant)">
         <div>
           <DetailRow label="Name" value="Maya Brooks" />

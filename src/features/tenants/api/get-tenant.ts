@@ -35,6 +35,7 @@ export const useTenant = (id: string) => {
   return useQuery({
     queryKey: ['tenants', id],
     queryFn: () => getTenant(id),
+    enabled: id !== '',
     select: toTenant,
   })
 }

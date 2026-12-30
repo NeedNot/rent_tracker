@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useHasFailure } from '../../hooks/use-has-failure'
 import { cn } from '../../lib/utils'
 
 type BottomBarProps = { text: string } & (
@@ -8,10 +9,15 @@ type BottomBarProps = { text: string } & (
 )
 
 export default function BottomBar({ text, action, actions }: BottomBarProps) {
+  // the error snackbar takes its place
+  const hidden = useHasFailure()
+
   return (
     <div
+      inert={hidden}
       className={cn(
         'bg-inverse text-inverse fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-xl px-4 pt-5 pb-[max(--spacing(8),env(safe-area-inset-bottom))] transition-transform duration-250 ease-out motion-reduce:transition-none starting:translate-y-full',
+        hidden && 'translate-y-full',
         actions
           ? 'flex-col gap-3.5'
           : // at least as tall as the tab bar it covers

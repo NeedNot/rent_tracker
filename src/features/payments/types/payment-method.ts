@@ -1,11 +1,23 @@
-import type { PaymentMethod } from '../../../../worker/db/schema'
+import type { PaymentMethod as SavedMethod } from '../../../../worker/db/schema'
 
-export type { PaymentMethod }
+// the API has no Venmo yet, see api/venmo.ts
+export type PaymentMethod = SavedMethod | 'venmo'
 
-export const paymentMethods = [
+export const paymentMethods: { value: PaymentMethod; label: string }[] = [
   { value: 'zelle', label: 'Zelle' },
-  { value: 'check', label: 'Check' },
   { value: 'cash', label: 'Cash' },
-  { value: 'bankTransfer', label: 'Bank transfer' },
+  { value: 'check', label: 'Check' },
+  { value: 'venmo', label: 'Venmo' },
+  { value: 'bankTransfer', label: 'Transfer' },
   { value: 'other', label: 'Other' },
-] as const satisfies { value: PaymentMethod; label: string }[]
+]
+
+// after an amount: "$950 by Zelle"
+export const paidBy: Record<PaymentMethod, string> = {
+  zelle: 'by Zelle',
+  cash: 'in cash',
+  check: 'by check',
+  venmo: 'by Venmo',
+  bankTransfer: 'by transfer',
+  other: '',
+}

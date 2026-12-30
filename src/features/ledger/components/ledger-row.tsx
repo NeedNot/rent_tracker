@@ -1,6 +1,5 @@
 import AmountCell from '../../../components/ui/amount-cell'
 import Row from '../../../components/ui/row'
-import StatusMark from '../../../components/ui/status-mark'
 import { cn } from '../../../lib/utils'
 import { formatCents } from '../../../utils/currency'
 import { formatDay } from '../../../utils/date'
@@ -8,36 +7,40 @@ import { amountWidth, balanceWidth, dateWidth } from './ledger-columns'
 
 type LedgerRowProps = {
   kind: 'charge' | 'payment'
-  status: 'active' | 'cancelled' | 'bounced'
+  // crossed out: it no longer counts
+  cancelled?: boolean
   date: string
   today: string
   entry: string
   note?: string
+  // the note is a warning
+  inDoubt?: boolean
   amountCents: number
   // negative is credit
   balanceCents?: number
-  onClick: () => void
+  // without it the row can't be pressed
+  onClick?: () => void
 }
 
 export default function LedgerRow({
   kind,
-  status,
+  cancelled,
   date,
   today,
   entry,
   note,
+  inDoubt,
   amountCents,
   balanceCents,
   onClick,
 }: LedgerRowProps) {
   const day = formatDay(date, today)
   const amount = formatCents(kind === 'payment' ? -amountCents : amountCents)
-  const balance = status === 'active' ? balanceCents : undefined
+  const balance = cancelled ? undefined : balanceCents
   const sentence = [
     day,
     entry,
-    // a note says it already
-    !note && status !== 'active' && status,
+    cancelled && 'cancelled',
     `${kind} of ${formatCents(amountCents)}`,
     note,
     balance !== undefined &&
@@ -50,9 +53,11 @@ export default function LedgerRow({
 
   return (
     <Row
-      pressable
-      render={<button type="button" />}
-      onClick={onClick}
+      {...(onClick && {
+        pressable: true,
+        render: <button type="button" />,
+        onClick,
+      })}
       className="min-h-12.25 py-2.25"
     >
       {/* the columns mean nothing read in order, so a screen reader gets a sentence */}
@@ -72,26 +77,19 @@ export default function LedgerRow({
           {day.replace(' ', '\u00a0')}
         </span>
         <span className="xs:flex xs:min-w-0 xs:flex-1 xs:flex-col contents wrap-break-word">
-          <span className="max-xs:col-start-1 max-xs:row-start-1 flex min-w-0 gap-1.5">
-            {status === 'bounced' && (
-              <span className="flex h-5.5 items-center">
-                <StatusMark status="bounced" />
-              </span>
+          <span
+            className={cn(
+              'max-xs:col-start-1 max-xs:row-start-1 min-w-0',
+              cancelled && 'type-body-struck text-secondary',
             )}
-            <span
-              className={cn(
-                'min-w-0',
-                status === 'cancelled' && 'type-body-struck text-secondary',
-              )}
-            >
-              {entry}
-            </span>
+          >
+            {entry}
           </span>
           {note && (
             <span
               className={cn(
                 'type-caption max-xs:row-start-3 col-span-2 min-w-0',
-                status === 'bounced' ? 'text-late' : 'text-secondary',
+                inDoubt ? 'text-late' : 'text-secondary',
               )}
             >
               {note}
@@ -102,10 +100,9 @@ export default function LedgerRow({
           width={amountWidth}
           className={cn(
             'max-xs:col-start-2 max-xs:row-start-1',
-            status === 'cancelled' ? 'type-body-struck' : 'type-body-strong',
-            status !== 'active'
-              ? 'text-secondary'
-              : kind === 'payment' && 'text-payment',
+            cancelled
+              ? 'type-body-struck text-secondary'
+              : cn('type-body-strong', kind === 'payment' && 'text-payment'),
           )}
         >
           {amount}

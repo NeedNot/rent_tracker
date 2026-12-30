@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { LedgerEntry } from '../../../../worker/api/schemas/ledger'
+import type { LedgerEntry } from './ledger-entry'
 import { groupLedgerByMonth } from './ledger-month'
 
 const row = (

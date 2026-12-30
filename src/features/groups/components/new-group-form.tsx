@@ -1,11 +1,11 @@
-import { useRef, useState, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import Button from '../../../components/ui/button'
 import ChoiceList from '../../../components/ui/choice-list'
 import Field from '../../../components/ui/field'
 import LateFeeFields from '../../../components/ui/late-fee-fields'
 import Picker from '../../../components/ui/picker'
-import SaveError from '../../../components/ui/save-error'
 import SectionHead from '../../../components/ui/section-head'
+import { useFieldErrors } from '../../../hooks/use-field-errors'
 import {
   MAX_NAME_LENGTH,
   paymentOrderOptions,
@@ -18,7 +18,6 @@ type NewGroupFormProps = {
   onChange: (changes: Partial<GroupDraft>) => void
   onSubmit: () => void
   saving: boolean
-  failed: boolean
 }
 
 export default function NewGroupForm({
@@ -26,18 +25,14 @@ export default function NewGroupForm({
   onChange,
   onSubmit,
   saving,
-  failed,
 }: NewGroupFormProps) {
-  const [submitted, setSubmitted] = useState(false)
-  const nameInput = useRef<HTMLInputElement>(null)
-  const nameMissing = draft.name.trim() === ''
+  const { errors, control, check } = useFieldErrors({
+    name: draft.name.trim() ? undefined : 'Enter a name',
+  })
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (saving) return
-    setSubmitted(true)
-    if (nameMissing) nameInput.current?.focus()
-    else onSubmit()
+    if (!saving && check()) onSubmit()
   }
 
   return (
@@ -47,8 +42,8 @@ export default function NewGroupForm({
           label="Name"
           value={draft.name}
           onValueChange={(name) => onChange({ name })}
-          error={submitted && nameMissing ? 'Enter a name' : undefined}
-          inputRef={nameInput}
+          error={errors.name}
+          inputRef={control('name')}
           maxLength={MAX_NAME_LENGTH}
           autoComplete="off"
           autoCapitalize="words"
@@ -89,10 +84,9 @@ export default function NewGroupForm({
           onValueChange={(paymentOrder) => onChange({ paymentOrder })}
         />
       </div>
-      <div className="flex flex-col gap-4.5 pt-6.5">
-        {failed && <SaveError title="This group wasn’t created" />}
+      <div className="pt-6.5">
         <Button type="submit" loading={saving}>
-          {failed ? 'Try again' : 'Create group'}
+          Create group
         </Button>
       </div>
     </form>

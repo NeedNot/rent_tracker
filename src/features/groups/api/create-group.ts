@@ -1,6 +1,7 @@
 // STUB: see UI_STUBS.md
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import type { InferRequestType } from 'hono/client'
+import { useSave } from '../../../hooks/use-save'
 import client from '../../../lib/api'
 
 type CreateGroupInput = InferRequestType<
@@ -24,10 +25,12 @@ const createGroup = async ({
 
 export const useCreateGroup = () => {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useSave({
     mutationFn: createGroup,
-    // fail right away when offline, instead of waiting for a connection
-    networkMode: 'always',
+    failure: {
+      title: 'This group wasn’t created',
+      reassurance: 'What you filled in is still here.',
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
   })
 }

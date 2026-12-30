@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LedgerEntry } from '../../ledger/types/ledger-entry'
 import type { RentMonth } from '../../ledger/types/rent-month'
-import { balanceSentence, openChargeName } from './balance'
+import { balanceSentence, chargeName } from './balance'
 
 const today = '2026-12-21'
 
@@ -81,8 +81,8 @@ it('names late fees by month only when there are several', () => {
     ({ type: 'lateFee', month, date: '', note: null, owedCents: 1 }) as const
   const [december, november] = [fee('2026-12'), fee('2025-11')]
 
-  expect(openChargeName(december, [december], today)).toBe('Late fee')
-  expect(openChargeName(november, [november, december], today)).toBe(
+  expect(chargeName(december, [december], today)).toBe('Late fee')
+  expect(chargeName(november, [november, december], today)).toBe(
     'Late fee for November 2025',
   )
 })

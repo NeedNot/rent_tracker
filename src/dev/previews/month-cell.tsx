@@ -44,7 +44,7 @@ export default function MonthCellPreview() {
     <>
       {STATUSES.map((status) => (
         <Variant key={status} name={`${status}: each fee, then selected`}>
-          {(['due', 'paid', 'waived', null] as const).map((fee) => (
+          {(['due', 'paid', null] as const).map((fee) => (
             <div key={String(fee)} className="grid grid-cols-2 gap-2">
               {['2026-01', '2026-02'].map((month) => (
                 <Cells
@@ -65,7 +65,7 @@ export default function MonthCellPreview() {
               month: '2026-01',
               status: 'paidLate',
               caption: 'Late 12th',
-              fee: 'waived',
+              fee: 'paid',
             },
             {
               month: '2026-02',

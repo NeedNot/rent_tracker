@@ -4,6 +4,7 @@ const fillDisabled = 'data-disabled:bg-disabled data-disabled:text-disabled'
 
 const block = {
   primary: `press-solid bg-action text-on-color ${fillDisabled}`,
+  danger: `press-solid bg-danger text-on-color ${fillDisabled}`,
   black: `press-inverse bg-inverse text-inverse ${fillDisabled}`,
   white: `press-quiet bg-page text-primary ${fillDisabled}`,
   secondary:
@@ -27,6 +28,9 @@ const inline = {
   // on black
   'link-inverse': `press-inverse ${label} type-body-link text-inverse data-disabled:opacity-40`,
   icon: 'press-quiet size-11 shrink-0 text-primary data-disabled:opacity-40 *:size-6',
+  // on black or a color
+  'icon-inverse':
+    'press-inverse size-11 shrink-0 text-inverse data-disabled:opacity-40 *:size-6',
 }
 
 const sizes = {
@@ -37,7 +41,7 @@ const sizes = {
 export type ButtonStyleProps = { className?: string } & (
   | { variant?: keyof typeof block; size?: keyof typeof sizes }
   | { variant: 'text' | 'link' | 'inline-link' | 'link-inverse'; size?: never }
-  | { variant: 'icon'; size?: never; 'aria-label': string }
+  | { variant: 'icon' | 'icon-inverse'; size?: never; 'aria-label': string }
 )
 
 const isInline = (variant: string): variant is keyof typeof inline =>

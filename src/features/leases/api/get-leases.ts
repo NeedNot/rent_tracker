@@ -13,6 +13,7 @@ export const useLeases = (tenantId: string) => {
   return useQuery({
     queryKey: ['leases', { tenantId }],
     queryFn: () => getLeases(tenantId),
+    enabled: tenantId !== '',
   })
 }
 

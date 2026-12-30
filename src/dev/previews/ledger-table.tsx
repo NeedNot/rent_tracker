@@ -8,7 +8,7 @@ type Entry = [
   amount: number,
   balance?: number,
   note?: string,
-  status?: 'cancelled' | 'bounced',
+  cancelled?: boolean,
 ]
 
 // a negative amount is a payment
@@ -19,23 +19,15 @@ const entries: Entry[] = [
     -950,
     undefined,
     'Logged twice, by Ana',
-    'cancelled',
+    true,
   ],
   ['2026-12-06', 'Late fee', 50, 650],
   ['2026-12-05', 'Zelle payment', -950, 600],
   ['2026-12-01', 'December rent', 1550, 1550],
-  ['2026-11-04', 'Check 1042', -1550, 0],
+  ['2026-11-04', 'Check payment', -1550, 0],
   ['2026-09-01', 'September rent', 1550, 1550],
-  ['2026-08-14', 'Late fee', 50, undefined, 'Waived by Sam', 'cancelled'],
   ['2026-08-12', 'Zelle payment', -1550, 0, 'Edited by Ana'],
-  [
-    '2026-08-07',
-    'Check 1038',
-    -1550,
-    undefined,
-    'Bounced, not counted',
-    'bounced',
-  ],
+  ['2026-08-07', 'Check payment', -1550, undefined, 'Bounced, by Sam', true],
   ['2025-12-05', 'Zelle payment', -3450, -1900],
 ]
 
@@ -44,11 +36,11 @@ export default function LedgerTablePreview() {
     <>
       <Variant name="Entries">
         <LedgerTable>
-          {entries.map(([date, entry, amount, balance, note, status]) => (
+          {entries.map(([date, entry, amount, balance, note, cancelled]) => (
             <li key={`${date} ${entry}`}>
               <LedgerRow
                 kind={amount < 0 ? 'payment' : 'charge'}
-                status={status ?? 'active'}
+                cancelled={cancelled}
                 date={date}
                 today="2026-12-21"
                 entry={entry}

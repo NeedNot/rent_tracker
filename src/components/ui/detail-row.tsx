@@ -3,8 +3,10 @@ import { cn } from '../../lib/utils'
 import Row from './row'
 
 const tones = {
-  plain: 'type-body-strong',
-  link: 'type-body-link',
+  plain: 'type-body-strong text-right',
+  link: 'type-body-link text-right',
+  // for a text of a few lines: under its label, over the full width
+  long: 'type-body whitespace-pre-line',
 }
 
 type DetailRowProps = Omit<
@@ -31,12 +33,13 @@ export default function DetailRow({
       pressable={pressable}
       render={render ?? (pressable ? <button type="button" /> : undefined)}
       {...props}
-      className="min-h-13 justify-between gap-4 pt-3 pb-2.75"
+      className={cn(
+        'min-h-13 gap-x-4 gap-y-1 pt-3 pb-2.75',
+        tone === 'long' ? 'flex-col items-start' : 'justify-between',
+      )}
     >
       <span className="text-secondary shrink-0">{label}</span>
-      <span className={cn('min-w-0 text-right wrap-anywhere', tones[tone])}>
-        {value}
-      </span>
+      <span className={cn('min-w-0 wrap-anywhere', tones[tone])}>{value}</span>
     </Row>
   )
 }

@@ -1,5 +1,6 @@
 // STUB: see UI_STUBS.md
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSave } from '../../../hooks/use-save'
 import client from '../../../lib/api'
 import type { NewTenant } from '../types/tenant-draft'
 
@@ -39,10 +40,12 @@ const createTenant = async (
 
 export const useCreateTenant = (groupId: string) => {
   const queryClient = useQueryClient()
-  return useMutation({
+  return useSave({
     mutationFn: (tenant: NewTenant) => createTenant(groupId, tenant),
-    // fail right away when offline, instead of waiting for a connection
-    networkMode: 'always',
+    failure: {
+      title: 'This tenant wasn’t added',
+      reassurance: 'What you filled in is still here.',
+    },
     // not returned: the new tenant's page doesn't wait for the lists
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tenants'] })

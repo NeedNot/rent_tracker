@@ -42,13 +42,30 @@ const long = [
   { value: 'short', label: 'All' },
 ]
 
+const methods = [
+  { value: 'zelle', label: 'Zelle' },
+  { value: 'cash', label: 'Cash' },
+  { value: 'check', label: 'Check' },
+  { value: 'venmo', label: 'Venmo' },
+  { value: 'transfer', label: 'Transfer' },
+  { value: 'other', label: 'Other' },
+]
+
+const months = [
+  { value: '2026-08', label: 'Aug' },
+  ...'Dec Nov Oct Sep Aug Jul Jun May Apr Mar Feb'
+    .split(' ')
+    .map((label) => ({ value: `2025 ${label}`, label, note: '2025' })),
+]
+
 type ExampleProps = {
   name: string
-  options: { value: string; label: string; count?: number }[]
+  options: { value: string; label: string; note?: string; count?: number }[]
   disabled?: boolean
+  columns?: 2 | 3 | 4 | 5 | 6
 }
 
-function Example({ name, options, disabled }: ExampleProps) {
+function Example({ name, options, disabled, columns }: ExampleProps) {
   const [value, setValue] = useState(options[0].value)
 
   return (
@@ -59,6 +76,7 @@ function Example({ name, options, disabled }: ExampleProps) {
         onValueChange={setValue}
         options={options}
         disabled={disabled}
+        columns={columns}
       />
     </Variant>
   )
@@ -73,6 +91,11 @@ export default function ChipGroupPreview() {
       <Example name="Counts, disabled" options={counted} disabled />
       <Example name="Three-digit counts" options={largeCounts} />
       <Example name="Wraps" options={many} />
+      <Example name="Two columns" options={methods.slice(0, 2)} columns={2} />
+      <Example name="Three columns" options={methods} columns={3} />
+      <Example name="Notes" options={months.slice(0, 4)} columns={4} />
+      <Example name="Notes, six columns" options={months} columns={6} />
+      <Example name="Notes, disabled" options={months} columns={6} disabled />
       <Example name="Long label" options={long} />
     </>
   )

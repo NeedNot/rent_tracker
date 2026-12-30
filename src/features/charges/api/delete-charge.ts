@@ -1,19 +1,16 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import client from '../../../lib/api'
-import { invalidateLedger } from '../../ledger/api/get-ledger'
+import { useLedgerSave } from '../../ledger/api/use-ledger-save'
 
-const deleteCharge = async (id: string) => {
+export const deleteCharge = async (id: string) => {
   const response = await client.api.charges[':id'].$delete({ param: { id } })
   if (!response.ok) {
     throw new Error(`Failed to delete charge: ${response.status}`)
   }
 }
 
-export const useDeleteCharge = (tenantId: string) => {
-  const queryClient = useQueryClient()
-  return useMutation({
+export const useDeleteLateFee = (tenantId: string) =>
+  useLedgerSave(tenantId, {
     mutationFn: deleteCharge,
-    networkMode: 'always',
-    onSuccess: () => invalidateLedger(queryClient, tenantId),
+    failure: { title: 'The late fee wasn’t removed' },
+    canRetry: true,
   })
-}

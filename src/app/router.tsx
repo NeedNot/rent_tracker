@@ -60,6 +60,12 @@ const router = createBrowserRouter([
           Component: (await import('./routes/tenant')).default,
         }),
       },
+      {
+        path: 'tenants/:tenantId/ledger',
+        lazy: async () => ({
+          Component: (await import('./routes/ledger')).default,
+        }),
+      },
     ],
   },
   ...devRoutes,
