@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { TenantRules } from '../../../../worker/db/schema'
+import type { TenantRules } from '../../worker/db/schema'
 import { lateFeeCents } from './late-fee'
 
 const rules = (

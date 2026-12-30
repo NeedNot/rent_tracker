@@ -53,6 +53,18 @@ export default function ButtonPreview() {
           Edit
         </Button>
       </Variant>
+      <Variant name="Loading">
+        <Button loading>Save payment</Button>
+        <Button variant="black" size="md" loading>
+          Save payment
+        </Button>
+        <Button variant="outline" loading>
+          Save payment
+        </Button>
+        <Button loading>
+          Save the payment and apply it to the oldest unpaid charges first
+        </Button>
+      </Variant>
       <Variant name="On red, as in Task Card">
         <div className="bg-late flex flex-col gap-4 p-4">
           <div className="flex gap-2">

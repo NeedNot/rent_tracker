@@ -33,7 +33,7 @@ export function buttonStyles({
   className,
 }: ButtonStyleProps) {
   return cn(
-    'flex items-center justify-center text-center type-body-strong wrap-break-word focus-ring',
+    'flex items-center justify-center text-center type-body-strong wrap-break-word focus-ring aria-busy:pointer-events-none',
     variant === 'text' || variant === 'icon'
       ? cn('press-quiet', inline[variant])
       : cn('w-full min-w-0 px-3 py-2', sizes[size], block[variant]),

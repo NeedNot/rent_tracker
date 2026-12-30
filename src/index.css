@@ -210,11 +210,12 @@
       border-color: var(--border-color-strong);
     }
   }
+  /* :where, or this would outrank the error below */
+  &:is(:focus-visible, :where(:not(button)):focus-within) {
+    border-color: var(--border-color-action);
+  }
   &:is([data-invalid], :has([aria-invalid='true'])) {
     border-color: var(--border-color-danger);
-  }
-  &:is(:focus-visible, :not(button):focus-within) {
-    border-color: var(--border-color-action);
   }
   &:is(:disabled, [data-disabled], :has(input:disabled, textarea:disabled)) {
     border-color: var(--border-color-disabled);

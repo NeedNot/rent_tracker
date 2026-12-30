@@ -17,7 +17,7 @@ export default function LoadError({ queries, action }: LoadErrorProps) {
       actions={
         <>
           <Button
-            disabled={queries.some((query) => query.isFetching)}
+            loading={queries.some((query) => query.isFetching)}
             onClick={() => queries.forEach((query) => query.refetch())}
           >
             Try again

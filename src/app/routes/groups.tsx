@@ -29,7 +29,7 @@ export default function GroupsRoute() {
         <h1 className="type-body-strong">
           {formatMonthYear(today.slice(0, 7))}
         </h1>
-        <ButtonLink to="/groups/new" variant="text">
+        <ButtonLink to="/groups/new" preventScrollReset variant="text">
           New group
         </ButtonLink>
       </header>

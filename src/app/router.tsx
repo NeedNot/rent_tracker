@@ -1,6 +1,15 @@
-import { createBrowserRouter } from 'react-router'
+import type { ComponentType } from 'react'
+import { createBrowserRouter, Outlet } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import TabLayout from '../components/layouts/tab-layout'
+
+// for a screen with popups as child routes: it stays as it was while one is open over it
+const withPopups = (Screen: ComponentType) => () => (
+  <>
+    <Screen />
+    <Outlet />
+  </>
+)
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -18,10 +27,18 @@ const router = createBrowserRouter([
     Component: TabLayout,
     children: [
       {
-        index: true,
+        path: '/',
         lazy: async () => ({
-          Component: (await import('./routes/groups')).default,
+          Component: withPopups((await import('./routes/groups')).default),
         }),
+        children: [
+          {
+            path: 'groups/new',
+            lazy: async () => ({
+              Component: (await import('./routes/new-group')).default,
+            }),
+          },
+        ],
       },
       {
         path: 'groups/:groupId',

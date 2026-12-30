@@ -12,7 +12,9 @@ export default function FirstGroup() {
         collected. Add the first place you rent out and this page starts keeping
         score.
       </Headline>
-      <ButtonLink to="/groups/new">Create a group</ButtonLink>
+      <ButtonLink to="/groups/new" preventScrollReset>
+        Create a group
+      </ButtonLink>
       <section className="flex flex-col gap-1">
         <SectionHead>How it works</SectionHead>
         <RowList render={<ol />} ruled>
