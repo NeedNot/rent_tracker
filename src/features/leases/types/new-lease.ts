@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   formatDate,
+  formatDay,
   formatMonthDay,
 } from '../../../utils/date'
 import { formatCents } from '../../../utils/currency'
@@ -28,6 +29,7 @@ export const firstDayOf = (month: string) => `${month}-01`
 
 export const leaseErrors = ({
   rentCents,
+  dueDay,
   firstMonth,
   lastDay,
 }: NewLeaseDraft) => ({
@@ -35,7 +37,9 @@ export const leaseErrors = ({
   lastDay:
     lastDay && lastDay < firstDayOf(firstMonth)
       ? 'Ends before it starts'
-      : undefined,
+      : lastDay && lastDay < dueDateIn(firstMonth, dueDay)
+        ? 'Ends before rent is due'
+        : undefined,
 })
 
 export const toNewLease = (draft: NewLeaseDraft) => ({
@@ -69,6 +73,17 @@ export const whatHappensNext = (
   return late > today
     ? `${charged} It turns late on ${formatMonthDay(late)} if it isn’t paid.`
     : `${charged} It’s already late if it isn’t paid.`
+}
+
+// "First charge: $1,525 on Jan 1, 2027. Late from Jan 7."
+export const firstCharge = (
+  { rentCents, dueDay, firstMonth }: NewLeaseDraft,
+  gracePeriodDays: number,
+) => {
+  if (!rentCents) return undefined
+  const due = dueDateIn(firstMonth, dueDay)
+  const late = lateFrom(due, gracePeriodDays)
+  return `First charge: ${formatCents(rentCents)} on ${formatDate(due)}. Late from ${formatDay(late, due)}.`
 }
 
 export const dueDayOptions = Array.from({ length: 31 }, (_, i) => ({

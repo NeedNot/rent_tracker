@@ -1,6 +1,9 @@
 import type { TenantRules } from '../../../../worker/db/schema'
+import { formatCents } from '../../../utils/currency'
+import { formatDate, formatMonth } from '../../../utils/date'
 import { dayError } from '../../../utils/day-error'
 import { lateFeeCents } from '../../../utils/late-fee'
+import type { DaysNotCovered } from '../../leases/types/loose-ends'
 import { wasLate, type RentMonth } from '../../ledger/types/rent-month'
 
 // the API's limit
@@ -43,6 +46,32 @@ export const newChargeDraft = (
   feeCents: undefined,
 })
 
+// "March 1 to 14", or "March 28 to April 4"
+const dayRange = (first: string, last: string) => {
+  const name = (date: string) =>
+    `${formatMonth(date.slice(0, 7))} ${Number(date.slice(8))}`
+  if (first === last) return name(first)
+  return first.slice(0, 7) === last.slice(0, 7)
+    ? `${name(first)} to ${Number(last.slice(8))}`
+    : `${name(first)} to ${name(last)}`
+}
+
+// for the days before rent is due later in the month
+export const daysChargeDraft = (
+  { firstDay, lastDay, amountCents }: DaysNotCovered,
+  months: RentMonth[],
+  today: string,
+): ChargeDraft => ({
+  ...newChargeDraft(months, today),
+  note: `${dayRange(firstDay, lastDay)}, new due day`,
+  amountCents,
+  chargedOn: firstDay,
+})
+
+// "$700 is charged on Mar 1, 2027."
+export const futureCharge = (amountCents: number, chargedOn: string) =>
+  `${formatCents(amountCents)} is charged on ${formatDate(chargedOn)}.`
+
 export const chargeAmount = (
   { kind, amountCents, month, feeCents }: ChargeDraft,
   months: RentMonth[],
@@ -59,12 +88,16 @@ export const chargeErrors = (
   { kind, note, chargedOn }: ChargeDraft,
   amountCents: number | null,
   today: string,
+  // only for days that are still to come
+  allowsFuture = false,
 ) => {
   const isOther = kind === 'charge'
   return {
     note: isOther && !note.trim() ? 'Enter what it’s for' : undefined,
     amount: amountCents ? undefined : 'Enter an amount',
-    chargedOn: isOther ? dayError(chargedOn, today) : undefined,
+    chargedOn: isOther
+      ? dayError(chargedOn, allowsFuture ? '9999-12-31' : today)
+      : undefined,
   }
 }
 

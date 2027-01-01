@@ -8,12 +8,15 @@ import { useFieldErrors } from '../../../hooks/use-field-errors'
 import { formatCents } from '../../../utils/currency'
 import { isInFuture } from '../../../utils/day-error'
 import type { Statement } from '../../ledger/types/statement'
+import type { DaysNotCovered } from '../../leases/types/loose-ends'
 import BalanceEffect from '../../tenants/components/balance-effect'
 import { newBalance } from '../../tenants/types/balance-words'
 import {
   chargeAmount,
   chargeErrors,
   chargeKinds,
+  daysChargeDraft,
+  futureCharge,
   lateFeeMonths,
   MAX_NOTE_LENGTH,
   newChargeDraft,
@@ -25,17 +28,24 @@ import LateFeeMonthField from './late-fee-month-field'
 
 type ChargeFormProps = {
   statement: Statement
+  // fills in the charge for the days before a later due day
+  daysNotCovered?: DaysNotCovered
   saving: boolean
   onSave: (charge: NewCharge) => void
 }
 
 export default function ChargeForm({
   statement: { tenant, balanceCents, months },
+  daysNotCovered,
   saving,
   onSave,
 }: ChargeFormProps) {
   const { name, rules, today } = tenant
-  const [draft, setDraft] = useState(() => newChargeDraft(months, today))
+  const [draft, setDraft] = useState(() =>
+    daysNotCovered
+      ? daysChargeDraft(daysNotCovered, months, today)
+      : newChargeDraft(months, today),
+  )
   const change = (changes: Partial<ChargeDraft>) =>
     setDraft((current) => ({ ...current, ...changes }))
 
@@ -43,9 +53,10 @@ export default function ChargeForm({
   const isLateFee = kind === 'lateFee'
   const lateMonths = lateFeeMonths(months, today)
   const amountCents = chargeAmount(draft, months, rules)
-  const found = chargeErrors(draft, amountCents, today)
+  const found = chargeErrors(draft, amountCents, today, Boolean(daysNotCovered))
   const { errors, control, check } = useFieldErrors(found)
   const inFuture = !isLateFee && isInFuture(chargedOn, today)
+  const refused = inFuture && !daysNotCovered
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -102,18 +113,22 @@ export default function ChargeForm({
             label="Date"
             value={chargedOn}
             onValueChange={(chargedOn) => change({ chargedOn })}
-            max={today}
-            error={inFuture ? found.chargedOn : errors.chargedOn}
+            max={daysNotCovered ? undefined : today}
+            error={refused ? found.chargedOn : errors.chargedOn}
             inputRef={control('chargedOn')}
           />
           <div role="status">
-            <BalanceEffect
-              effect={newBalance(name, balanceCents + (amountCents ?? 0))}
-            />
+            {inFuture && !refused && chargedOn ? (
+              <p>{futureCharge(amountCents ?? 0, chargedOn)}</p>
+            ) : (
+              <BalanceEffect
+                effect={newBalance(name, balanceCents + (amountCents ?? 0))}
+              />
+            )}
           </div>
         </>
       )}
-      <Button type="submit" loading={saving} disabled={inFuture}>
+      <Button type="submit" loading={saving} disabled={refused}>
         {isLateFee ? `Add ${amount}late fee` : `Add ${amount}charge`}
       </Button>
     </form>

@@ -9,11 +9,12 @@ const recordPayment: StatementSheet = { name: 'recordPayment' }
 // Records a payment on a screen that isn't about that tenant: the tenant's statement
 // loads first, then the sheet opens.
 export const usePaidTenant = () => {
-  const [{ tenantId, open }, setChosen] = useState({
-    tenantId: '',
-    open: false,
-  })
+  const [{ tenantId, sheet }, setChosen] = useState<{
+    tenantId: string
+    sheet: StatementSheet | null
+  }>({ tenantId: '', sheet: null })
   const { statement, failed } = useStatement(tenantId)
+  const open = sheet !== null
   const hasFailed = failed.length > 0
   const retry = () => failed.forEach((query) => query.refetch())
 
@@ -28,14 +29,15 @@ export const usePaidTenant = () => {
   return {
     opening: open && !statement && !hasFailed,
     open: (id: string) => {
-      setChosen({ tenantId: id, open: true })
+      setChosen({ tenantId: id, sheet: recordPayment })
       if (id === tenantId) retry()
     },
     // for StatementActions
     actions: statement && {
       statement,
-      openSheet: open ? recordPayment : null,
-      onCloseSheet: () => setChosen({ tenantId, open: false }),
+      openSheet: sheet,
+      onOpenSheet: (sheet: StatementSheet | null) =>
+        setChosen({ tenantId, sheet }),
     },
   }
 }

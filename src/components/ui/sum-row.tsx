@@ -27,16 +27,7 @@ export default function SumRow({
   ...props
 }: SumRowProps) {
   return (
-    <Row
-      {...props}
-      className={cn(
-        'gap-3',
-        // the padding makes room for the rule, so both kinds are 42px
-        tone === 'total'
-          ? 'border-strong border-t-2 border-b-0 pt-2 pb-2.5'
-          : 'pt-2.5 pb-2.25',
-      )}
-    >
+    <Row {...props} className="gap-3 pt-2.5 pb-2.25">
       <span className="flex min-w-0 flex-1 flex-col gap-px wrap-anywhere">
         <span className={cn(tone === 'total' && 'type-body-strong')}>
           {label}

@@ -4,7 +4,7 @@ import { useLedgerSave } from '../../ledger/api/use-ledger-save'
 import type { CancelReason } from '../types/cancel-reason'
 import type { NewPayment } from '../types/payment-draft'
 import { rememberCancel, rememberEdit } from './payment-log'
-import { withSavedMethod } from './venmo'
+import { withSavedMethod } from './saved-method'
 
 type UpdatePaymentInput = InferRequestType<
   (typeof client.api.payments)[':id']['$patch']

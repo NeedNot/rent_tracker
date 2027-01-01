@@ -7,7 +7,7 @@ import {
   usePaymentActions,
   type SavedPayment,
 } from '../api/use-payment-actions'
-import { paidBy } from '../types/payment-method'
+import { paidBy, paymentWord } from '../types/payment-method'
 import { paymentParts } from '../types/payment-parts'
 import CancelPaymentForm from './cancel-payment-form'
 import CancelledPayment from './cancelled-payment'
@@ -31,12 +31,14 @@ export default function PaymentSheet({
   const [{ payment, statement }] = useState(props)
   const [action, setAction] = useState<'edit' | 'cancel'>()
   const { amountCents, status, note } = payment
-  const { tenant, balanceCents, paidCharges, paymentLogs } = statement
+  const { tenant, balanceCents, months, paidCharges, paymentLogs } = statement
   const { today } = tenant
   const log = paymentLogs[payment.id]
   const day = formatDay(payment.date, today)
   const amount = formatCents(amountCents)
-  const name = `${amount} ${paidBy[payment.method ?? 'other'] || 'payment'}`
+  const word = paymentWord(payment.method)
+  const isCredit = word === 'credit'
+  const name = `${amount} ${isCredit ? word : paidBy[payment.method ?? 'other'] || word}`
 
   const { sheet, close, saving, edit, cancel, restore } = usePaymentActions(
     payment,
@@ -55,6 +57,7 @@ export default function PaymentSheet({
         <CancelledPayment
           reason={reason}
           log={log}
+          word={word}
           today={today}
           saving={saving}
           onRestore={() => restore(reason ?? 'other')}
@@ -66,13 +69,14 @@ export default function PaymentSheet({
   if (action === 'edit')
     return (
       <Sheet
-        title="Edit payment"
-        description={`Received ${day}. Was ${amount}`}
+        title={`Edit ${word}`}
+        description={`${isCredit ? 'Dated' : 'Received'} ${day}. Was ${amount}`}
         {...sheet}
       >
         <EditPaymentForm
           payment={payment}
           tenant={tenant}
+          months={months}
           balanceCents={balanceCents}
           saving={saving}
           onSave={edit}
@@ -82,8 +86,9 @@ export default function PaymentSheet({
 
   if (action === 'cancel')
     return (
-      <Sheet title="Cancel this payment?" {...sheet}>
+      <Sheet title={`Cancel this ${word}?`} {...sheet}>
         <CancelPaymentForm
+          word={word}
           balanceCents={balanceCents}
           balanceAfterCents={balanceCents + amountCents}
           saving={saving}
@@ -96,10 +101,11 @@ export default function PaymentSheet({
   return (
     <Sheet
       title={name}
-      description={`${tenant.name}, received ${day}`}
+      description={`${tenant.name}, ${isCredit ? day : `received ${day}`}`}
       {...sheet}
     >
       <PaymentDetails
+        word={word}
         parts={paymentParts(amountCents, paidCharges[payment.id] ?? [], today)}
         log={log}
         note={note}

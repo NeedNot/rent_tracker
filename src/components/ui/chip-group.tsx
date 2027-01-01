@@ -8,6 +8,8 @@ const grids = {
   4: 'grid grid-cols-4',
   5: 'grid grid-cols-5',
   6: 'grid grid-cols-6',
+  // a row of four over a row of three
+  '4+3': 'grid grid-cols-12 *:col-span-4 *:nth-[-n+4]:col-span-3',
 }
 
 type ChipGroupProps<T extends string> = {

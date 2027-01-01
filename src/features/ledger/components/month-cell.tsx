@@ -2,18 +2,11 @@ import { Toggle } from '@base-ui/react/toggle'
 import StatusMark from '../../../components/ui/status-mark'
 import { cn } from '../../../lib/utils'
 import { formatMonthYear, formatShortMonthYear } from '../../../utils/date'
-import type { LateFeeStatus, RentMonthStatus } from '../types/rent-month'
-
-const STATUSES = {
-  paid: { word: 'Paid', mark: 'paid' },
-  paidLate: { word: 'Paid late', mark: 'paid' },
-  partPaid: { word: 'Part paid', mark: 'part' },
-  late: { word: 'Late', mark: 'late' },
-  due: { word: 'Due', mark: 'due' },
-  paidAhead: { word: 'Paid ahead', mark: 'paid' },
-  upcoming: { word: 'Upcoming', mark: 'upcoming' },
-  noRent: { word: 'No rent', mark: 'none' },
-} as const
+import {
+  statusLook,
+  type LateFeeStatus,
+  type RentMonthStatus,
+} from '../types/rent-month'
 
 const FEES = { due: 'Fee due', paid: 'Fee paid' }
 
@@ -33,7 +26,7 @@ export default function MonthCell({
   fee,
   selected,
 }: MonthCellProps) {
-  const { word, mark } = STATUSES[status]
+  const { word, mark } = statusLook[status]
   const gray = status === 'upcoming' || status === 'noRent'
   return (
     <Toggle<string>

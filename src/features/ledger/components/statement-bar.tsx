@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import BottomBar from '../../../components/ui/bottom-bar'
 import Button from '../../../components/ui/button'
 import { useLateFeeQuestion } from '../../charges/api/use-late-fee-question'
+import type { LateFeeAnswer } from '../../charges/types/late-fee-question'
 import { useLedgerSave } from '../api/use-ledger-save'
 import type { Outcome, Statement } from '../types/statement'
 
@@ -11,7 +12,8 @@ type StatementBarProps = {
   statement: Statement
   outcome: Outcome | null
   onOutcome: (outcome: Outcome | null) => void
-  asksLateFee: boolean
+  // what it asks about late fees
+  asks: LateFeeAnswer['kind'][]
 }
 
 // The bar at the bottom of the screens about one tenant. It says what was just done and
@@ -20,7 +22,7 @@ export default function StatementBar({
   statement,
   outcome,
   onOutcome,
-  asksLateFee,
+  asks,
 }: StatementBarProps) {
   const undoButton = useRef<HTMLButtonElement>(null)
   const undo = useLedgerSave(statement.tenant.id, {
@@ -32,7 +34,8 @@ export default function StatementBar({
     canRetry: true,
   })
   const question = useLateFeeQuestion(statement, onOutcome)
-  const lateFee = asksLateFee ? question : undefined
+  const lateFee =
+    question && asks.includes(question.kind) ? question : undefined
 
   useEffect(() => {
     if (!outcome) return

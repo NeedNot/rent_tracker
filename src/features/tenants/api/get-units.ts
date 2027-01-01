@@ -29,7 +29,7 @@ const getUnit = async ({
       name: contact?.name ?? name,
       rentCents: leases.length > 0 ? (thisMonth?.rentCents ?? 0) : null,
       startsOn: firstDay && firstDay > ledger.today ? firstDay : null,
-      paidCents: thisMonth?.paidCents ?? 0,
+      paidCents: thisMonth ? thisMonth.paidCents - thisMonth.creditCents : 0,
       balanceCents,
       isLate,
     },

@@ -52,7 +52,7 @@ export default function GroupsRoute() {
       {paid.actions && (
         <StatementActions
           key={paid.actions.statement.tenant.id}
-          asksLateFee={false}
+          asks={[]}
           {...paid.actions}
         />
       )}

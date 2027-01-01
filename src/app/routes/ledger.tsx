@@ -67,7 +67,7 @@ export default function LedgerRoute() {
         <StatementActions
           statement={statement}
           openSheet={openSheet}
-          onCloseSheet={() => setOpenSheet(null)}
+          onOpenSheet={setOpenSheet}
         />
       )}
     </>

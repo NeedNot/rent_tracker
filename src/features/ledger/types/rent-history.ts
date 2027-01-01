@@ -8,6 +8,8 @@ import type { RentMonth } from './rent-month'
 type Charge = Pick<LedgerEntry, 'month' | 'date' | 'amountCents' | 'note'> & {
   type: Exclude<LedgerEntry['type'], 'payment'>
   paidCents: number
+  // how much of that was credits
+  creditCents: number
   paidOn: string | null
 }
 
@@ -38,11 +40,14 @@ type RentHistoryInput = {
 }
 
 // cents is what is left to spend
-type Payment = { id: string; date: string; cents: number }
+type Payment = { id: string; date: string; cents: number; isCredit: boolean }
 
-const newCharge = (charge: Omit<Charge, 'paidCents' | 'paidOn'>): Charge => ({
+const newCharge = (
+  charge: Omit<Charge, 'paidCents' | 'creditCents' | 'paidOn'>,
+): Charge => ({
   ...charge,
   paidCents: 0,
+  creditCents: 0,
   paidOn: null,
 })
 
@@ -91,6 +96,7 @@ export const rentHistory = ({
     const cents = Math.min(charge.amountCents - charge.paidCents, payment.cents)
     if (cents === 0) return
     charge.paidCents += cents
+    if (payment.isCredit) charge.creditCents += cents
     charge.paidOn = payment.date
     payment.cents -= cents
     const { type, month, date, note } = charge
@@ -109,11 +115,17 @@ export const rentHistory = ({
         id: row.id ?? '',
         date: row.date,
         cents: row.amountCents,
+        isCredit: row.method === 'credit',
       }
       const inOrder =
         rules.paymentOrder === 'rentFirst'
           ? charges.toSorted((a, b) => rank[a.type] - rank[b.type])
           : charges
+      // a credit goes to its own month first, even when an older one is unpaid
+      if (payment.isCredit)
+        for (const charge of charges)
+          if (charge.type === 'rent' && charge.month === row.month)
+            pay(charge, payment)
       for (const charge of inOrder) pay(charge, payment)
       credit.push(payment)
     } else {
@@ -147,13 +159,14 @@ export const rentHistory = ({
   for (const charge of charges) {
     // a lease with free months charges nothing
     if (charge.type !== 'rent' || charge.amountCents === 0) continue
-    const { month, date, amountCents, paidCents, paidOn } = charge
+    const { month, date, amountCents, paidCents, creditCents, paidOn } = charge
     // two leases can share a month
     const other = months.get(month)
     months.set(month, {
       month,
       rentCents: amountCents + (other?.rentCents ?? 0),
       paidCents: paidCents + (other?.paidCents ?? 0),
+      creditCents: creditCents + (other?.creditCents ?? 0),
       dueOn: other?.dueOn ?? date,
       lateOn: other?.lateOn ?? lateFrom(date, rules.gracePeriodDays),
       paidOn: paidOn ?? other?.paidOn ?? null,

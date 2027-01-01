@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import ChipGroup from '../../components/ui/chip-group'
+import { paymentMethods } from '../../features/payments/types/payment-method'
 import Variant from '../variant'
 
 const filters = [
@@ -62,7 +63,7 @@ type ExampleProps = {
   name: string
   options: { value: string; label: string; note?: string; count?: number }[]
   disabled?: boolean
-  columns?: 2 | 3 | 4 | 5 | 6
+  columns?: ComponentProps<typeof ChipGroup>['columns']
 }
 
 function Example({ name, options, disabled, columns }: ExampleProps) {
@@ -93,6 +94,7 @@ export default function ChipGroupPreview() {
       <Example name="Wraps" options={many} />
       <Example name="Two columns" options={methods.slice(0, 2)} columns={2} />
       <Example name="Three columns" options={methods} columns={3} />
+      <Example name="Four, then three" options={paymentMethods} columns="4+3" />
       <Example name="Notes" options={months.slice(0, 4)} columns={4} />
       <Example name="Notes, six columns" options={months} columns={6} />
       <Example name="Notes, disabled" options={months} columns={6} disabled />

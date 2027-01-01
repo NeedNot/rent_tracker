@@ -8,6 +8,7 @@ import { formatCents } from '../../../utils/currency'
 import { cancelReasons, type CancelReason } from '../types/cancel-reason'
 
 type CancelPaymentFormProps = {
+  word: 'payment' | 'credit'
   // what is owed now, and once the payment doesn't count
   balanceCents: number
   balanceAfterCents: number
@@ -22,6 +23,7 @@ const balanceRow = (when: string, cents: number) => ({
 })
 
 export default function CancelPaymentForm({
+  word,
   balanceCents,
   balanceAfterCents,
   saving,
@@ -61,7 +63,7 @@ export default function CancelPaymentForm({
           loading={saving}
           onClick={() => onCancel(reason)}
         >
-          Cancel payment
+          Cancel {word}
         </Button>
         <Button variant="outline" disabled={saving} onClick={onKeep}>
           Keep it

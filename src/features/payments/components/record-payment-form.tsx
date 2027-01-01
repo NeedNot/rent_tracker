@@ -4,32 +4,40 @@ import Message from '../../../components/ui/message'
 import { formatCents } from '../../../utils/currency'
 import type { Statement } from '../../ledger/types/statement'
 import BalanceEffect from '../../tenants/components/balance-effect'
-import { balanceLeft } from '../../tenants/types/balance-words'
+import { balanceLeft, newBalance } from '../../tenants/types/balance-words'
+import type { DaysLeft } from '../../leases/types/loose-ends'
 import {
+  creditDraft,
   newPaymentDraft,
   toNewPayment,
   type NewPayment,
   type PaymentDraft,
 } from '../types/payment-draft'
+import { paymentWord } from '../types/payment-method'
 import { findRepeat, repeatWarning } from '../types/repeat-payment'
 import PaymentForm from './payment-form'
 
 type RecordPaymentFormProps = {
   statement: Statement
+  // fills in the credit for a tenant who leaves partway through a month
+  daysLeft?: DaysLeft
   saving: boolean
   onSave: (payment: NewPayment) => void
   onCancel: () => void
 }
 
 export default function RecordPaymentForm({
-  statement: { tenant, balanceCents, rows },
+  statement: { tenant, balanceCents, rows, months },
+  daysLeft,
   saving,
   onSave,
   onCancel,
 }: RecordPaymentFormProps) {
   const { name: tenantName, today } = tenant
   const [draft, setDraft] = useState(() =>
-    newPaymentDraft(balanceCents, rows, today),
+    daysLeft
+      ? creditDraft(daysLeft, tenantName, today)
+      : newPaymentDraft(balanceCents, rows, today),
   )
   // whether the question about a repeat was asked
   const [asked, setAsked] = useState(false)
@@ -40,9 +48,10 @@ export default function RecordPaymentForm({
       ? repeatWarning({ repeat, payment, tenantName, balanceCents, today })
       : undefined
 
+  const word = paymentWord(draft.method)
   const saveLabel = draft.amountCents
-    ? `Save ${formatCents(draft.amountCents)} payment`
-    : 'Save payment'
+    ? `Save ${formatCents(draft.amountCents)} ${word}`
+    : `Save ${word}`
 
   return (
     <PaymentForm
@@ -52,6 +61,7 @@ export default function RecordPaymentForm({
         setAsked(false)
       }}
       today={today}
+      months={months}
       saving={saving}
       saveLabel={question ? 'Save it anyway' : saveLabel}
       onSave={(valid) => {
@@ -72,7 +82,7 @@ export default function RecordPaymentForm({
         </Message>
       ) : (
         <BalanceEffect
-          effect={balanceLeft(
+          effect={(word === 'credit' ? newBalance : balanceLeft)(
             tenantName,
             balanceCents - (draft.amountCents ?? 0),
           )}

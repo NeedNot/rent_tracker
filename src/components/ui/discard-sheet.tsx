@@ -4,6 +4,8 @@ import Sheet from './sheet'
 
 type DiscardSheetProps = {
   title: string
+  // what discarding does
+  text?: string
   open: boolean
   onKeep: () => void
   onDiscard: () => void
@@ -11,6 +13,7 @@ type DiscardSheetProps = {
 
 export default function DiscardSheet({
   title,
+  text = 'What you filled in will be lost.',
   open,
   onKeep,
   onDiscard,
@@ -24,7 +27,7 @@ export default function DiscardSheet({
       }}
     >
       {/* read out together with the title */}
-      <Drawer.Description>What you filled in will be lost.</Drawer.Description>
+      <Drawer.Description>{text}</Drawer.Description>
       <div className="flex flex-col gap-2.5">
         <Button onClick={onKeep}>Keep editing</Button>
         <Button variant="outline" onClick={onDiscard}>

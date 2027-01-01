@@ -1,5 +1,5 @@
 import type { LedgerEntry as SavedEntry } from '../../../../worker/api/schemas/ledger'
-import { formatMonth } from '../../../utils/date'
+import { formatMonth, formatMonthName } from '../../../utils/date'
 import { firstName } from '../../../utils/first-name'
 import { reasonLabel } from '../../payments/types/cancel-reason'
 import type { Actor, PaymentLog } from '../../payments/types/payment-log'
@@ -15,6 +15,7 @@ const paymentNames: Record<PaymentMethod, string> = {
   cash: 'Cash payment',
   venmo: 'Venmo payment',
   bankTransfer: 'Bank transfer',
+  credit: 'Credit',
   other: 'Payment',
 }
 
@@ -27,15 +28,19 @@ export const entryName = ({ type, month, method, note }: LedgerEntry) => {
 
 const by = ({ name }: Actor) => (name ? `by ${firstName(name)}` : undefined)
 
-// what happened to an entry since it was added
+// what happened to an entry since it was added, and the month a credit is for
 export const entryNote = (
-  { status }: LedgerEntry,
+  { status, method, month, date }: LedgerEntry,
   log: PaymentLog | undefined,
 ) => {
-  if (status === 'active')
-    return log?.edited
-      ? ['Edited', by(log.edited)].filter(Boolean).join(' ')
-      : undefined
+  if (status === 'active') {
+    const edited =
+      log?.edited && ['Edited', by(log.edited)].filter(Boolean).join(' ')
+    if (method !== 'credit') return edited ?? undefined
+    return [`For ${formatMonthName(month, date)} rent`, edited]
+      .filter(Boolean)
+      .join('. ')
+  }
   if (status === 'bounced') return 'Bounced'
   const { cancelled } = log ?? {}
   if (!cancelled || cancelled.reason === 'other') return 'Cancelled'

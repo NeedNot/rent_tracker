@@ -5,6 +5,7 @@ import { formatCents } from '../../../utils/currency'
 import { actorDetail, type PaymentLog } from '../types/payment-log'
 
 type PaymentDetailsProps = {
+  word: 'payment' | 'credit'
   // where the money went
   parts: { label: string; amountCents: number }[]
   log: PaymentLog | undefined
@@ -15,6 +16,7 @@ type PaymentDetailsProps = {
 }
 
 export default function PaymentDetails({
+  word,
   parts,
   log,
   note,
@@ -29,8 +31,8 @@ export default function PaymentDetails({
       ))}
       {log && <DetailRow {...actorDetail('Added', log.added, today)} />}
       {note && <DetailRow label="Note" value={note} tone="long" />}
-      <LinkRow label="Edit payment" onClick={onEdit} />
-      <LinkRow label="Cancel payment" tone="danger" onClick={onCancel} />
+      <LinkRow label={`Edit ${word}`} onClick={onEdit} />
+      <LinkRow label={`Cancel ${word}`} tone="danger" onClick={onCancel} />
     </RowList>
   )
 }

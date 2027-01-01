@@ -4,7 +4,11 @@ import { daysBetween, formatMonthName } from '../../../utils/date'
 import { formatCount } from '../../../utils/format-count'
 import { lateFeeCents } from '../../../utils/late-fee'
 import type { LedgerEntry } from '../../ledger/types/ledger-entry'
-import { rentMonthStatus, type RentMonth } from '../../ledger/types/rent-month'
+import {
+  rentMonthStatus,
+  wasLate,
+  type RentMonth,
+} from '../../ledger/types/rent-month'
 
 // a question that was answered with no
 export type LateFeeAnswer = { kind: 'add' | 'remove'; month: string }
@@ -30,24 +34,33 @@ const isAnswered = (
   month: string,
 ) => answers.some((a) => a.kind === kind && a.month === month)
 
-// late fees for rent that turned out to be paid on time, such as after a payment's date was corrected
+// Late fees for rent that turned out not to be late, such as after a payment's date was
+// corrected, or a change to the leases.
 export const lateFeesInDoubt = ({
   rows,
   months,
   answers,
   today,
 }: Omit<LateFeeInput, 'rules'>) => {
-  const onTime = new Set(
-    months
-      .filter((rent) => rentMonthStatus(rent, today) === 'paid')
-      .map(({ month }) => month),
+  const late = new Set(
+    months.filter((rent) => wasLate(rent, today)).map(({ month }) => month),
   )
   return rows.filter(
     ({ type, month }) =>
       type === 'lateFee' &&
-      onTime.has(month) &&
+      !late.has(month) &&
       !isAnswered(answers, 'remove', month),
   )
+}
+
+// why a late fee may not apply
+const doubtText = (month: string, months: RentMonth[], today: string) => {
+  const name = formatMonthName(month, today)
+  const rent = months.find((r) => r.month === month)
+  if (!rent) return `${name} has no rent anymore.`
+  return rentMonthStatus(rent, today) === 'paid'
+    ? `${name} rent was paid on time.`
+    : `${name} rent isn’t late anymore.`
 }
 
 // a late month that has no late fee yet
@@ -73,7 +86,7 @@ export const lateFeeQuestion = (
       amountCents: doubt.amountCents,
       chargeId: doubt.id,
       chargedOn: doubt.date,
-      text: `${formatMonthName(doubt.month, today)} rent was paid on time. Remove the ${formatCents(doubt.amountCents)} late fee?`,
+      text: `${doubtText(doubt.month, input.months, today)} Remove the ${formatCents(doubt.amountCents)} late fee?`,
     }
 
   const late = lateMonth(input)

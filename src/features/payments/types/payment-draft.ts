@@ -1,9 +1,12 @@
 import { dayError } from '../../../utils/day-error'
+import { firstName } from '../../../utils/first-name'
+import { formatDay } from '../../../utils/date'
+import type { DaysLeft } from '../../leases/types/loose-ends'
 import type { LedgerEntry } from '../../ledger/types/ledger-entry'
 import type { PaymentMethod } from './payment-method'
 
-// the API's limit of 256, less the "Venmo: " that api/venmo.ts adds for now
-export const MAX_NOTE_LENGTH = 249
+// the API's limit of 256, less the "Credit for 2026-12: " that api/saved-method.ts adds for now
+export const MAX_NOTE_LENGTH = 236
 
 export type PaymentDraft = {
   amountCents: number | null
@@ -11,6 +14,8 @@ export type PaymentDraft = {
   // null while it is empty or half typed
   paidOn: string | null
   note: string
+  // only for a credit: "2026-12"
+  forMonth: string
 }
 
 // all that is owed, paid today the way it was last time
@@ -21,26 +26,43 @@ export const newPaymentDraft = (
   today: string,
 ): PaymentDraft => {
   const last = rows.findLast(
-    ({ type, status }) => type === 'payment' && status === 'active',
+    ({ type, status, method }) =>
+      type === 'payment' && status === 'active' && method !== 'credit',
   )
   return {
     amountCents: balanceCents > 0 ? balanceCents : null,
     method: last?.method ?? 'zelle',
     paidOn: today,
     note: '',
+    forMonth: today.slice(0, 7),
   }
 }
+
+// for the part of a month after a tenant leaves
+export const creditDraft = (
+  { amountCents, month, lastDay }: DaysLeft,
+  tenantName: string,
+  today: string,
+): PaymentDraft => ({
+  amountCents,
+  method: 'credit',
+  paidOn: today,
+  note: `${firstName(tenantName)} ${lastDay < today ? 'left' : 'leaves'} on ${formatDay(lastDay, today)}`,
+  forMonth: month,
+})
 
 export const savedPaymentDraft = ({
   amountCents,
   method,
   date,
   note,
+  month,
 }: LedgerEntry): PaymentDraft => ({
   amountCents,
   method: method ?? 'other',
   paidOn: date,
   note: note ?? '',
+  forMonth: month,
 })
 
 // in the order of the fields
@@ -55,9 +77,16 @@ export const toNewPayment = ({
   method,
   paidOn,
   note,
+  forMonth,
 }: PaymentDraft) =>
   amountCents && paidOn
-    ? { amountCents, method, paidOn, note: note.trim() || null }
+    ? {
+        amountCents,
+        method,
+        paidOn,
+        note: note.trim() || null,
+        forMonth: method === 'credit' ? forMonth : null,
+      }
     : null
 
 export type NewPayment = NonNullable<ReturnType<typeof toNewPayment>>

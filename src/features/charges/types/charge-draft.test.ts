@@ -3,6 +3,7 @@ import type { RentMonth } from '../../ledger/types/rent-month'
 import {
   chargeAmount,
   chargeErrors,
+  daysChargeDraft,
   lateFeeMonths,
   newChargeDraft,
   toNewCharge,
@@ -20,6 +21,7 @@ const month = (name: string, more: Partial<RentMonth> = {}): RentMonth => ({
   month: name,
   rentCents: 100_000,
   paidCents: 0,
+  creditCents: 0,
   dueOn: `${name}-01`,
   lateOn: `${name}-07`,
   paidOn: null,
@@ -82,4 +84,32 @@ it('makes the charge to send', () => {
     chargedOn: today,
     forMonth: '2026-12',
   })
+})
+
+it('fills in the charge for the days before a later due day', () => {
+  const days = {
+    type: 'daysNotCovered',
+    firstDay: '2027-03-01',
+    lastDay: '2027-03-14',
+    days: 14,
+    ofDays: 31,
+    rentCents: 155_000,
+    amountCents: 70_000,
+  } as const
+  const filledIn = daysChargeDraft(days, months, today)
+  expect(filledIn).toMatchObject({
+    kind: 'charge',
+    note: 'March 1 to 14, new due day',
+    amountCents: 70_000,
+    chargedOn: '2027-03-01',
+  })
+  expect(chargeErrors(filledIn, 70_000, today).chargedOn).toBeDefined()
+  expect(chargeErrors(filledIn, 70_000, today, true).chargedOn).toBeUndefined()
+
+  const note = (firstDay: string, lastDay: string) =>
+    daysChargeDraft({ ...days, firstDay, lastDay }, months, today).note
+  expect(note('2027-03-01', '2027-03-01')).toBe('March 1, new due day')
+  expect(note('2027-03-28', '2027-04-04')).toBe(
+    'March 28 to April 4, new due day',
+  )
 })

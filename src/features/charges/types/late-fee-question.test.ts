@@ -19,6 +19,7 @@ const unpaid = (month: string, more: Partial<RentMonth> = {}): RentMonth => ({
   month,
   rentCents: 185000,
   paidCents: 0,
+  creditCents: 0,
   dueOn: `${month}-01`,
   lateOn: `${month}-07`,
   paidOn: null,
@@ -88,6 +89,20 @@ it('asks to remove the fee of a month that was paid on time', () => {
     text: 'December rent was paid on time. Remove the $50 late fee?',
   })
   expect(lateFeesInDoubt(input(paid('2026-12-07'), { rows }))).toEqual([])
+})
+
+it('asks to remove a fee once the leases changed under it', () => {
+  const rows = [fee('2026-12')]
+  const text = (months: RentMonth[]) =>
+    lateFeeQuestion(input(months, { rows }))?.text
+
+  expect(text([])).toBe(
+    'December has no rent anymore. Remove the $50 late fee?',
+  )
+  // due on the 20th from now on
+  expect(
+    text([unpaid('2026-12', { dueOn: '2026-12-20', lateOn: '2026-12-26' })]),
+  ).toBe('December rent isn’t late anymore. Remove the $50 late fee?')
 })
 
 it('doesn’t doubt a fee that was kept', () => {

@@ -11,7 +11,7 @@ const DAYS_APART = 3
 // a payment of the same amount from about the same day: two people may both record it
 export const findRepeat = (
   rows: LedgerEntry[],
-  { amountCents, paidOn }: NewPayment,
+  { amountCents, paidOn, method }: NewPayment,
 ) => {
   const daysAway = ({ date }: LedgerEntry) =>
     Math.abs(daysBetween(date, paidOn))
@@ -21,6 +21,7 @@ export const findRepeat = (
         row.type === 'payment' &&
         row.status === 'active' &&
         row.amountCents === amountCents &&
+        (row.method === 'credit') === (method === 'credit') &&
         daysAway(row) <= DAYS_APART,
     )
     .toSorted((a, b) => daysAway(a) - daysAway(b))[0]

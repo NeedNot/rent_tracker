@@ -21,6 +21,10 @@
   --color-blue-600: #1b2bd8;
   --color-red-600: #c4141f;
   --color-green-600: #087a3e;
+  --color-amber-400: #eba503;
+  --color-violet-400: #9884f3;
+  --color-teal-300: #4bcaca;
+  --color-pink-500: #d0457c;
 
   --text-color-primary: var(--color-black);
   --text-color-secondary: var(--color-gray-600);
@@ -40,6 +44,10 @@
   --background-color-danger: var(--color-red-600);
   --background-color-scrim: var(--color-black);
   --background-color-disabled: var(--color-gray-100);
+  --background-color-lease-1: var(--color-amber-400);
+  --background-color-lease-2: var(--color-violet-400);
+  --background-color-lease-3: var(--color-teal-300);
+  --background-color-lease-4: var(--color-pink-500);
   --background-color-quiet-hover: rgb(0 0 0 / 0.06);
   --background-color-quiet-pressed: rgb(0 0 0 / 0.12);
   --background-color-solid-hover: rgb(0 0 0 / 0.16);

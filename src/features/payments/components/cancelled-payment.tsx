@@ -5,6 +5,7 @@ import { reasonLabel, type CancelReason } from '../types/cancel-reason'
 import { actorDetail, type PaymentLog } from '../types/payment-log'
 
 type CancelledPaymentProps = {
+  word: 'payment' | 'credit'
   // undefined when it isn't known
   reason: CancelReason | undefined
   log: PaymentLog | undefined
@@ -14,6 +15,7 @@ type CancelledPaymentProps = {
 }
 
 export default function CancelledPayment({
+  word,
   reason,
   log,
   today,
@@ -30,7 +32,7 @@ export default function CancelledPayment({
         {log && <DetailRow {...actorDetail('Added', log.added, today)} />}
       </RowList>
       <Button loading={saving} onClick={onRestore}>
-        Restore payment
+        Restore {word}
       </Button>
     </>
   )

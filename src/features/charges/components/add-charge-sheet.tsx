@@ -2,7 +2,12 @@ import { useState } from 'react'
 import Sheet from '../../../components/ui/sheet'
 import { useActionSheet } from '../../../hooks/use-action-sheet'
 import { formatCents } from '../../../utils/currency'
-import { formatMonthName } from '../../../utils/date'
+import { formatDate, formatMonthName } from '../../../utils/date'
+import { isInFuture } from '../../../utils/day-error'
+import {
+  shareOfMonth,
+  type DaysNotCovered,
+} from '../../leases/types/loose-ends'
 import type { Outcome, Statement } from '../../ledger/types/statement'
 import { balanceNow, balanceSubtitle } from '../../tenants/types/balance-words'
 import { useCreateCharge } from '../api/create-charge'
@@ -12,6 +17,7 @@ import ChargeForm from './charge-form'
 
 type AddChargeSheetProps = {
   statement: Statement
+  daysNotCovered?: DaysNotCovered
   // once it has slid away
   onClosed: (outcome?: Outcome) => void
 }
@@ -20,6 +26,7 @@ export default function AddChargeSheet(props: AddChargeSheetProps) {
   // as it was before this charge, which changes it while the sheet is still there
   const [statement] = useState(props.statement)
   const { tenant, balanceCents } = statement
+  const { daysNotCovered } = props
   const createCharge = useCreateCharge(tenant.id, {
     failure: {
       title: 'This charge wasn’t added',
@@ -39,7 +46,9 @@ export default function AddChargeSheet(props: AddChargeSheetProps) {
         close({
           text: month
             ? `${amount} late fee added for ${formatMonthName(month, tenant.today)}.`
-            : `${amount} charge added. ${balanceNow(tenant.name, balanceCents + charge.amountCents)}`,
+            : isInFuture(charge.chargedOn, tenant.today)
+              ? `${amount} charge added for ${formatDate(charge.chargedOn)}.`
+              : `${amount} charge added. ${balanceNow(tenant.name, balanceCents + charge.amountCents)}`,
           undo: () => deleteCharge(id),
         }),
     })
@@ -48,11 +57,16 @@ export default function AddChargeSheet(props: AddChargeSheetProps) {
   return (
     <Sheet
       title="Add charge"
-      description={balanceSubtitle(tenant.name, balanceCents)}
+      description={
+        daysNotCovered
+          ? shareOfMonth(daysNotCovered)
+          : balanceSubtitle(tenant.name, balanceCents)
+      }
       {...sheet}
     >
       <ChargeForm
         statement={statement}
+        daysNotCovered={daysNotCovered}
         saving={createCharge.isPending}
         onSave={save}
       />

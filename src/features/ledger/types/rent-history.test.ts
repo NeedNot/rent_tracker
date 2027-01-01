@@ -66,6 +66,26 @@ describe('rentHistory', () => {
     ])
   })
 
+  it('uses a credit for its own month before older rent', () => {
+    const credit = (month: string) =>
+      history([
+        november,
+        december,
+        entry('payment', '2026-12-21', 300, { method: 'credit', month }),
+      ])
+
+    const result = credit('2026-12')
+    expect(month(result, '2026-12')).toMatchObject({
+      paidCents: 30000,
+      creditCents: 30000,
+    })
+    expect(month(result, '2026-11')).toMatchObject({ paidCents: 0 })
+    // a month without rent
+    expect(month(credit('2026-10'), '2026-11')).toMatchObject({
+      paidCents: 30000,
+    })
+  })
+
   it('follows the payment order between rent and an older late fee', () => {
     const rows = [
       november,

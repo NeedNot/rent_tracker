@@ -19,6 +19,7 @@ const coming = (month: string, paidDollars: number): RentMonth => ({
   month,
   rentCents: 145000,
   paidCents: paidDollars * 100,
+  creditCents: 0,
   dueOn: `${month}-01`,
   lateOn: `${month}-07`,
   paidOn: null,

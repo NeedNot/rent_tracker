@@ -1,7 +1,7 @@
 import client from '../../../lib/api'
 import { useLedgerSave } from '../../ledger/api/use-ledger-save'
 import type { NewPayment } from '../types/payment-draft'
-import { withSavedMethod } from './venmo'
+import { withSavedMethod } from './saved-method'
 
 const createPayment = async (tenantId: string, payment: NewPayment) => {
   const response = await client.api.payments.$post({

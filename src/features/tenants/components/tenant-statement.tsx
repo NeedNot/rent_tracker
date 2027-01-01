@@ -74,7 +74,7 @@ export default function TenantStatement({
           <RentCalendar
             rentMonths={months}
             today={today}
-            onShowPayments={(month) => onOpen({ name: 'month', month })}
+            onShowDetails={(month) => onOpen({ name: 'month', month })}
           />
         </div>
       )}

@@ -21,6 +21,7 @@ const label = '-mx-2 min-h-11 w-fit px-2'
 
 const inline = {
   text: `press-quiet ${label} text-action data-disabled:text-disabled`,
+  'text-danger': `press-quiet ${label} text-danger data-disabled:text-disabled`,
   link: `press-quiet ${label} type-body-link text-primary data-disabled:text-disabled`,
   // inside a sentence; the press area is as tall as the other buttons
   'inline-link':
@@ -40,7 +41,10 @@ const sizes = {
 
 export type ButtonStyleProps = { className?: string } & (
   | { variant?: keyof typeof block; size?: keyof typeof sizes }
-  | { variant: 'text' | 'link' | 'inline-link' | 'link-inverse'; size?: never }
+  | {
+      variant: 'text' | 'text-danger' | 'link' | 'inline-link' | 'link-inverse'
+      size?: never
+    }
   | { variant: 'icon' | 'icon-inverse'; size?: never; 'aria-label': string }
 )
 

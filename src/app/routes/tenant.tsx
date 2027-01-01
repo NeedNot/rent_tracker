@@ -65,7 +65,7 @@ export default function TenantRoute() {
           key={tenantId}
           statement={statement}
           openSheet={openSheet}
-          onCloseSheet={() => setOpenSheet(null)}
+          onOpenSheet={setOpenSheet}
         />
       )}
     </>

@@ -18,6 +18,18 @@ export type RentMonthStatus =
   | 'upcoming'
   | 'noRent'
 
+// the word and the mark for each
+export const statusLook = {
+  paid: { word: 'Paid', mark: 'paid' },
+  paidLate: { word: 'Paid late', mark: 'paid' },
+  partPaid: { word: 'Part paid', mark: 'part' },
+  late: { word: 'Late', mark: 'late' },
+  due: { word: 'Due', mark: 'due' },
+  paidAhead: { word: 'Paid ahead', mark: 'paid' },
+  upcoming: { word: 'Upcoming', mark: 'upcoming' },
+  noRent: { word: 'No rent', mark: 'none' },
+} as const satisfies Record<RentMonthStatus, { word: string; mark: string }>
+
 export type LateFeeStatus = 'due' | 'paid'
 
 // a month that rent is charged for, up to the end of next year
@@ -26,6 +38,8 @@ export type RentMonth = {
   month: string
   rentCents: number
   paidCents: number
+  // how much of that was credits, which is no money that came in
+  creditCents: number
   dueOn: string
   // the first day after its days of grace
   lateOn: string

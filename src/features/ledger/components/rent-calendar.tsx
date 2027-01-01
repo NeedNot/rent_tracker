@@ -14,21 +14,19 @@ import RentYear from './rent-year'
 type RentCalendarProps = {
   rentMonths: RentMonth[]
   today: string
-  onShowPayments: (month: string) => void
+  onShowDetails: (month: string) => void
 }
 
 export default function RentCalendar({
   rentMonths,
   today,
-  onShowPayments,
+  onShowDetails,
 }: RentCalendarProps) {
   const [chosen, setChosen] = useState<string>()
   const month = chosen ?? firstMonthToShow(rentMonths, today)
   const year = Number(month.slice(0, 4))
   const years = rentMonths.map((rent) => Number(rent.month.slice(0, 4)))
   const rent = rentMonths.find((r) => r.month === month)
-  const isPartPaid =
-    rent && rent.paidCents > 0 && rent.paidCents < rent.rentCents
 
   return (
     <section className="flex flex-col gap-3">
@@ -47,9 +45,9 @@ export default function RentCalendar({
       <p aria-live="polite" className="text-pretty">
         <strong className="type-body-strong">{formatMonth(month)}.</strong>{' '}
         {monthStory(rent, today)}{' '}
-        {(isPartPaid || rent?.lateFee) && (
-          <Button variant="inline-link" onClick={() => onShowPayments(month)}>
-            See how it was paid
+        {rent && (
+          <Button variant="inline-link" onClick={() => onShowDetails(month)}>
+            See details
           </Button>
         )}
       </p>

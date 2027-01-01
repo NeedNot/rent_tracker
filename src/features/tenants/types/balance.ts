@@ -6,7 +6,8 @@ import type { RentMonth } from '../../ledger/types/rent-month'
 
 const owedSentence = (rows: LedgerEntry[], today: string) => {
   const payment = rows.findLast(
-    ({ type, status }) => type === 'payment' && status === 'active',
+    ({ type, status, method }) =>
+      type === 'payment' && status === 'active' && method !== 'credit',
   )
   if (!payment) return 'Total balance. Nothing paid yet.'
   const paidOn = formatDay(payment.date, today)

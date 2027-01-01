@@ -8,6 +8,7 @@ import {
   toNewPayment,
   type NewPayment,
 } from '../types/payment-draft'
+import { paymentWord } from '../types/payment-method'
 import {
   cancelPayment,
   editPayment,
@@ -28,6 +29,7 @@ export const usePaymentActions = (
   onClosed: (outcome?: Outcome) => void,
 ) => {
   const { id, amountCents } = payment
+  const word = paymentWord(payment.method) === 'credit' ? 'Credit' : 'Payment'
   const editing = useEditPayment(tenant.id, id)
   const cancelling = useCancelPayment(tenant.id, id)
   const restoring = useRestorePayment(tenant.id, id)
@@ -52,13 +54,13 @@ export const usePaymentActions = (
     },
     cancel: (reason: CancelReason) =>
       cancelling.mutate(reason, {
-        onSuccess: done('Payment cancelled.', balanceCents + amountCents, () =>
+        onSuccess: done(`${word} cancelled.`, balanceCents + amountCents, () =>
           restorePayment(id),
         ),
       }),
     restore: (oldReason: CancelReason) =>
       restoring.mutate(undefined, {
-        onSuccess: done('Payment restored.', balanceCents - amountCents, () =>
+        onSuccess: done(`${word} restored.`, balanceCents - amountCents, () =>
           cancelPayment(id, oldReason),
         ),
       }),

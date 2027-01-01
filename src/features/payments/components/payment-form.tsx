@@ -3,9 +3,12 @@ import Button from '../../../components/ui/button'
 import ChipGroup from '../../../components/ui/chip-group'
 import DateField from '../../../components/ui/date-field'
 import Field from '../../../components/ui/field'
+import MonthField from '../../../components/ui/month-field'
 import MoneyField from '../../../components/ui/money-field'
 import { useFieldErrors } from '../../../hooks/use-field-errors'
+import { cn } from '../../../lib/utils'
 import { isInFuture } from '../../../utils/day-error'
+import type { RentMonth } from '../../ledger/types/rent-month'
 import {
   MAX_NOTE_LENGTH,
   paymentErrors,
@@ -19,6 +22,8 @@ type PaymentFormProps = {
   draft: PaymentDraft
   onChange: (changes: Partial<PaymentDraft>) => void
   today: string
+  // the months with rent, oldest first
+  months: RentMonth[]
   saving: boolean
   saveLabel: string
   onSave: (payment: NewPayment) => void
@@ -33,6 +38,7 @@ export default function PaymentForm({
   draft,
   onChange,
   today,
+  months,
   saving,
   saveLabel,
   onSave,
@@ -41,6 +47,7 @@ export default function PaymentForm({
 }: PaymentFormProps) {
   const { errors, control, check } = useFieldErrors(paymentErrors(draft, today))
   const buttons = useRef<HTMLDivElement>(null)
+  const isCredit = draft.method === 'credit'
   const inFuture = isInFuture(draft.paidOn, today)
 
   // a second button lands below a small screen
@@ -67,19 +74,30 @@ export default function PaymentForm({
       />
       <ChipGroup
         label="Paid by"
-        columns={3}
+        columns="4+3"
         options={paymentMethods}
         value={draft.method}
         onValueChange={(method) => onChange({ method })}
       />
-      <DateField
-        label="Date received"
-        value={draft.paidOn}
-        onValueChange={(paidOn) => onChange({ paidOn })}
-        max={today}
-        error={inFuture ? paymentErrors(draft, today).paidOn : errors.paidOn}
-        inputRef={control('paidOn')}
-      />
+      <div className={cn(isCredit && 'grid grid-cols-2 gap-x-4')}>
+        {isCredit && (
+          <MonthField
+            label="For which month?"
+            value={draft.forMonth}
+            onValueChange={(forMonth) => onChange({ forMonth })}
+            min={months[0]?.month ?? draft.forMonth}
+            max={months.at(-1)?.month ?? draft.forMonth}
+          />
+        )}
+        <DateField
+          label={isCredit ? 'Date' : 'Date received'}
+          value={draft.paidOn}
+          onValueChange={(paidOn) => onChange({ paidOn })}
+          max={today}
+          error={inFuture ? paymentErrors(draft, today).paidOn : errors.paidOn}
+          inputRef={control('paidOn')}
+        />
+      </div>
       <Field
         label="Note, optional"
         placeholder="Add a note"

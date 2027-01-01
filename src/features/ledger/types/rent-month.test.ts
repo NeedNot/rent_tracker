@@ -16,6 +16,7 @@ const rent = (month: string, more: Partial<RentMonth> = {}): RentMonth => ({
   month,
   rentCents: 100000,
   paidCents: 0,
+  creditCents: 0,
   dueOn: `${month}-01`,
   lateOn: `${month}-07`,
   paidOn: null,

@@ -18,6 +18,7 @@ const payment: NewPayment = {
   method: 'zelle',
   paidOn: '2026-12-06',
   note: null,
+  forMonth: null,
 }
 
 describe('findRepeat', () => {
@@ -30,6 +31,17 @@ describe('findRepeat', () => {
 
   it('finds it whichever way it was paid', () => {
     expect(findRepeat([row({ method: 'other' })], payment)).toBeDefined()
+  })
+
+  it('never takes a credit for a repeated payment', () => {
+    const credit = {
+      ...payment,
+      method: 'credit',
+      forMonth: '2026-12',
+    } as const
+    expect(findRepeat([row()], credit)).toBeUndefined()
+    expect(findRepeat([row({ method: 'credit' })], payment)).toBeUndefined()
+    expect(findRepeat([row({ method: 'credit' })], credit)).toBeDefined()
   })
 
   it('skips other amounts, charges, and payments that don’t count', () => {

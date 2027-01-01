@@ -50,6 +50,7 @@ export const useLateFeeQuestion = (
 
   if (question.kind === 'add')
     return {
+      kind: question.kind,
       text,
       saving,
       yesLabel: 'Add late fee',
@@ -70,6 +71,7 @@ export const useLateFeeQuestion = (
 
   const { chargeId, chargedOn } = question
   return {
+    kind: question.kind,
     text,
     saving,
     yesLabel: 'Remove late fee',
