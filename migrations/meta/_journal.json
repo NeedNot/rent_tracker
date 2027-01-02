@@ -5,64 +5,8 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1796774599892,
+      "when": 1798864125938,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "6",
-      "when": 1796784997915,
-      "tag": "0001_tenant_notes",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1796839225409,
-      "tag": "0002_tenant_deposit",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "6",
-      "when": 1796867696319,
-      "tag": "0003_gigantic_revanche",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "6",
-      "when": 1797537422843,
-      "tag": "0004_normal_edwin_jarvis",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "6",
-      "when": 1797538317626,
-      "tag": "0005_zippy_cammi",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "6",
-      "when": 1797541566897,
-      "tag": "0006_charges",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "6",
-      "when": 1797543212057,
-      "tag": "0007_drop_refund_charges",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "6",
-      "when": 1798152518937,
-      "tag": "0008_stricter_checks",
       "breakpoints": true
     }
   ]

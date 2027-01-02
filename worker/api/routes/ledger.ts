@@ -14,7 +14,7 @@ import {
   paymentsPublic,
   tenants,
 } from '../../db/schema.ts'
-import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { canAccessGroup, canAccessTenant } from '../middleware/access.ts'
 import { and, eq } from 'drizzle-orm'
 import { computeLedger } from '../../utils/ledger.ts'
 import { today } from '../../utils/today.ts'
@@ -24,7 +24,7 @@ const app = new Hono<AppEnv>().get(
   zValidator('query', selectLedgerSchema),
   async (c) => {
     const { tenantId } = c.req.valid('query')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
 
     const [[tenant], leaseRows, paymentRows, chargeRows] = await db.batch([
       db
@@ -32,13 +32,16 @@ const app = new Hono<AppEnv>().get(
         .from(tenants)
         .innerJoin(groups, eq(groups.id, tenants.groupId))
         .where(
-          and(eq(tenants.id, tenantId), canAccessGroup(userId, groups.id)),
+          and(eq(tenants.id, tenantId), canAccessGroup(accountId, groups.id)),
         ),
       db
         .select(leasesPublic)
         .from(leases)
         .where(
-          and(eq(leases.tenantId, tenantId), canAccessTenant(userId, tenantId)),
+          and(
+            eq(leases.tenantId, tenantId),
+            canAccessTenant(accountId, tenantId),
+          ),
         ),
       db
         .select(paymentsPublic)
@@ -46,7 +49,7 @@ const app = new Hono<AppEnv>().get(
         .where(
           and(
             eq(payments.tenantId, tenantId),
-            canAccessTenant(userId, tenantId),
+            canAccessTenant(accountId, tenantId),
           ),
         ),
       db
@@ -55,7 +58,7 @@ const app = new Hono<AppEnv>().get(
         .where(
           and(
             eq(charges.tenantId, tenantId),
-            canAccessTenant(userId, tenantId),
+            canAccessTenant(accountId, tenantId),
           ),
         ),
     ])

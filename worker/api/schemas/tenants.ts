@@ -48,8 +48,6 @@ export const listTenantsSchema = schemaWithIds({
   groupId: groupSchema.shape.id,
 })
 
-export const selectTenantSchema = tenantSchema.pick({ id: true })
-
 export const updateTenantSchema = tenantSchema
   .pick({
     name: true,

@@ -5,6 +5,7 @@ import {
   integer,
   index,
   check,
+  primaryKey,
   type SQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
 import { prefixedId } from './id.ts'
@@ -28,11 +29,20 @@ const isInteger = (column: SQLiteColumn) => sql`typeof(${column}) = 'integer'`
 const isJsonObject = (column: SQLiteColumn) =>
   sql`json_valid(${column}) AND json_type(${column}) = 'object'`
 
+export const accounts = sqliteTable('accounts', {
+  id: text().primaryKey().$defaultFn(prefixedId('acc')),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  createdAt: text().notNull().default(nowIso),
+})
+
 export const groups = sqliteTable(
   'groups',
   {
     id: text().primaryKey().$defaultFn(prefixedId('grp')),
-    ownerId: text().notNull(),
+    ownerId: text()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'restrict' }),
     name: text().notNull(),
     settings: text({ mode: 'json' }).$type<GroupSettings>().notNull(),
     defaultRules: text({ mode: 'json' }).$type<TenantRules>().notNull(),
@@ -55,6 +65,26 @@ export const groupsPublic = {
   defaultRules: groups.defaultRules,
   createdAt: groups.createdAt,
 }
+
+// the group's managers; its owner is groups.ownerId
+export const members = sqliteTable(
+  'members',
+  {
+    groupId: text()
+      .notNull()
+      .references(() => groups.id, { onDelete: 'cascade' }),
+    accountId: text()
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'restrict' }),
+    joinedAt: text().notNull().default(nowIso),
+    // set when someone else removed them; whoever leaves loses the row
+    removedAt: text(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.groupId, t.accountId] }),
+    index('members_account_id_idx').on(t.accountId),
+  ],
+)
 
 export type TenantContact = {
   name?: string
@@ -105,8 +135,8 @@ export const tenantsPublic = {
   createdAt: tenants.createdAt,
 }
 
-// overlap is blocked by the leases_no_overlap triggers, last created in migrations/0002;
-// drizzle does not know about them, so copy them into any migration that rebuilds leases
+// overlap is blocked by the triggers in scripts/lease-triggers.sql;
+// drizzle does not know about them, so db:reset adds them to the migration
 export const leases = sqliteTable(
   'leases',
   {

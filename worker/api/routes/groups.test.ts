@@ -105,7 +105,9 @@ describe('GET /api/groups/:id', () => {
   it('returns the group', async () => {
     const group = await createGroup()
 
-    const res = await api.groups[':id'].$get({ param: { id: group.id } })
+    const res = await api.groups[':groupId'].$get({
+      param: { groupId: group.id },
+    })
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual(group)
@@ -116,7 +118,7 @@ describe('GET /api/groups/:id', () => {
     await expectOtherOwner({
       d1,
       groupId: group.id,
-      call: () => api.groups[':id'].$get({ param: { id: group.id } }),
+      call: () => api.groups[':groupId'].$get({ param: { groupId: group.id } }),
     })
   })
 })
@@ -125,8 +127,8 @@ describe('PATCH /api/groups/:id', () => {
   it('renames the group', async () => {
     const group = await createGroup()
 
-    const res = await api.groups[':id'].$patch({
-      param: { id: group.id },
+    const res = await api.groups[':groupId'].$patch({
+      param: { groupId: group.id },
       json: { name: 'Oak Ave' },
     })
 
@@ -137,20 +139,22 @@ describe('PATCH /api/groups/:id', () => {
     const group = await createGroup()
     const other = await createGroup('Elm St')
 
-    await api.groups[':id'].$patch({
-      param: { id: group.id },
+    await api.groups[':groupId'].$patch({
+      param: { groupId: group.id },
       json: { name: 'Oak Ave' },
     })
 
-    const after = await api.groups[':id'].$get({ param: { id: other.id } })
+    const after = await api.groups[':groupId'].$get({
+      param: { groupId: other.id },
+    })
     expect(await after.json()).toEqual(other)
   })
 
   it('replaces the settings', async () => {
     const group = await createGroup()
 
-    const res = await api.groups[':id'].$patch({
-      param: { id: group.id },
+    const res = await api.groups[':groupId'].$patch({
+      param: { groupId: group.id },
       json: { settings: { timeZone: 'Europe/London' } },
     })
 
@@ -168,8 +172,8 @@ describe('PATCH /api/groups/:id', () => {
       lateFeeUnit: 'basisPoints' as const,
     }
 
-    const res = await api.groups[':id'].$patch({
-      param: { id: group.id },
+    const res = await api.groups[':groupId'].$patch({
+      param: { groupId: group.id },
       json: { defaultRules: rules },
     })
 
@@ -179,8 +183,8 @@ describe('PATCH /api/groups/:id', () => {
   it('rejects an empty body', async () => {
     const group = await createGroup()
 
-    const res = await api.groups[':id'].$patch({
-      param: { id: group.id },
+    const res = await api.groups[':groupId'].$patch({
+      param: { groupId: group.id },
       json: {},
     })
 
@@ -193,8 +197,8 @@ describe('PATCH /api/groups/:id', () => {
       d1,
       groupId: group.id,
       call: () =>
-        api.groups[':id'].$patch({
-          param: { id: group.id },
+        api.groups[':groupId'].$patch({
+          param: { groupId: group.id },
           json: { name: 'Oak Ave' },
         }),
       stored: () =>
@@ -210,10 +214,14 @@ describe('DELETE /api/groups/:id', () => {
   it('deletes the group', async () => {
     const group = await createGroup()
 
-    const res = await api.groups[':id'].$delete({ param: { id: group.id } })
+    const res = await api.groups[':groupId'].$delete({
+      param: { groupId: group.id },
+    })
 
     expect(res.status).toBe(204)
-    const after = await api.groups[':id'].$get({ param: { id: group.id } })
+    const after = await api.groups[':groupId'].$get({
+      param: { groupId: group.id },
+    })
     expect(after.status).toBe(404)
   })
 
@@ -221,9 +229,11 @@ describe('DELETE /api/groups/:id', () => {
     const group = await createGroup()
     const other = await createGroup('Elm St')
 
-    await api.groups[':id'].$delete({ param: { id: group.id } })
+    await api.groups[':groupId'].$delete({ param: { groupId: group.id } })
 
-    const after = await api.groups[':id'].$get({ param: { id: other.id } })
+    const after = await api.groups[':groupId'].$get({
+      param: { groupId: other.id },
+    })
     expect(await after.json()).toEqual(other)
   })
 
@@ -231,10 +241,14 @@ describe('DELETE /api/groups/:id', () => {
     const group = await createGroup()
     await api.tenants.$post({ json: { groupId: group.id, name: 'Ann' } })
 
-    const res = await api.groups[':id'].$delete({ param: { id: group.id } })
+    const res = await api.groups[':groupId'].$delete({
+      param: { groupId: group.id },
+    })
 
     expect(res.status).toBe(409)
-    const after = await api.groups[':id'].$get({ param: { id: group.id } })
+    const after = await api.groups[':groupId'].$get({
+      param: { groupId: group.id },
+    })
     expect(after.status).toBe(200)
   })
 
@@ -243,7 +257,8 @@ describe('DELETE /api/groups/:id', () => {
     await expectOtherOwner({
       d1,
       groupId: group.id,
-      call: () => api.groups[':id'].$delete({ param: { id: group.id } }),
+      call: () =>
+        api.groups[':groupId'].$delete({ param: { groupId: group.id } }),
       stored: () =>
         d1.prepare('SELECT id FROM groups WHERE id = ?').bind(group.id).first(),
     })

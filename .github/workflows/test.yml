@@ -60,7 +60,7 @@ jobs:
         run: npx vite build
 
       # Fails when schema.ts has a change that no migration contains.
-      # Fix it by running "npm run db:generate" and committing the result.
+      # Fix it by running "npm run db:reset" and committing the result.
       # On a rename, drizzle-kit wants an answer, writes nothing, and still
       # exits 0, so the last line also requires its "No schema changes" message.
       - name: Check that migrations match schema.ts

@@ -4,6 +4,7 @@ import { getPlatformProxy } from 'wrangler'
 import { afterAll, beforeEach } from 'vitest'
 import app, { createApp } from '../api/index.ts'
 import type { AppEnv } from '../api/type.ts'
+import { devAccounts } from '../../shared/dev-accounts.ts'
 
 const migrations = import.meta.glob<string>('../../migrations/*.sql', {
   query: '?raw',
@@ -32,14 +33,21 @@ export async function setupApi() {
       d1.prepare('DELETE FROM charges'),
       d1.prepare('DELETE FROM leases'),
       d1.prepare('DELETE FROM tenants'),
+      d1.prepare('DELETE FROM members'),
       d1.prepare('DELETE FROM groups'),
+      d1.prepare('DELETE FROM accounts'),
+      ...devAccounts.map(({ id, name, email }) =>
+        d1
+          .prepare('INSERT INTO accounts (id, name, email) VALUES (?, ?, ?)')
+          .bind(id, name, email),
+      ),
     ])
   })
   afterAll(() => proxy.dispose())
 
-  const apiAs = (userId: string) => {
+  const apiAs = (accountId: string) => {
     const auth = createMiddleware<AppEnv>(async (c, next) => {
-      c.set('userId', userId)
+      c.set('accountId', accountId)
       await next()
     })
     return testClient(createApp(auth), proxy.env).api

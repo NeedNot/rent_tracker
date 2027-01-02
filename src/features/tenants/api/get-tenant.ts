@@ -3,11 +3,13 @@ import { useQuery } from '@tanstack/react-query'
 import client from '../../../lib/api'
 import type { Tenant } from '../types/tenant'
 
-// null when there is no such tenant
+// null when there is no such tenant for you
 export const getTenant = async (id: string) => {
-  const response = await client.api.tenants[':id'].$get({ param: { id } })
-  // a mistyped id gets 400
-  if ([400, 404].includes(response.status)) return null
+  const response = await client.api.tenants[':tenantId'].$get({
+    param: { tenantId: id },
+  })
+  // someone who was removed gets 403
+  if ([403, 404].includes(response.status)) return null
   if (!response.ok) {
     throw new Error(`Failed to fetch tenant: ${response.status}`)
   }

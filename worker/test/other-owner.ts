@@ -1,4 +1,5 @@
 import { expect } from 'vitest'
+import { jordan } from '../../shared/dev-accounts.ts'
 
 type Call = () => Promise<{ status: number; json(): Promise<unknown> }>
 
@@ -9,7 +10,7 @@ export async function expectOtherOwner(opts: {
   listOmits?: string
   stored?: () => Promise<unknown>
 }) {
-  // the user keeps a group and tenant of their own, so a check that only asks "owns any" fails
+  // you keep a group and tenant of your own, so a check that only asks "owns any" fails
   await opts.d1.batch([
     opts.d1
       .prepare(
@@ -20,8 +21,8 @@ export async function expectOtherOwner(opts: {
       "INSERT INTO tenants (id, groupId, name, rules) SELECT 'ten_stillOwned00', id, 'Own', defaultRules FROM groups WHERE id = 'grp_stillOwned00'",
     ),
     opts.d1
-      .prepare("UPDATE groups SET ownerId = 'OTHER' WHERE id = ?")
-      .bind(opts.groupId),
+      .prepare('UPDATE groups SET ownerId = ? WHERE id = ?')
+      .bind(jordan.id, opts.groupId),
   ])
 
   const before = opts.stored ? await opts.stored() : undefined

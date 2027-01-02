@@ -135,7 +135,8 @@ describe('database errors sent as a 400 or 409', () => {
       'FOREIGN KEY constraint failed',
       async () => {
         const { groupId } = await createTenant(api)
-        return () => api.groups[':id'].$delete({ param: { id: groupId } })
+        return () =>
+          api.groups[':groupId'].$delete({ param: { groupId: groupId } })
       },
     ],
     [
@@ -145,7 +146,8 @@ describe('database errors sent as a 400 or 409', () => {
       async () => {
         const { id } = await createTenant(api)
         await createCharge(id)
-        return () => api.tenants[':id'].$delete({ param: { id } })
+        return () =>
+          api.tenants[':tenantId'].$delete({ param: { tenantId: id } })
       },
     ],
     [

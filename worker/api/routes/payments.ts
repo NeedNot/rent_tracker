@@ -16,7 +16,7 @@ import {
   type PaymentStatus,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
-import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { canAccessGroup, canAccessTenant } from '../middleware/access.ts'
 import { notFound } from '../lib/errors.ts'
 import { and, desc, eq, sql } from 'drizzle-orm'
 
@@ -24,7 +24,7 @@ const app = new Hono<AppEnv>()
   // list a tenant's payments, newest first
   .get('/', zValidator('query', listPaymentsSchema), async (c) => {
     const { tenantId } = c.req.valid('query')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [[tenant], result] = await db.batch([
       db
         .select({ id: tenants.id })
@@ -32,7 +32,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(tenants.id, tenantId),
-            canAccessGroup(userId, tenants.groupId),
+            canAccessGroup(accountId, tenants.groupId),
           ),
         ),
       db
@@ -41,7 +41,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(payments.tenantId, tenantId),
-            canAccessTenant(userId, payments.tenantId),
+            canAccessTenant(accountId, payments.tenantId),
           ),
         )
         .orderBy(
@@ -54,10 +54,10 @@ const app = new Hono<AppEnv>()
     if (!tenant) throw notFound('Tenant')
     return c.json(result)
   })
-  // record a payment for a tenant in a group owned by user
+  // record a payment for a tenant in one of your groups
   .post('/', zValidator('json', createPaymentSchema), async (c) => {
     const { tenantId, amountCents, paidOn, method, note } = c.req.valid('json')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [result] = await db
       .insert(payments)
       .select((qb) =>
@@ -76,7 +76,7 @@ const app = new Hono<AppEnv>()
           .where(
             and(
               eq(tenants.id, tenantId),
-              canAccessGroup(userId, tenants.groupId),
+              canAccessGroup(accountId, tenants.groupId),
             ),
           ),
       )
@@ -93,12 +93,15 @@ const app = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param')
       const updates = c.req.valid('json')
-      const { db, userId } = c.var
+      const { db, accountId } = c.var
       const [result] = await db
         .update(payments)
         .set(updates)
         .where(
-          and(eq(payments.id, id), canAccessTenant(userId, payments.tenantId)),
+          and(
+            eq(payments.id, id),
+            canAccessTenant(accountId, payments.tenantId),
+          ),
         )
         .returning(paymentsPublic)
 
@@ -109,11 +112,11 @@ const app = new Hono<AppEnv>()
   // delete payment by id
   .delete('/:id', zValidator('param', selectPaymentSchema), async (c) => {
     const { id } = c.req.valid('param')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [result] = await db
       .delete(payments)
       .where(
-        and(eq(payments.id, id), canAccessTenant(userId, payments.tenantId)),
+        and(eq(payments.id, id), canAccessTenant(accountId, payments.tenantId)),
       )
       .returning({ deletedId: payments.id })
 

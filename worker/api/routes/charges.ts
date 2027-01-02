@@ -16,7 +16,7 @@ import {
   type ChargeType,
 } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
-import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { canAccessGroup, canAccessTenant } from '../middleware/access.ts'
 import { isCheckError } from '../../db/errors.ts'
 import { ConstraintError, notFound } from '../lib/errors.ts'
 import { and, desc, eq, sql } from 'drizzle-orm'
@@ -25,7 +25,7 @@ const app = new Hono<AppEnv>()
   // list a tenant's charges, newest first
   .get('/', zValidator('query', listChargesSchema), async (c) => {
     const { tenantId } = c.req.valid('query')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [[tenant], result] = await db.batch([
       db
         .select({ id: tenants.id })
@@ -33,7 +33,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(tenants.id, tenantId),
-            canAccessGroup(userId, tenants.groupId),
+            canAccessGroup(accountId, tenants.groupId),
           ),
         ),
       db
@@ -42,7 +42,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(charges.tenantId, tenantId),
-            canAccessTenant(userId, charges.tenantId),
+            canAccessTenant(accountId, charges.tenantId),
           ),
         )
         .orderBy(
@@ -55,11 +55,11 @@ const app = new Hono<AppEnv>()
     if (!tenant) throw notFound('Tenant')
     return c.json(result)
   })
-  // add a charge for a tenant in a group owned by user
+  // add a charge for a tenant in one of your groups
   .post('/', zValidator('json', createChargeSchema), async (c) => {
     const { tenantId, type, amountCents, chargedOn, forMonth, note } =
       c.req.valid('json')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [result] = await db
       .insert(charges)
       .select((qb) =>
@@ -79,7 +79,7 @@ const app = new Hono<AppEnv>()
           .where(
             and(
               eq(tenants.id, tenantId),
-              canAccessGroup(userId, tenants.groupId),
+              canAccessGroup(accountId, tenants.groupId),
             ),
           ),
       )
@@ -96,12 +96,12 @@ const app = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param')
       const updates = c.req.valid('json')
-      const { db, userId } = c.var
+      const { db, accountId } = c.var
       const [result] = await db
         .update(charges)
         .set(updates)
         .where(
-          and(eq(charges.id, id), canAccessTenant(userId, charges.tenantId)),
+          and(eq(charges.id, id), canAccessTenant(accountId, charges.tenantId)),
         )
         .returning(chargesPublic)
         .catch((err) => {
@@ -117,10 +117,12 @@ const app = new Hono<AppEnv>()
   // delete charge by id
   .delete('/:id', zValidator('param', selectChargeSchema), async (c) => {
     const { id } = c.req.valid('param')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [result] = await db
       .delete(charges)
-      .where(and(eq(charges.id, id), canAccessTenant(userId, charges.tenantId)))
+      .where(
+        and(eq(charges.id, id), canAccessTenant(accountId, charges.tenantId)),
+      )
       .returning({ deletedId: charges.id })
 
     if (!result) throw notFound('Charge')

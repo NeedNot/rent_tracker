@@ -32,7 +32,9 @@ const createTenant = async (
     .catch(() => undefined)
   if (!leaseResponse?.ok) {
     // or trying again would add the tenant twice
-    await client.api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    await client.api.tenants[':tenantId'].$delete({
+      param: { tenantId: tenant.id },
+    })
     throw new Error(`Failed to create lease: ${leaseResponse?.status}`)
   }
   return tenant

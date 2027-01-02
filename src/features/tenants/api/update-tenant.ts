@@ -5,12 +5,12 @@ import client from '../../../lib/api'
 import { ledgerKey } from '../../ledger/api/get-ledger'
 
 export type UpdateTenantInput = InferRequestType<
-  (typeof client.api.tenants)[':id']['$patch']
+  (typeof client.api.tenants)[':tenantId']['$patch']
 >['json']
 
 const updateTenant = async (id: string, input: UpdateTenantInput) => {
-  const response = await client.api.tenants[':id'].$patch({
-    param: { id },
+  const response = await client.api.tenants[':tenantId'].$patch({
+    param: { tenantId: id },
     json: input,
   })
   if (!response.ok) {

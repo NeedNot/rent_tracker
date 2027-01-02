@@ -4,7 +4,6 @@ import { zValidator } from '../lib/validator.ts'
 import {
   createTenantSchema,
   listTenantsSchema,
-  selectTenantSchema,
   updateTenantSchema,
 } from '../schemas/tenants.ts'
 import {
@@ -21,19 +20,82 @@ import { prefixedId } from '../../db/id.ts'
 import { today } from '../../utils/today.ts'
 import { and, asc, eq, gte, isNull, or, sql } from 'drizzle-orm'
 import { isForeignKeyError } from '../../db/errors.ts'
-import { canAccessGroup } from '../../db/access.ts'
+import {
+  canAccessGroup,
+  tenantAccess,
+  type TenantEnv,
+} from '../middleware/access.ts'
 import { ConstraintError, notFound } from '../lib/errors.ts'
+
+const tenant = new Hono<TenantEnv>()
+  .basePath('/:tenantId')
+  .use(tenantAccess)
+  // get tenant by id with today's date in the group's time zone, the lease covering it and the next one to start, if any
+  .get('/', async (c) => {
+    const { db, group, tenant } = c.var
+    const date = today(group.settings.timeZone)
+    const tenantLeases = await db
+      .select(leasesPublic)
+      .from(leases)
+      .where(
+        and(
+          eq(leases.tenantId, tenant.id),
+          or(isNull(leases.lastDay), gte(leases.lastDay, date)),
+        ),
+      )
+      .orderBy(asc(leases.firstDay))
+
+    // the overlap triggers allow at most one lease per tenant to cover a day
+    const currentLease =
+      tenantLeases.find((lease) => lease.firstDay <= date) ?? null
+    const nextLease =
+      tenantLeases.find((lease) => lease.firstDay > date) ?? null
+    return c.json({ ...tenant, today: date, currentLease, nextLease })
+  })
+  // update tenant by id
+  .patch('/', zValidator('json', updateTenantSchema), async (c) => {
+    const updates = c.req.valid('json')
+    const { db, tenant } = c.var
+    const [result] = await db
+      .update(tenants)
+      .set(updates)
+      .where(eq(tenants.id, tenant.id))
+      .returning(tenantsPublic)
+
+    if (!result) throw notFound('Tenant')
+    return c.json(result)
+  })
+  // delete tenant by id
+  .delete('/', async (c) => {
+    const { db, tenant } = c.var
+    await db
+      .delete(tenants)
+      .where(eq(tenants.id, tenant.id))
+      .catch((err) => {
+        if (isForeignKeyError(err))
+          throw new ConstraintError(
+            409,
+            'Tenant still has leases, payments or charges',
+            err,
+          )
+        throw err
+      })
+
+    return c.body(null, 204)
+  })
 
 const app = new Hono<AppEnv>()
   // list a group's tenants
   .get('/', zValidator('query', listTenantsSchema), async (c) => {
     const { groupId } = c.req.valid('query')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [[group], result] = await db.batch([
       db
         .select({ id: groups.id })
         .from(groups)
-        .where(and(eq(groups.id, groupId), canAccessGroup(userId, groups.id))),
+        .where(
+          and(eq(groups.id, groupId), canAccessGroup(accountId, groups.id)),
+        ),
       db
         .select({
           id: tenants.id,
@@ -44,7 +106,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(tenants.groupId, groupId),
-            canAccessGroup(userId, tenants.groupId),
+            canAccessGroup(accountId, tenants.groupId),
           ),
         )
         .orderBy(asc(tenants.createdAt), asc(tenants.id)),
@@ -53,11 +115,11 @@ const app = new Hono<AppEnv>()
     if (!group) throw notFound('Group')
     return c.json(result)
   })
-  // create tenant in a group owned by user
+  // create tenant in one of your groups
   .post('/', zValidator('json', createTenantSchema), async (c) => {
     const { groupId, name, contact, rules, notes, depositCents } =
       c.req.valid('json')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [result] = await db
       .insert(tenants)
       .select((qb) =>
@@ -82,7 +144,7 @@ const app = new Hono<AppEnv>()
           })
           .from(groups)
           .where(
-            and(eq(groups.id, groupId), canAccessGroup(userId, groups.id)),
+            and(eq(groups.id, groupId), canAccessGroup(accountId, groups.id)),
           ),
       )
       .returning(tenantsPublic)
@@ -90,86 +152,6 @@ const app = new Hono<AppEnv>()
     if (!result) throw notFound('Group')
     return c.json(result, 201)
   })
-  // get tenant by id with today's date in the group's time zone, the lease covering it and the next one to start, if any
-  .get('/:id', zValidator('param', selectTenantSchema), async (c) => {
-    const { db, userId } = c.var
-    const { id } = c.req.valid('param')
-    // no time zone's date is before this, so one query fetches every lease
-    // that could be current or upcoming and the group's zone picks among them
-    const earliest = today('Etc/GMT+12')
-    const rows = await db
-      .select({
-        tenant: tenantsPublic,
-        settings: groups.settings,
-        lease: leasesPublic,
-      })
-      .from(tenants)
-      .innerJoin(groups, eq(groups.id, tenants.groupId))
-      .leftJoin(
-        leases,
-        and(
-          eq(leases.tenantId, tenants.id),
-          or(isNull(leases.lastDay), gte(leases.lastDay, earliest)),
-        ),
-      )
-      .where(and(eq(tenants.id, id), canAccessGroup(userId, groups.id)))
-      .orderBy(asc(leases.firstDay))
-
-    const [row] = rows
-    if (!row) throw notFound('Tenant')
-
-    const date = today(row.settings.timeZone)
-    const tenantLeases = rows.flatMap(({ lease }) => (lease ? [lease] : []))
-    // the overlap triggers allow at most one lease per tenant to cover a day
-    const currentLease =
-      tenantLeases.find(
-        (lease) =>
-          lease.firstDay <= date &&
-          (lease.lastDay === null || lease.lastDay >= date),
-      ) ?? null
-    const nextLease =
-      tenantLeases.find((lease) => lease.firstDay > date) ?? null
-    return c.json({ ...row.tenant, today: date, currentLease, nextLease })
-  })
-  // update tenant by id
-  .patch(
-    '/:id',
-    zValidator('param', selectTenantSchema),
-    zValidator('json', updateTenantSchema),
-    async (c) => {
-      const { id } = c.req.valid('param')
-      const updates = c.req.valid('json')
-      const { db, userId } = c.var
-      const [result] = await db
-        .update(tenants)
-        .set(updates)
-        .where(and(eq(tenants.id, id), canAccessGroup(userId, tenants.groupId)))
-        .returning(tenantsPublic)
-
-      if (!result) throw notFound('Tenant')
-      return c.json(result)
-    },
-  )
-  // delete tenant by id
-  .delete('/:id', zValidator('param', selectTenantSchema), async (c) => {
-    const { id } = c.req.valid('param')
-    const { db, userId } = c.var
-    const [result] = await db
-      .delete(tenants)
-      .where(and(eq(tenants.id, id), canAccessGroup(userId, tenants.groupId)))
-      .returning({ deletedId: tenants.id })
-      .catch((err) => {
-        if (isForeignKeyError(err))
-          throw new ConstraintError(
-            409,
-            'Tenant still has leases, payments or charges',
-            err,
-          )
-        throw err
-      })
-
-    if (!result) throw notFound('Tenant')
-    return c.body(null, 204)
-  })
+  .route('/', tenant)
 
 export default app

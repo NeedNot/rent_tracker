@@ -151,7 +151,9 @@ describe('GET /api/tenants/:id', () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
 
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({
@@ -188,7 +190,9 @@ describe('GET /api/tenants/:id', () => {
     })
     const next = await nextRes.json()
 
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
 
     expect(await res.json()).toEqual({
       ...tenant,
@@ -219,7 +223,9 @@ describe('GET /api/tenants/:id', () => {
       json: { tenantId: other.id, ...terms, firstDay: '2999-01-01' },
     })
 
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
 
     expect(await res.json()).toMatchObject({
       currentLease: current,
@@ -244,7 +250,9 @@ describe('GET /api/tenants/:id', () => {
       json: { tenantId: tenant.id, ...terms, firstDay: '2999-01-01' },
     })
 
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
 
     expect(await res.json()).toMatchObject({
       currentLease: null,
@@ -269,7 +277,9 @@ describe('GET /api/tenants/:id', () => {
     })
     const next = await nextRes.json()
 
-    const res = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
 
     expect(await res.json()).toEqual({
       ...tenant,
@@ -306,8 +316,8 @@ describe('GET /api/tenants/:id', () => {
       }
       vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) })
 
-      const res = await api.tenants[':id']
-        .$get({ param: { id: tenant.id } })
+      const res = await api.tenants[':tenantId']
+        .$get({ param: { tenantId: tenant.id } })
         .finally(() => vi.useRealTimers())
 
       expect(await res.json()).toEqual({
@@ -325,16 +335,17 @@ describe('GET /api/tenants/:id', () => {
     await expectOtherOwner({
       d1,
       groupId: group.id,
-      call: () => api.tenants[':id'].$get({ param: { id: tenant.id } }),
+      call: () =>
+        api.tenants[':tenantId'].$get({ param: { tenantId: tenant.id } }),
     })
   })
 
-  it('rejects a malformed id', async () => {
-    const res = await api.tenants[':id'].$get({
-      param: { id: 'grp_000000000000' },
+  it('returns 404 for a mistyped id', async () => {
+    const res = await api.tenants[':tenantId'].$get({
+      param: { tenantId: 'ten_1' },
     })
 
-    expect(res.status).toBe(400)
+    expect(res.status).toBe(404)
   })
 })
 
@@ -344,8 +355,8 @@ describe('PATCH /api/tenants/:id', () => {
     const tenant = await createTenant(group.id)
     const contact = { phone: '555-0100' }
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { name: 'Bea', contact },
     })
 
@@ -358,12 +369,14 @@ describe('PATCH /api/tenants/:id', () => {
     const tenant = await createTenant(group.id)
     const other = await createSecondTenant(api, group.id)
 
-    await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { name: 'Bea' },
     })
 
-    const after = await api.tenants[':id'].$get({ param: { id: other.id } })
+    const after = await api.tenants[':tenantId'].$get({
+      param: { tenantId: other.id },
+    })
     expect(await after.json()).toMatchObject(other)
   })
 
@@ -374,8 +387,8 @@ describe('PATCH /api/tenants/:id', () => {
     })
     const tenant = await created.json()
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { contact: null },
     })
 
@@ -386,8 +399,8 @@ describe('PATCH /api/tenants/:id', () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { contact: { name: ' ', email: '', phone: ' 555-0100 ' } },
     })
 
@@ -404,12 +417,12 @@ describe('PATCH /api/tenants/:id', () => {
     })
     const tenant = await created.json()
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { contact: { name: '' } },
     })
-    const cleared = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const cleared = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: { contact: {} },
     })
 
@@ -425,14 +438,16 @@ describe('PATCH /api/tenants/:id', () => {
     })
     const tenant = await created.json()
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       // @ts-expect-error misspelled key
       json: { contact: { emial: 'new@b.c' } },
     })
 
     expect(res.status).toBe(400)
-    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const after = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
     expect(await after.json()).toMatchObject({ contact })
   })
 
@@ -457,8 +472,8 @@ describe('PATCH /api/tenants/:id', () => {
       const tenant = await created.json()
       expect(tenant).toMatchObject(fields)
 
-      const res = await api.tenants[':id'].$patch({
-        param: { id: tenant.id },
+      const res = await api.tenants[':tenantId'].$patch({
+        param: { tenantId: tenant.id },
         json,
       })
 
@@ -475,8 +490,8 @@ describe('PATCH /api/tenants/:id', () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: json as never,
     })
 
@@ -487,8 +502,8 @@ describe('PATCH /api/tenants/:id', () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
 
-    const res = await api.tenants[':id'].$patch({
-      param: { id: tenant.id },
+    const res = await api.tenants[':tenantId'].$patch({
+      param: { tenantId: tenant.id },
       json: {},
     })
 
@@ -502,8 +517,8 @@ describe('PATCH /api/tenants/:id', () => {
       d1,
       groupId: group.id,
       call: () =>
-        api.tenants[':id'].$patch({
-          param: { id: tenant.id },
+        api.tenants[':tenantId'].$patch({
+          param: { tenantId: tenant.id },
           json: { name: 'Bea' },
         }),
       stored: () =>
@@ -524,8 +539,8 @@ describe('PATCH /api/tenants/:id', () => {
       })
       const tenant = await created.json()
 
-      const res = await api.tenants[':id'].$patch({
-        param: { id: tenant.id },
+      const res = await api.tenants[':tenantId'].$patch({
+        param: { tenantId: tenant.id },
         json: { notes },
       })
 
@@ -541,15 +556,15 @@ describe('PATCH /api/tenants/:id', () => {
       json: { groupId: group.id, name: 'Ann' },
     })
     const tenant = await created.json()
-    const param = { id: tenant.id }
+    const param = { tenantId: tenant.id }
 
-    const updated = await api.tenants[':id'].$patch({
+    const updated = await api.tenants[':tenantId'].$patch({
       param,
       json: { notes: '  New  ' },
     })
     expect(await updated.json()).toEqual({ ...tenant, notes: 'New' })
 
-    const res = await api.tenants[':id'].$patch({
+    const res = await api.tenants[':tenantId'].$patch({
       param,
       json: { name: 'Bea' },
     })
@@ -562,10 +577,14 @@ describe('DELETE /api/tenants/:id', () => {
     const group = await createGroup()
     const tenant = await createTenant(group.id)
 
-    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$delete({
+      param: { tenantId: tenant.id },
+    })
 
     expect(res.status).toBe(204)
-    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const after = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
     expect(after.status).toBe(404)
   })
 
@@ -574,9 +593,11 @@ describe('DELETE /api/tenants/:id', () => {
     const tenant = await createTenant(group.id)
     const other = await createSecondTenant(api, group.id)
 
-    await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    await api.tenants[':tenantId'].$delete({ param: { tenantId: tenant.id } })
 
-    const after = await api.tenants[':id'].$get({ param: { id: other.id } })
+    const after = await api.tenants[':tenantId'].$get({
+      param: { tenantId: other.id },
+    })
     expect(await after.json()).toMatchObject(other)
   })
 
@@ -586,7 +607,8 @@ describe('DELETE /api/tenants/:id', () => {
     await expectOtherOwner({
       d1,
       groupId: group.id,
-      call: () => api.tenants[':id'].$delete({ param: { id: tenant.id } }),
+      call: () =>
+        api.tenants[':tenantId'].$delete({ param: { tenantId: tenant.id } }),
       stored: () =>
         d1
           .prepare('SELECT id FROM tenants WHERE id = ?')
@@ -605,10 +627,14 @@ describe('DELETE /api/tenants/:id', () => {
       .bind(tenant.id)
       .run()
 
-    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$delete({
+      param: { tenantId: tenant.id },
+    })
 
     expect(res.status).toBe(409)
-    const after = await api.tenants[':id'].$get({ param: { id: tenant.id } })
+    const after = await api.tenants[':tenantId'].$get({
+      param: { tenantId: tenant.id },
+    })
     expect(after.status).toBe(200)
   })
 
@@ -624,7 +650,9 @@ describe('DELETE /api/tenants/:id', () => {
       },
     })
 
-    const res = await api.tenants[':id'].$delete({ param: { id: tenant.id } })
+    const res = await api.tenants[':tenantId'].$delete({
+      param: { tenantId: tenant.id },
+    })
 
     expect(res.status).toBe(409)
     expect(await res.json()).toEqual({

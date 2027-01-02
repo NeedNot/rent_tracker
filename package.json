@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
+    "db:reset": "node scripts/db-reset.ts",
     "db:migrate:local": "wrangler d1 migrations apply rent-tracker --local",
     "db:migrate:remote": "wrangler d1 migrations apply rent-tracker --remote"
   },

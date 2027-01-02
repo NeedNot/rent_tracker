@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { ana, sam } from '../../shared/dev-accounts.ts'
 import { setupApi } from '../test/client.ts'
 
 const { d1 } = await setupApi()
@@ -10,7 +11,7 @@ const rules = '{"paymentOrder":"rentFirst"}'
 const valid = {
   groups: {
     id: 'grp_1',
-    ownerId: 'OWNER',
+    ownerId: sam.id,
     name: 'Maple St',
     settings: '{"timeZone":"UTC"}',
     defaultRules: rules,
@@ -112,6 +113,31 @@ describe('CHECK constraints', () => {
     await insertParents(table)
 
     await expect(insert(table, changes)).resolves.toBeDefined()
+  })
+})
+
+describe('members', () => {
+  const add = () =>
+    d1
+      .prepare("INSERT INTO members (groupId, accountId) VALUES ('grp_1', ?)")
+      .bind(ana.id)
+      .run()
+
+  it('has an account at most once per group', async () => {
+    await insert('groups')
+    await add()
+
+    await expect(add()).rejects.toThrow('UNIQUE constraint failed')
+  })
+
+  it('goes with its group', async () => {
+    await insert('groups')
+    await add()
+
+    await d1.prepare("DELETE FROM groups WHERE id = 'grp_1'").run()
+
+    const left = await d1.prepare('SELECT * FROM members').all()
+    expect(left.results).toEqual([])
   })
 })
 

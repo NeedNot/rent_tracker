@@ -9,5 +9,5 @@
     "noUncheckedIndexedAccess": true,
     "declarationDir": "./node_modules/.tmp/worker-types"
   },
-  "include": ["worker", "worker-configuration.d.ts"]
+  "include": ["worker", "shared", "worker-configuration.d.ts"]
 }

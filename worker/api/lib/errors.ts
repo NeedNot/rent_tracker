@@ -2,7 +2,9 @@ import { DrizzleQueryError } from 'drizzle-orm'
 import type { ErrorHandler } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 
-export type ApiError = { error: { message: string; issues?: unknown } }
+export type ApiError = {
+  error: { message: string; issues?: unknown; removedFrom?: string }
+}
 
 export class ValidationError extends HTTPException {
   issues: unknown
@@ -17,6 +19,16 @@ export class ValidationError extends HTTPException {
 export class ConstraintError extends HTTPException {
   constructor(status: 400 | 409, message: string, cause: unknown) {
     super(status, { message, cause })
+  }
+}
+
+// for someone who was in the group and was removed
+export class RemovedError extends HTTPException {
+  groupName: string
+
+  constructor(groupName: string) {
+    super(403, { message: 'You were removed from this group' })
+    this.groupName = groupName
   }
 }
 
@@ -41,7 +53,11 @@ export const onError: ErrorHandler = (err, c) => {
     })
     const message = err.message || 'Request failed'
     const issues = err instanceof ValidationError ? err.issues : undefined
-    return c.json<ApiError>({ error: { message, issues } }, err.status)
+    const removedFrom = err instanceof RemovedError ? err.groupName : undefined
+    return c.json<ApiError>(
+      { error: { message, issues, removedFrom } },
+      err.status,
+    )
   }
 
   logError(err)

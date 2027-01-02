@@ -9,7 +9,7 @@ import {
 } from '../schemas/leases.ts'
 import { leases, leasesPublic, nowIso, tenants } from '../../db/schema.ts'
 import { prefixedId } from '../../db/id.ts'
-import { canAccessGroup, canAccessTenant } from '../../db/access.ts'
+import { canAccessGroup, canAccessTenant } from '../middleware/access.ts'
 import { ConstraintError, notFound } from '../lib/errors.ts'
 import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
@@ -21,7 +21,7 @@ const app = new Hono<AppEnv>()
   // list a tenant's leases, newest first
   .get('/', zValidator('query', listLeasesSchema), async (c) => {
     const { tenantId } = c.req.valid('query')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const [[tenant], result] = await db.batch([
       db
         .select({ id: tenants.id })
@@ -29,7 +29,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(tenants.id, tenantId),
-            canAccessGroup(userId, tenants.groupId),
+            canAccessGroup(accountId, tenants.groupId),
           ),
         ),
       db
@@ -38,7 +38,7 @@ const app = new Hono<AppEnv>()
         .where(
           and(
             eq(leases.tenantId, tenantId),
-            canAccessTenant(userId, leases.tenantId),
+            canAccessTenant(accountId, leases.tenantId),
           ),
         )
         .orderBy(desc(leases.firstDay)),
@@ -47,11 +47,11 @@ const app = new Hono<AppEnv>()
     if (!tenant) throw notFound('Tenant')
     return c.json(result)
   })
-  // create lease for a tenant in a group owned by user, closing the tenant's open-ended newest lease the day before
+  // create lease for a tenant in one of your groups, closing the tenant's open-ended newest lease the day before
   .post('/', zValidator('json', createLeaseSchema), async (c) => {
     const { tenantId, rentCents, dueDay, firstDay, lastDay } =
       c.req.valid('json')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     const id = prefixedId('lse')()
     // the overlap triggers allow at most one open-ended lease per tenant, and it is always the newest
     const closeNewest = db
@@ -63,7 +63,7 @@ const app = new Hono<AppEnv>()
       .where(
         and(
           eq(leases.tenantId, tenantId),
-          canAccessTenant(userId, leases.tenantId),
+          canAccessTenant(accountId, leases.tenantId),
           lt(leases.firstDay, firstDay),
           isNull(leases.lastDay),
         ),
@@ -98,7 +98,7 @@ const app = new Hono<AppEnv>()
           .where(
             and(
               eq(tenants.id, tenantId),
-              canAccessGroup(userId, tenants.groupId),
+              canAccessGroup(accountId, tenants.groupId),
             ),
           ),
       )
@@ -123,18 +123,20 @@ const app = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param')
       const updates = c.req.valid('json')
-      const { db, userId } = c.var
+      const { db, accountId } = c.var
       const updateLease = db
         .update(leases)
         .set({
           ...updates,
           ...(updates.lastDay !== undefined && { closedByLeaseId: null }),
         })
-        .where(and(eq(leases.id, id), canAccessTenant(userId, leases.tenantId)))
+        .where(
+          and(eq(leases.id, id), canAccessTenant(accountId, leases.tenantId)),
+        )
         .returning(leasesPublic)
       const closedByThis = and(
         eq(leases.closedByLeaseId, id),
-        canAccessTenant(userId, leases.tenantId),
+        canAccessTenant(accountId, leases.tenantId),
       )
       const previousLastDay =
         updates.firstDay && sql<string>`date(${updates.firstDay}, '-1 day')`
@@ -176,12 +178,12 @@ const app = new Hono<AppEnv>()
   // delete a lease; a lease it closed now runs until the day before the next remaining lease, or stays open-ended
   .delete('/:id', zValidator('param', selectLeaseSchema), async (c) => {
     const { id } = c.req.valid('param')
-    const { db, userId } = c.var
+    const { db, accountId } = c.var
     // closedByLeaseId has no FK, so this guard keeps the follow-up update off leases whose closer was not deleted
     const closedByDeleted = and(
       eq(leases.closedByLeaseId, id),
       sql`NOT EXISTS (SELECT 1 FROM ${leases} AS closer WHERE closer.id = ${id})`,
-      canAccessTenant(userId, leases.tenantId),
+      canAccessTenant(accountId, leases.tenantId),
     )
     const next = alias(leases, 'next')
     const later = and(
@@ -191,7 +193,9 @@ const app = new Hono<AppEnv>()
     const [[result]] = await db.batch([
       db
         .delete(leases)
-        .where(and(eq(leases.id, id), canAccessTenant(userId, leases.tenantId)))
+        .where(
+          and(eq(leases.id, id), canAccessTenant(accountId, leases.tenantId)),
+        )
         .returning({ deletedId: leases.id }),
       db
         .update(leases)

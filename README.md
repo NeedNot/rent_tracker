@@ -2,7 +2,7 @@
 
 ```sh
 npm install
-npm run db:migrate:local
+npm run db:reset
 npm run dev
 npm run deploy
 ```

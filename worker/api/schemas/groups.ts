@@ -31,10 +31,6 @@ export const createGroupSchema = groupSchema.pick({
   defaultRules: true,
 })
 
-export const selectGroupSchema = groupSchema.pick({
-  id: true,
-})
-
 export const updateGroupSchema = createGroupSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
